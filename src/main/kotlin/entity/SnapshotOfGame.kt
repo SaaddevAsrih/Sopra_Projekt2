@@ -1,7 +1,27 @@
 package entity
-
-open class SnapshotOfGame(val players : List<Player>,
-                          val hotSeat : Boolean,
-                          val advancedMode : Boolean,
-                          val randomOrder : Boolean) {
-}
+/**
+ * Class [SnapshotOfGame] represents a snapshot of the game state for Undo/Redo functionality.
+ *
+ * @property players of type [List]<[Player]> contains the list of players in the game.
+ * @property hotSeat of type [Boolean] tells if the game is in hot seat mode.
+ * @property advancedMode of type [Boolean] tells if the game is in advanced mode.
+ * @property randomOrder of type [Boolean] tells if the turn order is random.
+ * @property currentPlayer of type [Int] is the index of the current player in [players].
+ * @property roundCounter of type [Int] tracks the current round number.
+ * @property playOrder of type [List]<[Int]> stores the order of player indices for the current round.
+ * @property regionDrawPile of type [List]<[RegionCard]> is the pile of region cards available to draw.
+ * @property sanctuaryDrawPile of type [List]<[SanctuaryCard]> is the pile of sanctuary cards available to draw.
+ * @property regionChoice of type [List]<[RegionCard]> is the current selection of region cards available.
+ */
+open class SnapshotOfGame(
+    val players: List<Player>,
+    val hotSeat: Boolean,
+    val advancedMode: Boolean,
+    val randomOrder: Boolean,
+    val currentPlayer: Int,
+    val roundCounter: Int,
+    val playOrder: List<Int>,
+    val regionDrawPile: List<RegionCard>,
+    val sanctuaryDrawPile: List<SanctuaryCard>,
+    val regionChoice: List<RegionCard>
+)
