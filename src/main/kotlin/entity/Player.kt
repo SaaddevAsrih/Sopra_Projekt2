@@ -49,7 +49,7 @@ import kotlin.Int.Companion.MAX_VALUE
  * @property playerHand is a [MutableList] that contains [RegionCard] that the player has to play from
  * in the Explore Region phase of the game.
  *
- * @property collectionArray is a [MutableMap] that maps [Wonder] to its quantity [Int]
+ * @property collectionArray is a [MutableMap] that maps [TaskRequirement] to its quantity [Int]
  * that the player has.
  * It is used at the end of the game, at the current calculation step of the player's score.
  */
@@ -58,7 +58,7 @@ class Player(val name : String, val playerType : PlayerType) {
     var score = 0
     var oldDiscoveryTime = MAX_VALUE
     var playedDiscoveryTime = 0
-    val collectionArray = mutableMapOf<Wonder, Int>()
+    val collectionArray = mutableMapOf<TaskRequirement, Int>()
     var playedRegionCard = false
     var chosenSanctuary = false
     var chosenRegionCard = false
