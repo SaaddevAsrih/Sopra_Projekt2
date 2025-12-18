@@ -1,16 +1,15 @@
 package entity
 
 /**
- * Die Klasse [Game] repräsentiert das Spiel.
+ * [Game] represents the game, the class inherits from [SnapshotOfGame].
  *
- * @param players ist die Liste von Spielern.
- * @param hotSeat ob das Spiel im hotseat gespielt werden soll.
- * @param randomOrder ob die Spielerreihenfolge zufällig sein soll oder nicht.
- * @param advancedMode ob fünf oder drei Karten verteilt werden soll.
+ * @param players is the list of the [Player]s.
+ * @param hotSeat if the game is played in hotseat or not.
+ * @param randomOrder if the play order is randomized or not.
+ * @param advancedMode if five or three region cards are being distributed.
  *
- * @property redoStack ist der redo Stapel um Züge wiederherzustellen, er ist am Anfang leer.
- * @property undoStack ist der undo Stapel um Züge rückgängig zu machen, er ist am Anfang leer.
- * @property savedGame ist das gespeicherte Spiel, es ist am Anfang null.
+ * @property redoStack is used to restore moves, it is empty at the beginning.
+ * @property undoStack is used to reverse moves, it is empty at the beginning.
  */
 class Game(players : List<Player>,
            hotSeat : Boolean,
@@ -18,7 +17,6 @@ class Game(players : List<Player>,
            randomOrder : Boolean) :
            SnapshotOfGame(players, hotSeat, advancedMode, randomOrder)
 {
-    var redoStack : MutableList<SnapshotOfGame> = mutableListOf()
-    var undoStack : MutableList<SnapshotOfGame> = mutableListOf()
-    var savedGame : SnapshotOfGame? = null
+    val redoStack : MutableList<SnapshotOfGame> = mutableListOf()
+    val undoStack : MutableList<SnapshotOfGame> = mutableListOf()
 }
