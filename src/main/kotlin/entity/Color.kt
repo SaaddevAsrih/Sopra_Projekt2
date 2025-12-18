@@ -10,5 +10,6 @@ enum class Color {
     GREEN,
     RED,
     YELLOW,
+    NONE
     ;
 }
