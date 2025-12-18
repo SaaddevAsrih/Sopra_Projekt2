@@ -11,7 +11,6 @@ enum class TaskRequirement {
     GREEN,
     RED,
     YELLOW,
-    GREY,
     NONE_COLOR,
 
     MINERAL,
