@@ -5,10 +5,10 @@ package entity
 /**
  * Class [SnapshotOfGame] represents a snapshot of the game state for Undo/Redo functionality.
  *
- * @param players of type [List]<[Player]> contains the list of players in the game.
- * @param hotSeat of type [Boolean] tells if the game is in hot seat mode.
- * @param advancedMode of type [Boolean] tells if the game is in advanced mode.
- * @param randomOrder of type [Boolean] tells if the turn order is random.
+ * @property  players of type [List]<[Player]> contains the list of players in the game.
+ * @property  hotSeat of type [Boolean] tells if the game is in hot seat mode.
+ * @property  advancedMode of type [Boolean] tells if the game is in advanced mode.
+ * @property  randomOrder of type [Boolean] tells if the turn order is random.
  *
  * @property currentPlayer of type [Int] is the index of the current player in [players].
  * @property roundCounter of type [Int] tracks the current round number.
