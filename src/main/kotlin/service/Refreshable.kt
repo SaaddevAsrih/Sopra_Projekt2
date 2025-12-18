@@ -1,5 +1,7 @@
 package service
 
+import entity.Player
+
 /**
  * This interface provides a mechanism for the service layer classes to communicate
  * (usually to the GUI classes) that certain changes have been made to the entity
@@ -10,4 +12,65 @@ package service
  *
  * @see AbstractRefreshingService
  */
-interface Refreshable
+interface Refreshable {
+    /**
+     * perform refreshes that are necessary after a new game started
+     */
+    fun refreshAfterGameStart(){}
+
+    /**
+     * perform refreshes that are necessary after a new round started
+     */
+    fun refreshAfterRoundStart(){}
+
+    /**
+     * perform refreshes that are necessary after a region card is played
+     */
+    fun refreshAfterRegionCardPlayed(){}
+
+    /**
+     * perform refreshes that are necessary after a region card is revealed
+     */
+    fun refreshAfterRegionCardRevealed(){}
+
+    /**
+     * perform refreshes that are necessary after a region card was drawn
+     */
+    fun refreshAfterRegionCardDrawn(){}
+
+    /**
+     * perform refreshes that are necessary after a sanctuary card was drawn
+     */
+    fun refreshAfterSanctuaryDrawn(){}
+
+    /**
+     * perform refreshes that are necessary after a sanctuary card is placed
+     */
+    fun refreshAfterSanctuaryPlaced(){}
+
+    /**
+     * perform refreshes that are necessary after a game ended
+     * @param playerList is the list of all players
+     */
+    fun refreshAfterGameEnd(playerList: List<Player>){}
+
+    /**
+     * perform refreshes that are necessary after redo
+     */
+    fun refreshAfterRedo(){}
+
+    /**
+     * perform refreshes that are necessary after undo
+     */
+    fun refreshAfterUndo(){}
+
+    /**
+     * perform refreshes that are necessary after a game was saved
+     */
+    fun refreshAfterGameSaved(){}
+
+    /**
+     * perform refreshes that are necessary after a game was loaded
+     */
+    fun refreshAfterGameLoad(){}
+}
