@@ -1,5 +1,21 @@
 package entity
 
+/**
+ * Repräsentiert eine Heiligtum-Karte im Faraway-Spiel.
+ *
+ *
+ *
+ * @param night Indicates whether this Sanctuary has a Night symbol.
+ * @property questScore The point value that this Sanctuary's quest provides
+ * @param clue Indicates whether this Sanctuary has a Clue symbol
+ * @param color The color which this Sanctuary have
+ * @param wonder The Wonder symbols that this Sanctuary has.
+ * @param requirementsNight Indicates whether this Sanctuary's quest has Night cards as a requirement
+ * @param requirementsClue Indicates whether this Sanctuary's quest has Clue symbols as a requirement.
+ * @param requirementsQuartet Indicates whether the quest requires a quartet
+ * @param requirementsWonder The required Wonder symbols for this quest's requirement
+ * @property requirementsColor The required color  for this quest's requirement
+ */
 open class SanctuaryCard(val night : Boolean,
                          val questScore : Int,
                          val clue : Boolean,
@@ -11,4 +27,5 @@ open class SanctuaryCard(val night : Boolean,
                          val requirementsWonder : List<Wonder>,
                          val requirementsColor : List<Color>)
 {
+
 }
