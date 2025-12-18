@@ -5,7 +5,7 @@ package entity
  * uddu_stone, okiko_chimera, goldlog_thistle
  */
 enum class Wonder {
-    uddu_stone,
-    okiko_chimera,
-    goldlog_thistle
+    mineral,
+    animal,
+    plant
 }
