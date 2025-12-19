@@ -1,11 +1,53 @@
 package service
 
-import entity.Player
+import entity.*
 
 class GameService(private val rootService: RootService): AbstractRefreshingService() {
 
-    fun startGame (playerList: List<Player>) {
+    /**
+     * starts the game and initializes the game state
+     * Preconditions:
+     * - currently no game should be running
+     * - number of players must be between 2 and 6
+     * Postconditions:
+     * - roundCounter is set to 1
+     * - first player in playOrder is up = currentPlayer
+     * @param playerList List of players
+     * Flags how the game gets played:
+     * @param hotSeat
+     * @param advancedMode
+     * @param randomOrder
+     * @throws IllegalArgumentException if the player list is empty
+     * @throws IllegalArgumentException if the player list is smaller than 2 or greater than 6
+     */
+    fun startGame (playerList: List<Player>, hotSeat: Boolean = true, advancedMode: Boolean = false,
+                   randomOrder: Boolean = false) {
+        if (playerList.isEmpty()) {
+            throw IllegalArgumentException("Names must be set.")
+        }
+        if (playerList.size < 2 || playerList.size > 6) {
+            throw IllegalArgumentException("There must be 2-6 Players.")
+        }
 
+        val game = Game (players = playerList, hotSeat = hotSeat, advancedMode = advancedMode, randomOrder = randomOrder)
+        var roundCounter = 1 // eher in Game selber?!
+
+        // create Sanctuary Pile and Region Pile
+
+
+        // distribute hand cards
+        var handSize = 3
+        if (advancedMode) { handSize = 5 }
+        for (j in 0..handSize) {
+            for (i in 0..playerList.size) {
+                playerList[i].playerHand.add(game.regionDrawPile.removeLast())
+            }
+        }
+
+        // create GameBoard
+        this.createBoard()
+
+        onAllRefreshables { refreshAfterGameStart() }
     }
 
     fun drawSanctuary() {
