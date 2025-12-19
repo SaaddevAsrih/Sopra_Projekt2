@@ -34,14 +34,15 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
 
         // create Sanctuary Pile and Region Pile
 
-
         // distribute hand cards
         var handSize = 3
         if (advancedMode) { handSize = 5 }
-        for (j in 0..handSize) {
+        var j = 0
+        while (j in 0..handSize) {
             for (i in 0..playerList.size) {
                 playerList[i].playerHand.add(game.regionDrawPile.removeLast())
             }
+            j++
         }
 
         // create GameBoard
