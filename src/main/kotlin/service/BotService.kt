@@ -1,6 +1,6 @@
 package service
 
-class BotService {
+class BotService(rootService: RootService): AbstractRefreshingService() {
 
     fun calculateChoiceSanctuary() {
 

@@ -2,7 +2,7 @@ package service
 
 import entity.Player
 
-class GameService(private val rootService: RootService) {
+class GameService(private val rootService: RootService): AbstractRefreshingService() {
 
     fun startGame (playerList: List<Player>) {
 

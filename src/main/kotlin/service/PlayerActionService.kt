@@ -1,6 +1,6 @@
 package service
 
-class PlayerActionService(private val rootService: RootService) {
+class PlayerActionService(private val rootService: RootService): AbstractRefreshingService() {
 
     fun chooseSanctuary(indexSanctuary: Int) {
 
