@@ -21,7 +21,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      * @throws IllegalArgumentException if the player list is smaller than 2 or greater than 6
      */
     fun startGame (playerList: List<Player>, hotSeat: Boolean = true, advancedMode: Boolean = false,
-                   randomOrder: Boolean = false) {
+                   randomOrder: Boolean = true) {
         if (playerList.isEmpty()) {
             throw IllegalArgumentException("Names must be set.")
         }

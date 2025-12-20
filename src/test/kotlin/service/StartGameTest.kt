@@ -76,6 +76,11 @@ class StartGameTest {
      */
     @Test
     fun testAttributeDefaults() {
-        assertDoesNotThrow("The root service should be initialized.") { rootService }
+        val list = listOf<Player>(Player("Anna", PlayerType.HOTSEAT),
+            Player("Bob", PlayerType.HOTSEAT))
+        gameService.startGame(playerList = list)
+        assertEquals(true, rootService.currentGame?.hotSeat)
+        assertEquals(false, rootService.currentGame?.advancedMode)
+        assertEquals(true, rootService.currentGame?.randomOrder)
     }
 }
