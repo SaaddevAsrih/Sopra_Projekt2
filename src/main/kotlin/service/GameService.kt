@@ -32,7 +32,15 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         val game = Game (players = playerList, hotSeat = hotSeat, advancedMode = advancedMode, randomOrder = randomOrder)
         var roundCounter = 1 // eher in Game selber?!
 
-        // create Sanctuary Pile and Region Pile
+        // create region pile and sanctuary pile
+        for (i in 0..67) {
+            //game.regionDrawPile.add(cards[i])
+        }
+        for (i in 68..112) {
+            //game.sanctuaryDrawPile.add(cards[i])
+        }
+        game.regionDrawPile.shuffle()
+        game.sanctuaryDrawPile.shuffle()
 
         // distribute hand cards
         var handSize = 3
