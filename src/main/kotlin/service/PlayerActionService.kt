@@ -48,6 +48,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         currentPlayer.regionPile.add(cardToPlay)
 
         currentPlayer.playedRegionCard = true
+        currentPlayer.playedDiscoveryTime = cardToPlay.explorationTime
 
         // determine if every player has already played
         var everyPlayerPlayed = true
