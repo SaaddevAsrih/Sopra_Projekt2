@@ -70,7 +70,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
 
     }
 
-    private fun saveUndo() {
+    fun saveUndo() {
 
     }
 }
