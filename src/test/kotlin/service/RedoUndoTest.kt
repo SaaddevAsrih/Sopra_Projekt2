@@ -1,6 +1,7 @@
 package service
 
 import entity.*
+import org.junit.jupiter.api.assertThrows
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -40,7 +41,8 @@ class RedoUndoTest {
     @Test
     fun testIfRedoWorked() {
         playerActionService.redo()
-        assertEquals(0, game.undoStack.size)
+        assertEquals(2, game.undoStack.size)
+        assertEquals(0,game.redoStack.size)
     }
 
     /**
@@ -50,5 +52,28 @@ class RedoUndoTest {
     fun testUndoWorked() {
         playerActionService.undo()
         assertEquals(2, game.redoStack.size)
+        assertEquals(0, game.undoStack.size)
+    }
+
+    /**
+     * test if undo does not work if no move was made
+     */
+    @Test
+    fun testUndoFail() {
+        game.undoStack.removeLast()
+        assertThrows<IllegalStateException> {
+            playerActionService.undo()
+        }
+    }
+
+    /**
+     * test if redo does not work if no move was undone before
+     */
+    @Test
+    fun testRedoFail() {
+        game.redoStack.removeLast()
+        assertThrows<IllegalStateException> {
+            playerActionService.redo()
+        }
     }
 }
