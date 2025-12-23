@@ -83,4 +83,18 @@ class StartGameTest {
         assertEquals(false, rootService.currentGame?.advancedMode)
         assertEquals(true, rootService.currentGame?.randomOrder)
     }
+
+    /**
+     * test if Advanced Mode works
+     */
+    @Test
+    fun testAdvancedMode() {
+        val list = listOf<Player>(Player("Anna", PlayerType.HOTSEAT),
+            Player("Bob", PlayerType.HOTSEAT))
+        gameService.startGame(playerList = list, advancedMode = true)
+        assertEquals(true, rootService.currentGame?.hotSeat)
+        assertEquals(true, rootService.currentGame?.randomOrder)
+        assertEquals(5, rootService.currentGame?.players[0]?.playerHand?.size)
+        assertEquals(3, rootService.currentGame?.regionChoice?.size)
+    }
 }

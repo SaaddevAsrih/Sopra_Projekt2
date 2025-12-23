@@ -4,6 +4,7 @@ import entity.*
 
 class GameService(private val rootService: RootService): AbstractRefreshingService() {
 
+    var roundCounter = 0
     /**
      * starts the game and initializes the game state
      * Preconditions:
@@ -30,15 +31,15 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         }
 
         val game = Game (players = playerList, hotSeat = hotSeat, advancedMode = advancedMode, randomOrder = randomOrder)
-        var roundCounter = 1 // eher in Game selber?!
+        roundCounter = 1
 
         // create region pile and sanctuary pile
-        for (i in 0..67) {
+        //for (i in 0..67) {
             //game.regionDrawPile.add(cards[i])
-        }
-        for (i in 68..112) {
+        //}
+        //for (i in 68..112) {
             //game.sanctuaryDrawPile.add(cards[i])
-        }
+        //}
         game.regionDrawPile.shuffle()
         game.sanctuaryDrawPile.shuffle()
 
@@ -47,14 +48,23 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         if (advancedMode) { handSize = 5 }
         var j = 0
         while (j in 0..handSize) {
-            for (i in 0..playerList.size) {
-                playerList[i].playerHand.add(game.regionDrawPile.removeLast())
+            for (i in 0..game.players.size) {
+                game.players[i].playerHand.add(game.regionDrawPile.removeLast())
             }
             j++
         }
 
+        // distribute cards to the region Pile
+        var i = 0
+        while ( i in 0..game.players.size) {
+            game.regionChoice.add(game.regionDrawPile.removeLast())
+            i++
+        }
+
         // create GameBoard
         this.createBoard()
+
+        rootService.currentGame = game
 
         onAllRefreshables { refreshAfterGameStart() }
     }
