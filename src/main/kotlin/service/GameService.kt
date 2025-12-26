@@ -63,7 +63,6 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
 
         // create GameBoard
         this.createBoard()
-
         rootService.currentGame = game
 
         onAllRefreshables { refreshAfterGameStart() }
