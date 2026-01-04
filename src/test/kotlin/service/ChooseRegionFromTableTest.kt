@@ -12,11 +12,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-/**
- * Class to test the [PlayerActionService.chooseRegionFromTable] method in the game.
- */
-class ChooseRegionFromTableTest {
-    private lateinit var rootServiceGame: RootService
 
     /**
      * Class to test the [PlayerActionService.chooseRegionFromTable] method in the game.
