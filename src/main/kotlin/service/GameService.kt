@@ -30,7 +30,8 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      *
      * Postconditions:
      * - [entity.Game.roundCounter] is incremented.
-     * - Player choices ([entity.Player.chosenRegionCard], [entity.Player.chosenSanctuary], [entity.Player.playedRegionCard]) are reset.
+     * - Player choices ([entity.Player.chosenRegionCard],
+     *   [entity.Player.chosenSanctuary], [entity.Player.playedRegionCard]) are reset.
      * - The region table is refilled via [refillRegionTable].
      * - [entity.Game.currentPlayer] is set to 0.
      * - If [entity.Game.roundCounter] >= 8, [endGame] is called.
