@@ -65,6 +65,7 @@ class NextRoundTest {
         for (player in currentGame.players) {
             player.chosenRegionCard = true
             player.playedRegionCard = true
+            player.chosenSanctuary = true
         }
 
         rootServiceGame.gameService.nextRound()
@@ -75,6 +76,7 @@ class NextRoundTest {
         for (player in currentGame.players) {
             assertEquals(false, player.chosenRegionCard)
             assertEquals(false, player.playedRegionCard)
+            assertEquals(false, player.chosenSanctuary)
         }
     }
 }
