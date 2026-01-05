@@ -1,6 +1,6 @@
-
-
 package entity
+
+import kotlinx.serialization.Serializable
 
 /**
  * Class [SnapshotOfGame] represents a snapshot of the game state for Undo/Redo functionality.
@@ -21,11 +21,13 @@ package entity
  * @property sanctuaryDrawPile of type [MutableList]<[SanctuaryCard]> is the pile of sanctuary cards available to draw.
  * @property regionChoice of type [MutableList]<[RegionCard]> is the current selection of region cards available.
  */
-open class SnapshotOfGame(val players : List<Player>,
-                          val hotSeat : Boolean,
-                          val advancedMode : Boolean,
-                          val randomOrder : Boolean)
-{
+
+@Serializable
+abstract class SnapshotOfGame {
+    abstract val players : List<Player>
+    abstract val hotSeat : Boolean
+    abstract val advancedMode : Boolean
+    abstract val randomOrder : Boolean
     var currentPlayer: Int = 0
     var roundCounter: Int = 0
     var playOrder: MutableList<Int> = mutableListOf()

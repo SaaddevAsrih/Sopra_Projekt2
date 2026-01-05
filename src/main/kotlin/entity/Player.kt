@@ -1,6 +1,7 @@
 package entity
 
 import kotlin.Int.Companion.MAX_VALUE
+import kotlinx.serialization.Serializable
 
 /**
  * Class [Player] describes the players and bots that play the game.
@@ -54,6 +55,7 @@ import kotlin.Int.Companion.MAX_VALUE
  * It is used at the end of the game, at the current calculation step of the player's score.
  */
 
+@Serializable
 class Player(val name : String, val playerType : PlayerType) {
     var score = 0
     var oldDiscoveryTime = MAX_VALUE
