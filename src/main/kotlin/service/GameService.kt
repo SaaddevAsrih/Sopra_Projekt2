@@ -4,7 +4,6 @@ import entity.*
 
 class GameService(private val rootService: RootService): AbstractRefreshingService() {
 
-    var roundCounter = 0
     /**
      * starts the game and initializes the game state
      * Preconditions:
@@ -31,7 +30,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         }
 
         val game = Game (players = playerList, hotSeat = hotSeat, advancedMode = advancedMode, randomOrder = randomOrder)
-        roundCounter = 1
+        game.roundCounter = 1
 
         // create region pile and sanctuary pile
         //for (i in 0..67) {
@@ -47,7 +46,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         var handSize = 3
         if (advancedMode) { handSize = 5 }
         var j = 0
-        while (j in 0..handSize) {
+        while (j in 0..handSize - 1) {
             for (i in 0..game.players.size) {
                 game.players[i].playerHand.add(game.regionDrawPile.removeLast())
             }
@@ -56,7 +55,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
 
         // distribute cards to the region Pile
         var i = 0
-        while ( i in 0..game.players.size) {
+        while ( i in 0..game.players.size - 1) {
             game.regionChoice.add(game.regionDrawPile.removeLast())
             i++
         }
