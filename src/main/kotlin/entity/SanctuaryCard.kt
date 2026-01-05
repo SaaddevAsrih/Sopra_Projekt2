@@ -1,5 +1,7 @@
 package entity
 
+import kotlinx.serialization.Serializable
+
 /**
  * Repräsentiert eine Heiligtum-Karte im Faraway-Spiel.
  *
@@ -16,16 +18,16 @@ package entity
  * @param requirementsWonder The required Wonder symbols for this quest's requirement
  * @property requirementsColor The required color  for this quest's requirement
  */
-open class SanctuaryCard(val night : Boolean,
-                         val questScore : Int,
-                         val clue : Boolean,
-                         val color : Color,
-                         val wonder : Wonder,
-                         val requirementsNight : Boolean,
-                         val requirementsClue : Boolean,
-                         val requirementsQuartet : Boolean,
-                         val requirementsWonder : List<Wonder>,
-                         val requirementsColor : List<Color>)
-{
-
+@Serializable
+abstract class SanctuaryCard{
+    abstract val night : Boolean
+    abstract val questScore : Int
+    abstract val clue : Boolean
+    abstract val color : Color
+    abstract val wonder : Wonder
+    abstract val requirementsNight : Boolean
+    abstract val requirementsClue : Boolean
+    abstract val requirementsQuartet : Boolean
+    abstract val requirementsWonder : List<Wonder>
+    abstract val requirementsColor : List<Color>
 }
