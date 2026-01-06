@@ -27,7 +27,7 @@ open class SnapshotOfGame(val players : List<Player>,
                           val randomOrder : Boolean)
 {
     var currentPlayer: Int = 0
-    var roundCounter: Int = 0
+    var roundCounter: Int = 1
     var playOrder: MutableList<Int> = mutableListOf()
     var regionDrawPile: MutableList<RegionCard> = mutableListOf()
     var sanctuaryDrawPile: MutableList<SanctuaryCard> = mutableListOf()

@@ -1,7 +1,6 @@
 package service
 
-class BotService(rootService: RootService): AbstractRefreshingService() {
-
+class TournamentBotService(rootService: RootService): AbstractRefreshingService() {
     fun calculateChoiceSanctuary() {
 
     }

@@ -1,5 +1,7 @@
 package service
 
+import entity.PlayerType
+
 class PlayerActionService(private val rootService: RootService): AbstractRefreshingService() {
 
     fun chooseSanctuary(indexSanctuary: Int) {
@@ -30,6 +32,9 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
      *  [Refreshable.refreshAfterRegionCardRevealed] is called.
      *
      *  -Otherwise, only [GameService.nextPlayer] and [Refreshable.refreshAfterRegionCardPlayed] are invoked.
+     *  Furthermore, if the next player is a bot then depending on the bot's type either
+     *  [TestBotService.calculateChoiceRegionFromHand] or [TournamentBotService.calculateChoiceRegionFromHand]
+     *  will be invoked.
      *
      * @throws IllegalStateException when the [RootService.currentGame] is null.
      * @throws IndexOutOfBoundsException when [indexRegion] is out of bounds in hand.
@@ -69,6 +74,14 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         else{
             rootService.gameService.nextPlayer()
             onAllRefreshables { refreshAfterRegionCardPlayed() }
+            val newCurrentPlayer = currentGame.players[currentGame.currentPlayer]
+            // if the next player is bot
+            if(newCurrentPlayer.playerType == PlayerType.TEST_BOT) {
+                rootService.testBotService.calculateChoiceRegionFromHand()
+            }
+            else if(newCurrentPlayer.playerType == PlayerType.TOURNAMENT_BOT){
+                rootService.tournamentBotService.calculateChoiceRegionFromHand()
+            }
          }
     }
 
