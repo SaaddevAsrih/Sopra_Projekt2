@@ -76,4 +76,30 @@ class RedoUndoTest {
             playerActionService.redo()
         }
     }
+
+    /**
+     * test if undo does not work if the game is a network game
+     */
+    @Test
+    fun testUndoNetwork() {
+        val game2 = Game(listOf<Player>(Player("Anna", PlayerType.ONLINE),
+            Player("Bob", PlayerType.ONLINE)), false, advancedMode = false, randomOrder = true)
+        rootService.currentGame = game2
+        assertThrows<IllegalStateException> {
+            playerActionService.undo()
+        }
+    }
+
+    /**
+     * test if redo does not work if the game is a network game
+     */
+    @Test
+    fun testRedoNetwork() {
+        val game2 = Game(listOf<Player>(Player("Anna", PlayerType.ONLINE),
+            Player("Bob", PlayerType.ONLINE)), false, advancedMode = false, randomOrder = true)
+        rootService.currentGame = game2
+        assertThrows<IllegalStateException> {
+            playerActionService.redo()
+        }
+    }
 }
