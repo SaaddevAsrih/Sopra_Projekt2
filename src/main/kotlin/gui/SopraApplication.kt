@@ -23,8 +23,13 @@ class SopraApplication : BoardGameApplication("SoPra Game") {
         closeButton.onMouseClicked={
             exit()
         }
-        startButton.onMouseClicked={
-            this@SopraApplication.showGameScene(gameScene)
+        startButton.onMouseClicked= {
+            if (networkToggle.isSelected) {
+                this@SopraApplication.showMenuScene(networkMenuScene)
+            } else {
+                this@SopraApplication.hideMenuScene()
+                this@SopraApplication.showGameScene(gameScene)
+            }
         }
         loadButton.onMouseClicked={
             this@SopraApplication.showMenuScene(loadGameScene)
@@ -45,6 +50,16 @@ class SopraApplication : BoardGameApplication("SoPra Game") {
         backToStartGameButton.onMouseClicked={
             this@SopraApplication.showMenuScene(startGameScene)
         }
+    }
+    private val networkMenuScene= NetworkMenuScene(rootService).apply {
+        startGameButton.onMouseClicked={
+            this@SopraApplication.hideMenuScene()
+            this@SopraApplication.showGameScene(gameScene)
+        }
+        exitButton.onMouseClicked={
+            exit()
+        }
+
     }
 
     /**

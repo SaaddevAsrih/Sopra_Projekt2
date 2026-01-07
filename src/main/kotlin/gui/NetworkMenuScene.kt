@@ -40,7 +40,7 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
             font = Font(size = 18)
         )
 
-        private val startGameButton = Button(
+        val startGameButton = Button(
             posX = 835, posY = 700,
             width = 250, height = 60,
             text = "Start game",
@@ -48,7 +48,7 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
 
         )
 
-        private val exitButton = Button(
+        val exitButton = Button(
             posX = 835, posY = 780,
             width = 250, height = 60,
             text = "Exit",
