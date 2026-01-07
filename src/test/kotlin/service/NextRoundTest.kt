@@ -1,13 +1,7 @@
 package service
 
-import entity.Game
-import entity.Player
-import entity.PlayerType
-import kotlin.test.assertNotNull
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
+import entity.*
+import kotlin.test.*
 
 /**
  * Class to test the [GameService.nextRound] method in the game.

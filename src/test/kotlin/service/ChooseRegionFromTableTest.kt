@@ -1,16 +1,7 @@
 package service
 
-import entity.Color
-import entity.Game
-import entity.Player
-import entity.PlayerType
-import entity.RegionCard
-import entity.Wonder
-import kotlin.test.assertNotNull
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
+import entity.*
+import kotlin.test.*
 
 
     /**
