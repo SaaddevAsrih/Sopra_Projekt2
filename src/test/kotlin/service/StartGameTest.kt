@@ -31,7 +31,7 @@ class StartGameTest {
      * test if the names and scores are set correctly
      */
     @Test
-    fun testNamesAndScore() {
+    fun testNamesAndScoreAndT() {
         val list = listOf<Player>(Player("Anna", PlayerType.HOTSEAT),
             Player("Bob", PlayerType.HOTSEAT))
         gameService.startGame(playerList = list)
@@ -41,6 +41,10 @@ class StartGameTest {
         assertEquals("Bob", rootService.currentGame?.players[1]?.name)
         assertEquals(0, rootService.currentGame?.players[0]?.score)
         assertEquals(0, rootService.currentGame?.players[1]?.score)
+        assertEquals(0, rootService.currentGame?.players[0]?.collectionArray?.size)
+        assertEquals(0, rootService.currentGame?.players[1]?.collectionArray?.size)
+        assertEquals(PlayerType.HOTSEAT, rootService.currentGame?.players[0]?.playerType)
+        assertEquals(PlayerType.HOTSEAT, rootService.currentGame?.players[1]?.playerType)
     }
 
     /**
