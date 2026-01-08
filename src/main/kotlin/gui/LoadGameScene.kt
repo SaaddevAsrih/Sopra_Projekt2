@@ -10,6 +10,11 @@ import tools.aqua.bgw.core.MenuScene
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 
+/**
+ * scene displayed when a player want to load an existing game.
+ *
+ * @param rootService The central service.
+ */
 class LoadGameScene(val rootService: RootService) : MenuScene(1920,1080), Refreshable {
     val titleFont = Font(size = 80, color = Color(0xDC143C), family = "Arial")
     val titleLabel = Label(

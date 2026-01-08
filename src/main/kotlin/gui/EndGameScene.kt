@@ -10,6 +10,11 @@ import tools.aqua.bgw.core.MenuScene
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 
+/**
+ * scene displayed when the game has finished.
+ *
+ * @param rootService The central service.
+ */
 class EndGameScene(private val rootService: RootService) : MenuScene(1920, 1080), Refreshable {
     val backToStartGameButton = Button(
         posX = 750,

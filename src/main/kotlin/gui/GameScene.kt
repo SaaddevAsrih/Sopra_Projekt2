@@ -15,6 +15,11 @@ import tools.aqua.bgw.style.BorderRadius
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 
+/**
+ * scene that represents the game table.
+ *
+ * @param rootService The central service.
+ */
 class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080), Refreshable {
     /**
      * saveButton to save the current state of the game
@@ -37,7 +42,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
      * Visualization for 1st Player's hand
      */
     var playerHand: LinearLayout<CardView> = LinearLayout(posX = 700, posY = 950, height = 120, width = 550,
-        spacing = -50, alignment = Alignment.CENTER, visual = ColorVisual(23 , 60, 30, 10)
+        spacing = -50, alignment = Alignment.CENTER, visual = ColorVisual(0 , 0, 0,0)
     )
 
     /**
@@ -48,7 +53,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         posY = 450,
         height = 120,
         width = 80,
-        visual = ColorVisual(45, 25, 5, 50)
+        visual = ColorVisual(0, 0, 0, 0)
     )
     /**
      * The stack that contains the sanctuary cards
@@ -58,7 +63,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         posY = 300,
         height = 120,
         width = 80,
-        visual = ColorVisual(45, 25, 5, 50)
+        visual = ColorVisual(0, 0, 0, 0)
     )
 
     /**
@@ -71,7 +76,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         height = 150,
         spacing = 0,
         visual = ColorVisual(
-            color = Color(0x000000)
+            color = Color(0xffffff)
         ),
         orientation = Orientation.HORIZONTAL,
         alignment = Alignment.TOP_LEFT

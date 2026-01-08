@@ -8,6 +8,11 @@ import tools.aqua.bgw.style.BorderRadius
 import tools.aqua.bgw.util.*
 import tools.aqua.bgw.visual.ColorVisual
 
+/**
+ * scene displayed before the online game starts.
+ *
+ * @param rootService The central service.
+ */
 class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,1080), Refreshable {
 
         private val sessionIdInput = TextField(
@@ -21,6 +26,7 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
             posX = 1020, posY = 200,
             width = 150, height = 50,
             text = "Join Room",
+            font = Font(size = 20, fontWeight = Font.FontWeight.BOLD),
             visual = ColorVisual.WHITE.apply {  style.borderRadius = BorderRadius(18.0)}
         )
 
@@ -44,6 +50,7 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
             posX = 835, posY = 700,
             width = 250, height = 60,
             text = "Start game",
+            font = Font(size = 20, fontWeight = Font.FontWeight.BOLD),
             visual = ColorVisual.WHITE.apply {  style.borderRadius = BorderRadius(18.0)}
 
         )
@@ -52,6 +59,7 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
             posX = 835, posY = 780,
             width = 250, height = 60,
             text = "Exit",
+            font = Font(size = 20, fontWeight = Font.FontWeight.BOLD),
             visual = ColorVisual.WHITE.apply {  style.borderRadius = BorderRadius(18.0)}
 
         )
