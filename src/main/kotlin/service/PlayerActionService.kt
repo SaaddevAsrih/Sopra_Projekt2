@@ -4,8 +4,44 @@ import entity.PlayerType
 
 class PlayerActionService(private val rootService: RootService): AbstractRefreshingService() {
 
+    /**
+     * Der Spieler wählt eine Sanctuary Karte aus der sanctuaryChoice Liste.
+     *
+     * Vorbedingungen:
+     * - Das Spiel ist initialisiert: currentGame ist nicht null.
+     * - Die sanctuaryChoice Liste ist nicht leer.
+     * - Der indexSanctuary ist ein gültiger Index in der sanctuaryChoice Liste.
+     *
+     * Nachbedingungen:
+     * - Der aktuelle Spielzustand wird für Undo gespeichert (saveUndo()).
+     * - Die gewählte Sanctuary Karte wird aus sanctuaryChoice entfernt.
+     * - Die gewählte Sanctuary Karte wird der sanctuaryPile des Spielers hinzugefügt.
+     * - chosenSanctuary des Spielers wird auf `true` gesetzt.
+     * - Die refreshAfterSanctuaryPlaced Methode wird aufgerufen.
+     *
+     * @param indexSanctuary Der Index der zu wählenden Sanctuary Karte in sanctuaryChoice.
+     * @throws IllegalStateException Wenn currentGame null ist.
+     * @throws IndexOutOfBoundsException Wenn indexSanctuary ungültig ist.
+     */
     fun chooseSanctuary(indexSanctuary: Int) {
+        val currentGame = rootService.currentGame
+        checkNotNull(currentGame) { "The game should not be null" }
 
+        val currentPlayer = currentGame.players[currentGame.currentPlayer]
+        require(currentPlayer.sanctuaryChoice.isNotEmpty()){"Sanctuary choice must have at least one choice"}
+        require(indexSanctuary in currentPlayer.sanctuaryChoice.indices)
+        { "The indexRegion $indexSanctuary is out of bounds" }
+
+        if (currentGame.hotSeat) {
+            rootService.gameService.saveUndo()
+        }
+
+        val cardToPlay = currentPlayer.sanctuaryChoice[indexSanctuary]
+        currentPlayer.sanctuaryChoice.removeAt(indexSanctuary)
+        currentPlayer.sanctuaryPile.add(cardToPlay)
+
+        currentPlayer.chosenSanctuary = true
+        onAllRefreshables { refreshAfterSanctuaryPlaced() }
     }
 
     fun chooseRegionFromTable(indexRegion: Int) {
