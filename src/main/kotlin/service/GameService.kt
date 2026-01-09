@@ -13,8 +13,42 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
 
     }
 
+    /**
+     * Lässt aktuellen Spieler Heiligtum-Karten ziehen wenn dieser berechtigt ist sonst nicht
+     *
+     * Dabei immer Anzahl der gezogenen Karten ist 1 + Anzahl der Clues der gelgeten Karten des Spielers
+     * gezogenen Karten werden in Player.sanctuaryChoice gesaved
+     *
+     * Vorbedingung:
+     * Spiel muss laufen
+     *
+     * Nachbedingung:
+     * Refreshable.refreshAfterSanctuaryDrawn Methode wird aufgerufen
+     */
     fun drawSanctuary() {
 
+        val game = checkNotNull(rootService.currentGame) { "Kein SPiel aktiv" }
+        val currentPlayer = game.players[game.currentPlayer]
+
+        // Bedingung prüfen
+        if (currentPlayer.playedDiscoveryTime > currentPlayer.oldDiscoveryTime) {
+
+            var CardsToDraw = 1
+
+            // Clue check regions
+            CardsToDraw += currentPlayer.regionPile.count { it.clue }
+
+            // Clue check sanctuaries
+            CardsToDraw += currentPlayer.sanctuaryPile.count { it.clue }
+
+            repeat(CardsToDraw) {
+                if (game.sanctuaryDrawPile.isNotEmpty()) {
+                    val card = game.sanctuaryDrawPile.removeFirst()
+                    currentPlayer.sanctuaryChoice.add(card)
+                }
+            }
+            onAllRefreshables { refreshAfterSanctuaryDrawn() }
+        }
     }
 
     /**
@@ -298,9 +332,32 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
     fun determinePlayerOrder() {
 
     }
-
+    /**
+     * Füllt Auslage der regions wieder auf mit Anzahl Spieler + 1 Karten
+     *
+     * Vorbedingung:
+     * Spiel muss laufen
+     *
+     * Nachbedingung:
+     */
     fun refillRegionTable() {
 
+        val game = checkNotNull(rootService.currentGame) { "Kein aktives Spiel" }
+
+        // Anzahl Spieler + 1
+        val CardQuantity = game.players.size + 1
+
+        val missingQuantity = CardQuantity - game.regionChoice.size
+
+        if (missingQuantity > 0) {
+            repeat(missingQuantity) {
+                if (game.regionDrawPile.isNotEmpty()) {
+                    val card = game.regionDrawPile.removeFirst()
+                    game.regionChoice.add(card)
+                }
+            }
+        //refresg oder macht das der runden wechsel automatisch?
+        }
     }
 
     private fun createBoard() {
