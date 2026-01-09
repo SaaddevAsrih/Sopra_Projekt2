@@ -25,7 +25,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
      */
     fun chooseSanctuary(indexSanctuary: Int) {
         val currentGame = rootService.currentGame
-        checkNotNull(currentGame) { "The game should not be null" }
+        checkNotNull(currentGame) { "The game must not be null" }
 
         val currentPlayer = currentGame.players[currentGame.currentPlayer]
         require(currentPlayer.sanctuaryChoice.isNotEmpty()){"Sanctuary choice must have at least one choice"}

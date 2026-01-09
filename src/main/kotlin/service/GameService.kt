@@ -326,8 +326,51 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         currentGame.currentPlayer = currentPlayOrder[nextIndexInPlayOrder]
     }
 
+    /**
+     * Aktualisiert die Spielerreihenfolge currentGame.playOrder wenn: * nachdem jeder Spieler
+     * eine Region Karte gespielt hat: playedRegionCard == true ODER
+     * nach dem Aufruf von startGame (wenn roundCounter == 0).
+     *
+     * Im 1. Fall ist die Reihenfolge aufsteigend, basierend auf playedDiscoveryTime von jedem Spieler.
+     * Im 2. Fall ist die Reihenfolge geshufflet, wenn currentGame.randomOrder == true oder
+     * entspricht der festgelegten Reihenfolge.
+     *
+     * Vorbedingungen:
+     * - Das Spiel ist initialisiert: currentGame ist nicht null.
+     * - Jeder Spieler hat eine Region Karte gespielt: playedRegionCard == true ODER
+     * - currentGame.roundCounter == 0
+     *
+     * Nachbedingungen:
+     * - currentGame.playOrder wird aktualisiert.
+     *
+     * @returns Diese Methode hat keinen Rückgabewert (`Unit`).
+     *
+     * @throws IllegalStateException wenn currentGame null ist, ODER
+     * es noch ein Spieler gibt, der keine Region Karte gespielt hat
+    UND currentGame.roundCounter != 0.
+     */
     fun determinePlayerOrder() {
+        val currentGame = rootService.currentGame
+        checkNotNull(currentGame) { "The game must not be null" }
 
+        val playOrder = currentGame.playOrder
+        playOrder.clear()
+
+        if(currentGame.roundCounter > 0){
+            val allPlayedRegion = currentGame.players.all { it.playedRegionCard }
+            require(allPlayedRegion) {"Not all players have yet played a regionCard"}
+
+            currentGame.playOrder =
+                currentGame.players.withIndex()
+                    .sortedByDescending { it.value.playedDiscoveryTime }
+                    .map{it.index}
+                    .toMutableList()
+        }else{
+            playOrder.addAll(0 until currentGame.players.size)
+            if(currentGame.randomOrder){
+                playOrder.shuffle()
+            }
+        }
     }
     /**
      * refills region display with player count + 1 cards
