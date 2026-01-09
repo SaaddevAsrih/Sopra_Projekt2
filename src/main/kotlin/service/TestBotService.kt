@@ -1,16 +1,28 @@
 package service
 
-class TestBotService(rootService: RootService): AbstractRefreshingService() {
+import entity.PlayerType
 
-    fun calculateChoiceSanctuary() {
+/**
+ * [TestBotService] is the Service class of the Test Bot.
+ *
+ * @property rootService is the [RootService] to which the class is connected.
+ * @param rootService is the [RootService] to which the class is connected.
+ */
+
+class TestBotService(private val rootService: RootService): AbstractRefreshingService() {
+
+    private fun calculateChoiceSanctuary() {
 
     }
 
-    fun calculateChoiceRegionFromTable() {
+    private fun calculateChoiceRegionFromTable() {
 
     }
 
-    fun calculateChoiceRegionFromHand() {
+    private fun calculateChoiceRegionFromHand() {
 
     }
+
+
+
 }
