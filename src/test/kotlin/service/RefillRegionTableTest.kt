@@ -5,6 +5,12 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+/**
+ * Test class for verifying the functionality of refillRegionTable
+ *
+ * This class ensures that the region cards are refilled to the correct size,
+ * which is: number of players + 1
+ */
 class RefillRegionTableTest {
 
     private lateinit var rootService: RootService
@@ -17,8 +23,8 @@ class RefillRegionTableTest {
     }
 
     /**
-     * Test für Auffüllen einer leeren Auslage
-     * Also bei 2 Spielern = Auslage mit 3 Karten
+     * test for refilling empty display
+     * so for 2 players = display with 3 cards
      */
     @Test
     fun testRefillFromEmpty() {
@@ -27,7 +33,7 @@ class RefillRegionTableTest {
         val game = Game(listOf(p1, p2), hotSeat = true, advancedMode = false, randomOrder = false)
         rootService.currentGame = game
 
-        // Regions füllen
+        // fill regions
         repeat(10) { game.regionDrawPile.add(createDummyRegion()) }
 
         assertEquals(0, game.regionChoice.size)
@@ -39,8 +45,8 @@ class RefillRegionTableTest {
     }
 
     /**
-     * Test für Auffüllen wenn schon Karten liegen
-     * 3 Spieler und 2 Karten liegen schon
+     * test for refilling if cards are already there
+     * 3 players and 2 cards are already present
      */
     @Test
     fun testRefillPartial() {
@@ -58,14 +64,14 @@ class RefillRegionTableTest {
 
         gameService.refillRegionTable()
 
-        // muss 3 Spieler + 1 = 4 Karten sein
+        // must be 3 players + 1 = 4 cards
         assertEquals(4, game.regionChoice.size)
-        // Stapel minus 2
+        // pile minus 2
         assertEquals(8, game.regionDrawPile.size)
     }
 
     /**
-     * Test Fall, dass Nachziehstapel leer läuft
+     * test case where draw pile runs empty
      */
     @Test
     fun testRefillWithEmptyPile() {
@@ -81,7 +87,7 @@ class RefillRegionTableTest {
         assertEquals(0, game.regionDrawPile.size)
     }
 
-    // werden immer nach selben muster erstellt da nur die Anzahl entscheidend ist
+    // always created with same pattern since only amount matters
     private fun createDummyRegion(): RegionCard {
         return RegionCard(
             night = false, questScore = 0, clue = false, color = Color.BLUE, wonder = Wonder.NONE,
