@@ -6,6 +6,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
+/**
+ * Test class for verifying the functionality of drawSanctuary
+ *
+ * class ensures that the logic for drawing sanctuary cards works according to the game rules
+ */
+
 class DrawSanctuaryTest {
 
     private lateinit var rootService: RootService
@@ -18,8 +24,8 @@ class DrawSanctuaryTest {
     }
 
     /**
-     * Test ob genau 1 Karte nur gezogen wird, wenn der Spieler berechtigt ist +
-     * keine Clues besitzt
+     * test if exactly 1 card is drawn if player is allowed +
+     * has no clues
      */
     @Test
     fun testDrawSanctuaryBasic() {
@@ -41,8 +47,8 @@ class DrawSanctuaryTest {
     }
 
     /**
-     * Test ob Clues auf Spielerspielfeld
-     * die Anzahl der gezogenen Karten erhöhen
+     * test if clues on players field
+     * increase amount of drawn cards
      */
     @Test
     fun testDrawSanctuaryWithClues() {
@@ -66,7 +72,7 @@ class DrawSanctuaryTest {
     }
 
     /**
-     * Test, ob nichts gezogen wird wenn Zeitwert nicht größer als vorher ist
+     * test if nothing is drawn if time value isnt higher than before
      */
     @Test
     fun testDrawSanctuaryNotAllowed() {
@@ -82,7 +88,7 @@ class DrawSanctuaryTest {
 
         assertTrue(player.sanctuaryChoice.isEmpty(), "Spieler darf keine Karte ziehen, weil seine Discovery Time nicht höher als vorher ist")
     }
-    //ausgelagert und immer die selben Karten nur mit clue frei wähbar für die Tests
+    //outsourced and always same cards just with selectable clue for tests
     private fun createDummySanctuary(hasClue: Boolean): SanctuaryCard {
         return SanctuaryCard(
             night = false, questScore = 0, clue = hasClue, color = Color.RED, wonder = Wonder.NONE,
