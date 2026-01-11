@@ -6,10 +6,17 @@ import kotlinx.serialization.json.Json
 
 /**
  * loads and splits cards into two Lists as a returned pair
+ * transforms them into domain objects
  * regions +  sanctuaries
  */
 object CardLoader {
 
+    /**
+     * loads all card data from json resource + transforms them into domain objects
+     * parses + separates them based on type into region or sanctuary
+     * @return a Pair containing: RegionCard list (first) + SanctuaryCard list (second)
+     * @throws IllegalStateException if resource file is wrong
+     */
     fun loadAllCards(): Pair<List<RegionCard>, List<SanctuaryCard>> {
         val jsonString = this::class.java.getResource("/faraway_cards.json")?.readText()
             ?: error("resource not found")
