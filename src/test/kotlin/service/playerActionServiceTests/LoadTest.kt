@@ -10,16 +10,13 @@ import kotlin.test.*
 
 /**
  * This class tests the method [PlayerActionService.load].
+ * @property root is initialized in the [setUp] function hence it is a late-initialized property.
+ * @property playerService is initialized in the [setUp] function hence it is a late-initialized property.
  */
 class LoadTest {
 
-    /**
-     * The [RootService] is initialized in the [setUp] function hence it is a late-initialized property.
-     */
     private lateinit var root: RootService
-    /**
-     * The [PlayerActionService] is initialized in the [setUp] function hence it is a late-initialized property.
-     */
+
     private lateinit var playerService : PlayerActionService
 
     /**

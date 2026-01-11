@@ -11,6 +11,10 @@ import kotlinx.serialization.modules.subclass
 import java.io.File
 import entity.PlayerType
 
+/**
+ * @property module so that [SnapshotOfGame] is being serialized as [Game] and [SanctuaryCard] as [RegionCard].
+ * @property format connects the [module] to the Json operations.
+ */
 class PlayerActionService(private val rootService: RootService): AbstractRefreshingService() {
 
 
@@ -107,6 +111,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
     /**
      * This function is for saving the game.
      *
+     * refreshAfterGameSaved is called.
      * @throws IllegalStateException if no game is running.
      */
     fun save() {
@@ -124,6 +129,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
     /**
      * This function is for loading the saved game.
      *
+     * refreshAfterGameLoad is called.
      * @throws IllegalStateException if the File does not exist.
      */
     fun load() {
