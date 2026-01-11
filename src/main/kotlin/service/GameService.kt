@@ -329,7 +329,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
     /**
      * Updates the player order `currentGame.playOrder` when:
      * - every player has played a region card (`playedRegionCard == true`), OR
-     * - after `startGame` has been called (`roundCounter == 0`).
+     * - after `startGame` has been called (`roundCounter == 1`).
      *
      * In the first case, the order is ascending based on each player's
      * `playedDiscoveryTime`.
@@ -339,7 +339,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      * Preconditions:
      * - The game is initialized: `currentGame` is not null.
      * - Every player has played a region card (`playedRegionCard == true`), OR
-     * - `currentGame.roundCounter == 0`.
+     * - `currentGame.roundCounter == 1`.
      *
      * Postconditions:
      * - `currentGame.playOrder` is updated.
@@ -348,7 +348,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      *
      * @throws IllegalStateException if `currentGame` is null, OR
      * if there is at least one player who has not played a region card
-     * AND `currentGame.roundCounter != 0`.
+     * AND `currentGame.roundCounter != 1`.
      */
     fun determinePlayerOrder() {
         val currentGame = rootService.currentGame
