@@ -6,7 +6,7 @@ import entity.RegionCard
 import entity.SanctuaryCard
 import entity.TaskRequirement
 import entity.Wonder
-import entity.CardLoader
+import entity.CardLoaderNew
 
 class GameService(private val rootService: RootService): AbstractRefreshingService() {
 
@@ -419,7 +419,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         val game = checkNotNull(rootService.currentGame) { "No game running" }
 
         // loads all card which are seperated into two lists
-        val loadedCards = CardLoader.loadAllCards()
+        val loadedCards = CardLoaderNew.loadAllCards()
 
         val regions = loadedCards.first
         val sanctuaries = loadedCards.second
