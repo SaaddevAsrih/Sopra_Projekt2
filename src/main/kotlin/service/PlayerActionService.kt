@@ -5,23 +5,23 @@ import entity.PlayerType
 class PlayerActionService(private val rootService: RootService): AbstractRefreshingService() {
 
     /**
-     * Der Spieler wählt eine Sanctuary Karte aus der sanctuaryChoice Liste.
+     * The player selects a sanctuary card from the `sanctuaryChoice` list.
      *
-     * Vorbedingungen:
-     * - Das Spiel ist initialisiert: currentGame ist nicht null.
-     * - Die sanctuaryChoice Liste ist nicht leer.
-     * - Der indexSanctuary ist ein gültiger Index in der sanctuaryChoice Liste.
+     * Preconditions:
+     * - The game is initialized: `currentGame` is not null.
+     * - The `sanctuaryChoice` list is not empty.
+     * - `indexSanctuary` is a valid index within the `sanctuaryChoice` list.
      *
-     * Nachbedingungen:
-     * - Der aktuelle Spielzustand wird für Undo gespeichert (saveUndo()).
-     * - Die gewählte Sanctuary Karte wird aus sanctuaryChoice entfernt.
-     * - Die gewählte Sanctuary Karte wird der sanctuaryPile des Spielers hinzugefügt.
-     * - chosenSanctuary des Spielers wird auf `true` gesetzt.
-     * - Die refreshAfterSanctuaryPlaced Methode wird aufgerufen.
+     * Postconditions:
+     * - The current game state is saved for undo (`saveUndo()`).
+     * - The selected sanctuary card is removed from `sanctuaryChoice`.
+     * - The selected sanctuary card is added to the player's `sanctuaryPile`.
+     * - The player's `chosenSanctuary` flag is set to `true`.
+     * - The `refreshAfterSanctuaryPlaced` method is called.
      *
-     * @param indexSanctuary Der Index der zu wählenden Sanctuary Karte in sanctuaryChoice.
-     * @throws IllegalStateException Wenn currentGame null ist.
-     * @throws IndexOutOfBoundsException Wenn indexSanctuary ungültig ist.
+     * @param indexSanctuary The index of the sanctuary card to be selected in `sanctuaryChoice`.
+     * @throws IllegalStateException if `currentGame` is null.
+     * @throws IndexOutOfBoundsException if `indexSanctuary` is invalid.
      */
     fun chooseSanctuary(indexSanctuary: Int) {
         val currentGame = rootService.currentGame
@@ -37,8 +37,11 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         }
 
         val cardToPlay = currentPlayer.sanctuaryChoice[indexSanctuary]
-        currentPlayer.sanctuaryChoice.removeAt(indexSanctuary)
         currentPlayer.sanctuaryPile.add(cardToPlay)
+
+        currentPlayer.sanctuaryChoice.removeAt(indexSanctuary)
+        currentGame.sanctuaryDrawPile.addAll(currentPlayer.sanctuaryChoice)
+        currentPlayer.sanctuaryChoice.clear()
 
         currentPlayer.chosenSanctuary = true
         onAllRefreshables { refreshAfterSanctuaryPlaced() }
