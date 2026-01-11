@@ -1,7 +1,179 @@
 package gui
 
 import service.Refreshable
+import service.RootService
+import tools.aqua.bgw.components.uicomponents.Button
+import tools.aqua.bgw.components.uicomponents.Label
+import tools.aqua.bgw.components.uicomponents.TextField
+import tools.aqua.bgw.components.uicomponents.ToggleButton
+import tools.aqua.bgw.core.Alignment
+import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.core.MenuScene
+import tools.aqua.bgw.util.Font
+import tools.aqua.bgw.visual.ColorVisual
 
-class StartGameScene : MenuScene(), Refreshable {
+/**
+ * scene displayed when the program starts.
+ *
+ * @param rootService The central service.
+ */
+class StartGameScene (private val rootService: RootService): MenuScene(1920,1080), Refreshable {
+
+    val titleFont = Font(size = 80, color = Color(0xDC143C), family = "Arial") // Red
+    val labelFont = Font(size = 20, color = Color(0x000000))
+    val buttonFont = Font(size = 20)
+
+
+    val titleLabel = Label(
+        posX = 0, posY = 100,
+        width = 1920, height = 100,
+        text = "Faraway",
+        font = titleFont,
+        alignment = Alignment.CENTER
+    )
+
+
+    val p1Input = TextField(
+        posX = 710, posY = 350,
+        width = 400, height = 60,
+        prompt = "Enter player name here"
+    )
+
+    val botToggle = ToggleButton(
+        posX = 1130, posY = 350,
+        width = 80, height = 60,
+        text = "bot"
+    )
+
+    val addPlayerButton = Button(
+        posX = 860, posY = 430,
+        width = 200, height = 50,
+        text = "+ Add player",
+        font = buttonFont
+    ).apply {
+        visual = ColorVisual.TRANSPARENT
+    }
+
+
+    val startButton = Button(
+        posX = 810, posY = 600,
+        width = 300, height = 80,
+        text = "Start Game",
+        font = Font(size = 30)
+    ).apply {
+        visual = ColorVisual.WHITE
+    }
+
+    val loadButton = Button(
+        posX = 810, posY = 700,
+        width = 300, height = 80,
+        text = "Load Game",
+        font = Font(size = 30)
+    ).apply {
+        visual = ColorVisual.WHITE
+    }
+
+
+    val networkLabel = Label(
+        posX = 1450, posY = 650,
+        width = 280, height = 40,
+        text = "network mode",
+        alignment = Alignment.CENTER_RIGHT,
+        font = labelFont
+    )
+    val networkToggle = ToggleButton(
+        posX = 1800, posY = 650,
+        width = 60, height = 40,
+        text = ""
+    )
+
+    val randomOrderLabel = Label(
+        posX = 1450, posY = 710,
+        width = 280, height = 40,
+        text = "Randomized start order",
+        alignment = Alignment.CENTER_RIGHT,
+        font = labelFont
+    )
+    val randomOrderToggle = ToggleButton(
+        posX = 1800, posY = 710,
+        width = 60, height = 40,
+        text = ""
+    )
+    val advancedLabel = Label(
+        posX = 1400, posY = 770,
+        width = 330, height = 60,
+        text = "Advanced variant\n(5 startcards)",
+        alignment = Alignment.CENTER_RIGHT,
+        font = labelFont
+    )
+    val advancedToggle = ToggleButton(
+        posX = 1800, posY = 770,
+        width = 60, height = 40,
+        text = ""
+    )
+
+
+    val closeButton = Button(
+        posX = 1800, posY = 50,
+        width = 60, height = 60,
+        text = "X",
+        font = Font(size = 30)
+    ).apply {
+        visual = ColorVisual.WHITE
+    }
+
+
+
+    private val playerInputs = mutableListOf<Pair<TextField, ToggleButton>>()
+    private val maxPlayers= 6
+    private val inputYSTART = 350
+    private val inputYOffset = 80
+
+    init {
+        background = ColorVisual(255, 255, 255)
+        opacity = 1.0
+
+
+        playerInputs.add(p1Input to botToggle)
+
+        addComponents(
+            titleLabel,
+            p1Input, botToggle, addPlayerButton,
+            startButton, loadButton,
+            networkLabel, networkToggle,
+            randomOrderLabel, randomOrderToggle,
+            advancedLabel, advancedToggle,
+            closeButton
+        )
+
+        // Event Listeners
+        addPlayerButton.onMouseClicked = {
+            addPlayerInput()
+        }
+    }
+
+    private fun addPlayerInput() {
+        if (playerInputs.size >= maxPlayers) return
+
+        val currentCount = playerInputs.size
+        val newY = inputYSTART + (currentCount * inputYOffset)
+
+        val nameInput = TextField(
+            posX = 710, posY = newY,
+            width = 400, height = 60,
+            prompt = "Enter player name here"
+        )
+
+        val botToggle = ToggleButton(
+            posX = 1130, posY = newY,
+            width = 80, height = 60,
+            text = ""
+        )
+
+        addComponents(nameInput, botToggle)
+        playerInputs.add(nameInput to botToggle)
+
+
+        addPlayerButton.posY = (newY + 80).toDouble()
+    }
 }
