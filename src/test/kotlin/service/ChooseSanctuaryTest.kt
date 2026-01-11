@@ -12,6 +12,11 @@ import kotlin.test.assertFailsWith
 
 /**
  * This class tests the functionality of the [PlayerActionService.chooseSanctuary] method.
+ *
+ * @property rootService The current rootService
+ * @property playerActionService The current playerActionService
+ * @property currentGame The running game
+ * @property currentPlayer The player playing the current turn
  */
 class ChooseSanctuaryTest {
     private lateinit var rootService: RootService
