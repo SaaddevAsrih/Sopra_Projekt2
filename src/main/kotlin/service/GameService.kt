@@ -327,8 +327,52 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         currentGame.currentPlayer = currentPlayOrder[nextIndexInPlayOrder]
     }
 
+    /**
+     * Updates the player order `currentGame.playOrder` when:
+     * - every player has played a region card (`playedRegionCard == true`), OR
+     * - after `startGame` has been called (`roundCounter == 1`).
+     *
+     * In the first case, the order is ascending based on each player's
+     * `playedDiscoveryTime`.
+     * In the second case, the order is shuffled if `currentGame.randomOrder == true`,
+     * otherwise it follows the predefined order.
+     *
+     * Preconditions:
+     * - The game is initialized: `currentGame` is not null.
+     * - Every player has played a region card (`playedRegionCard == true`), OR
+     * - `currentGame.roundCounter == 1`.
+     *
+     * Postconditions:
+     * - `currentGame.playOrder` is updated.
+     *
+     * @return This method has no return value (`Unit`).
+     *
+     * @throws IllegalStateException if `currentGame` is null, OR
+     * if there is at least one player who has not played a region card
+     * AND `currentGame.roundCounter != 1`.
+     */
     fun determinePlayerOrder() {
+        val currentGame = rootService.currentGame
+        checkNotNull(currentGame) { "The game must not be null" }
 
+        val playOrder = currentGame.playOrder
+        playOrder.clear()
+
+        if(currentGame.roundCounter > 1){
+            val allPlayedRegion = currentGame.players.all { it.playedRegionCard }
+            require(allPlayedRegion) {"Not all players have yet played a regionCard"}
+
+            playOrder.addAll(
+                currentGame.players.withIndex()
+                    .sortedByDescending { it.value.playedDiscoveryTime }
+                    .map{it.index}
+            )
+        }else{
+            playOrder.addAll(0 until currentGame.players.size)
+            if(currentGame.randomOrder){
+                playOrder.shuffle()
+            }
+        }
     }
     /**
      * refills region display with player count + 1 cards

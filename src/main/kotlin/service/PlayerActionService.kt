@@ -4,8 +4,47 @@ import entity.PlayerType
 
 class PlayerActionService(private val rootService: RootService): AbstractRefreshingService() {
 
+    /**
+     * The player selects a sanctuary card from the `sanctuaryChoice` list.
+     *
+     * Preconditions:
+     * - The game is initialized: `currentGame` is not null.
+     * - The `sanctuaryChoice` list is not empty.
+     * - `indexSanctuary` is a valid index within the `sanctuaryChoice` list.
+     *
+     * Postconditions:
+     * - The current game state is saved for undo (`saveUndo()`).
+     * - The selected sanctuary card is removed from `sanctuaryChoice`.
+     * - The selected sanctuary card is added to the player's `sanctuaryPile`.
+     * - The player's `chosenSanctuary` flag is set to `true`.
+     * - The `refreshAfterSanctuaryPlaced` method is called.
+     *
+     * @param indexSanctuary The index of the sanctuary card to be selected in `sanctuaryChoice`.
+     * @throws IllegalStateException if `currentGame` is null.
+     * @throws IndexOutOfBoundsException if `indexSanctuary` is invalid.
+     */
     fun chooseSanctuary(indexSanctuary: Int) {
+        val currentGame = rootService.currentGame
+        checkNotNull(currentGame) { "The game must not be null" }
 
+        val currentPlayer = currentGame.players[currentGame.currentPlayer]
+        require(currentPlayer.sanctuaryChoice.isNotEmpty()){"Sanctuary choice must have at least one choice"}
+        require(indexSanctuary in currentPlayer.sanctuaryChoice.indices)
+        { "The indexRegion $indexSanctuary is out of bounds" }
+
+        if (currentGame.hotSeat) {
+            rootService.gameService.saveUndo()
+        }
+
+        val cardToPlay = currentPlayer.sanctuaryChoice[indexSanctuary]
+        currentPlayer.sanctuaryPile.add(cardToPlay)
+
+        currentPlayer.sanctuaryChoice.removeAt(indexSanctuary)
+        currentGame.sanctuaryDrawPile.addAll(currentPlayer.sanctuaryChoice)
+        currentPlayer.sanctuaryChoice.clear()
+
+        currentPlayer.chosenSanctuary = true
+        onAllRefreshables { refreshAfterSanctuaryPlaced() }
     }
 
     fun chooseRegionFromTable(indexRegion: Int) {
