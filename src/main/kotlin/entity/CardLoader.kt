@@ -9,7 +9,7 @@ import kotlinx.serialization.json.Json
  * transforms them into domain objects
  * regions +  sanctuaries
  */
-object CardLoader {
+object CardLoaderNew {
 
     /**
      * loads all card data from json resource + transforms them into domain objects
@@ -21,7 +21,7 @@ object CardLoader {
         val jsonString = this::class.java.getResource("/faraway_cards.json")?.readText()
             ?: error("resource not found")
 
-        val cardDtos: List<CardDto> = Json.Default.decodeFromString(jsonString)
+        val cardDtos: List<CardDtoNew> = Json.Default.decodeFromString(jsonString)
 
         val regionCards = mutableListOf<RegionCard>()
         val sanctuaryCards = mutableListOf<SanctuaryCard>()
@@ -37,7 +37,7 @@ object CardLoader {
         return Pair(regionCards, sanctuaryCards)
     }
 
-    private fun dtoToRegionCard(card: CardDto): RegionCard {
+    private fun dtoToRegionCard(card: CardDtoNew): RegionCard {
         return RegionCard(
             night = card.time.night,
             questScore = card.quest?.fame ?: 0,
@@ -54,7 +54,7 @@ object CardLoader {
         )
     }
 
-    private fun dtoToSanctuaryCard(card: CardDto): SanctuaryCard {
+    private fun dtoToSanctuaryCard(card: CardDtoNew): SanctuaryCard {
         return SanctuaryCard(
             night = card.time.night,
             questScore = card.quest?.fame ?: 0,
@@ -69,17 +69,17 @@ object CardLoader {
         )
     }
 
-    private fun biomeToColor(biome: Biome): Color {
+    private fun biomeToColor(biome: BiomeNew): Color {
         return when (biome) {
-            Biome.BLUE -> Color.BLUE
-            Biome.GREEN -> Color.GREEN
-            Biome.RED -> Color.RED
-            Biome.YELLOW -> Color.YELLOW
-            Biome.NONE -> Color.NONE
+            BiomeNew.BLUE -> Color.BLUE
+            BiomeNew.GREEN -> Color.GREEN
+            BiomeNew.RED -> Color.RED
+            BiomeNew.YELLOW -> Color.YELLOW
+            BiomeNew.NONE -> Color.NONE
         }
     }
 
-    private fun requirementsColor(card: CardDto): List<Color> {
+    private fun requirementsColor(card: CardDtoNew): List<Color> {
         val types = card.quest?.types.orEmpty()
         val colors = buildList {
             if ("biome_blue" in types) add(Color.BLUE)
@@ -90,13 +90,13 @@ object CardLoader {
         return colors.ifEmpty { listOf(Color.NONE) }
     }
 
-    private fun WondersDto.toWonderList(): List<Wonder> = buildList {
+    private fun WondersDtoNew.toWonderList(): List<Wonder> = buildList {
         repeat(mineral) { add(Wonder.MINERAL) }
         repeat(animal) { add(Wonder.ANIMAL) }
         repeat(plant) { add(Wonder.PLANT) }
     }.ifEmpty { listOf(Wonder.NONE) }
 
-    private fun WondersDto.firstWonder(): Wonder = when {
+    private fun WondersDtoNew.firstWonder(): Wonder = when {
         mineral > 0 -> Wonder.MINERAL
         animal > 0 -> Wonder.ANIMAL
         plant > 0 -> Wonder.PLANT
@@ -105,18 +105,18 @@ object CardLoader {
 }
 
 @Serializable
-data class CardDto(
+data class CardDtoNew(
     val id: Int,
     val sanctuary: Boolean,
-    val biome: Biome,
-    val time: TimeDto,
-    val wonders: WondersDto,
+    val biome: BiomeNew,
+    val time: TimeDtoNew,
+    val wonders: WondersDtoNew,
     val clue: Boolean,
-    val quest: QuestDto? = null
+    val quest: QuestDtoNew? = null
 )
 
 @Serializable
-enum class Biome {
+enum class BiomeNew {
     @SerialName("none") NONE,
     @SerialName("blue") BLUE,
     @SerialName("green") GREEN,
@@ -125,21 +125,21 @@ enum class Biome {
 }
 
 @Serializable
-data class TimeDto(
+data class TimeDtoNew(
     val night: Boolean,
     val duration: Int
 )
 
 @Serializable
-data class WondersDto(
+data class WondersDtoNew(
     val mineral: Int,
     val animal: Int,
     val plant: Int
 )
 
 @Serializable
-data class QuestDto(
+data class QuestDtoNew(
     val fame: Int,
-    val prerequisites: WondersDto,
+    val prerequisites: WondersDtoNew,
     val types: List<String>
 )

@@ -7,7 +7,7 @@ class CardLoaderTest {
 
     @Test
     fun testLoadAllCardsExactContent() {
-        val (regionCards, sanctuaryCards) = CardLoader.loadAllCards()
+        val (regionCards, sanctuaryCards) = CardLoaderNew.loadAllCards()
 
         // 68 regions
         // 45 sanctuaries
@@ -46,7 +46,7 @@ class CardLoaderTest {
      */
     @Test
     fun testComplexQuestCard() {
-        val (regionCards, _) = CardLoader.loadAllCards()
+        val (regionCards, _) = CardLoaderNew.loadAllCards()
 
         val complexCard = regionCards[17]
 
