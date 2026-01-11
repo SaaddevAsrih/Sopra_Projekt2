@@ -9,6 +9,7 @@ plugins {
     kotlin("plugin.serialization") version "1.9.25"
     application
     id("edu.udo.cs.sopra") version "1.0.3"
+    kotlin("plugin.serialization") version "1.9.25"
 }
 
 group = "edu.udo.cs.sopra"

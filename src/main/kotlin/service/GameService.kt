@@ -6,6 +6,7 @@ import entity.RegionCard
 import entity.SanctuaryCard
 import entity.TaskRequirement
 import entity.Wonder
+import entity.CardLoader
 
 class GameService(private val rootService: RootService): AbstractRefreshingService() {
 
@@ -402,8 +403,34 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         }
     }
 
+    /**
+     * initializes board, loads card piles, shuffles them
+     * + fills display initially
+     *
+     * Precondition
+     *  game has to be created and set in currentGame
+     *
+     * Postcondition
+     *  regionDrawPile and sanctuaryDrawPile are filled and shuffled
+     *  regionChoice is filled according to player count
+     */
     private fun createBoard() {
 
+        val game = checkNotNull(rootService.currentGame) { "No game running" }
+
+        // loads all card which are seperated into two lists
+        val loadedCards = CardLoader.loadAllCards()
+
+        val regions = loadedCards.first
+        val sanctuaries = loadedCards.second
+
+        game.regionDrawPile.addAll(regions)
+        game.sanctuaryDrawPile.addAll(sanctuaries)
+
+        game.regionDrawPile.shuffle()
+        game.sanctuaryDrawPile.shuffle()
+
+        refillRegionTable()
     }
 
     fun saveUndo() {
