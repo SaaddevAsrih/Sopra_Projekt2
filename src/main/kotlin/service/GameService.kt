@@ -29,12 +29,14 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      * - [RootService.currentGame] should not be null.
      *
      * Postconditions:
-     * - [entity.Game.roundCounter] is incremented.
-     * - Player choices ([entity.Player.chosenRegionCard],
-     *   [entity.Player.chosenSanctuary], [entity.Player.playedRegionCard]) are reset.
-     * - The region table is refilled via [refillRegionTable].
-     * - [entity.Game.currentPlayer] is set to 0.
-     * - If [entity.Game.roundCounter] >= 8, [endGame] is called.
+     *  If [entity.Game.roundCounter] >= 8, [endGame] is called and the method returns
+     *
+     *  Otherwise:
+     *   - [entity.Game.roundCounter] is incremented
+     *   - Player choices ([entity.Player.chosenRegionCard],
+     *     [entity.Player.chosenSanctuary], [entity.Player.playedRegionCard]) are reset
+     *   - The region table is refilled via [refillRegionTable]
+     *   - [entity.Game.currentPlayer] is set to 0
      *
      * @throws IllegalStateException if [RootService.currentGame] is null.
      */
