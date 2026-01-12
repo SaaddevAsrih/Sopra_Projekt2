@@ -23,16 +23,16 @@ import kotlinx.serialization.Serializable
  */
 
 @Serializable
-class RegionCard(override val night : Boolean,
-                 override val questScore : Int,
-                 override val clue : Boolean,
-                 override val color : Color,
-                 override val wonder : Wonder,
-                 override val requirementsNight : Boolean,
-                 override val requirementsClue : Boolean,
-                 override val requirementsQuartet : Boolean,
-                 override val requirementsWonder : List<Wonder>,
-                 override val requirementsColor : List<Color>,
-                 val explorationTime : Int,
-                 val prerequisite : List<Wonder>) :
-                 SanctuaryCard()
+class RegionCard(val night: Boolean,
+                val questScore: Int,
+                val clue: Boolean,
+                val color: Color,
+                val wonder: Wonder,
+                val requirementsNight: Boolean,
+                val requirementsClue: Boolean,
+                val requirementsQuartet: Boolean,
+                val requirementsWonder: List<Wonder>,
+                val requirementsColor: List<Color>,
+                val explorationTime: Int,
+                val prerequisite: List<Wonder>
+)

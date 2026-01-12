@@ -21,13 +21,12 @@ import kotlinx.serialization.Serializable
  * @property sanctuaryDrawPile of type [MutableList]<[SanctuaryCard]> is the pile of sanctuary cards available to draw.
  * @property regionChoice of type [MutableList]<[RegionCard]> is the current selection of region cards available.
  */
-
 @Serializable
 abstract class SnapshotOfGame {
-    abstract val players : List<Player>
-    abstract val hotSeat : Boolean
-    abstract val advancedMode : Boolean
-    abstract val randomOrder : Boolean
+    abstract val players: List<Player>
+    abstract val hotSeat: Boolean
+    abstract val advancedMode: Boolean
+    abstract val randomOrder: Boolean
     var currentPlayer: Int = 0
     var roundCounter: Int = 1
     var playOrder: MutableList<Int> = mutableListOf()

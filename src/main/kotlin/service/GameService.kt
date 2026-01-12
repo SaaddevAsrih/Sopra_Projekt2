@@ -595,7 +595,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             }
 
             // Erstelle Snapshot
-            val snapshot = SnapshotOfGame(
+            val snapshot = Game(
                 players = playersCopy,
                 hotSeat = game.hotSeat,
                 advancedMode = game.advancedMode,
