@@ -48,8 +48,50 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
     }
 
 
+    /**
+     * The player chooses a region card from the table (regionChoice).
+     *
+     * Preconditions:
+     * - The game is initialised: [RootService.currentGame] is not null.
+     * - The [indexRegion] is a valid index in the [Game.regionChoice] list.
+     *
+     * Postconditions:
+     * - The current game state will be saved for Undo (saveUndo()).
+     * - The chosen [entity.RegionCard] will be removed from [Game.regionChoice].
+     * - The chosen [entity.RegionCard] will be added to the [entity.Player.playerHand].
+     * - [entity.Player.chosenRegionCard] of the player will be set to `true`.
+     * - The [Refreshable.refreshAfterRegionCardDrawn] method will be called.
+     *
+     * - [GameService.nextPlayer] is called.
+     *
+     * @param indexRegion The index of the region card to choose from `regionChoice`.
+     * @throws IllegalStateException If [RootService.currentGame] is null.
+     * @throws IndexOutOfBoundsException If [indexRegion] is invalid.
+     */
     fun chooseRegionFromTable(indexRegion: Int) {
+        val currentGame = rootService.currentGame
+        checkNotNull(currentGame){"The game should not be null"}
 
+        val currentPlayer = currentGame.players[currentGame.currentPlayer]
+        require(indexRegion in currentGame.regionChoice.indices){"The indexRegion $indexRegion is out of bounds"}
+
+        if(currentGame.hotSeat == true) {
+            rootService.gameService.saveUndo()
+        }
+
+        val cardToChoose = currentGame.regionChoice.removeAt(indexRegion)
+        currentPlayer.playerHand.add(cardToChoose)
+        currentPlayer.chosenRegionCard = true
+
+        onAllRefreshables { refreshAfterRegionCardDrawn() }
+
+        rootService.gameService.nextPlayer()
+
+        val nextPlayer = currentGame.players[currentGame.currentPlayer]
+        if (nextPlayer.playerType == entity.PlayerType.TEST_BOT ||
+            nextPlayer.playerType == entity.PlayerType.TOURNAMENT_BOT) {
+            rootService.botService.determineNextMove()
+        }
     }
 
     /**
