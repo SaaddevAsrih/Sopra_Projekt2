@@ -169,7 +169,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             player.score = totalScore
         }
     }
-
+    
     /**
      * Updates a player's collectionArray based on the regions already scored and all Sanctuaries.
      */
@@ -337,7 +337,6 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      *  refresh methods get called
      *
      * @return returns nothing (`Unit`)
-     *
      * @throws IllegalStateException if currentGame is null, it's not round 8
      * or someone didn't pick a sanctuary yet (if possible)
      */
@@ -360,8 +359,50 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         rootService.currentGame = null
     }
 
-    fun nextRound() {
 
+
+    /**
+     * This method starts the next round.
+     *
+     * Preconditions:
+     * - [RootService.currentGame] should not be null.
+     *
+     * Postconditions:
+     *  If [entity.Game.roundCounter] >= 8, [endGame] is called and the method returns
+     *
+     *  Otherwise:
+     *   - [entity.Game.roundCounter] is incremented
+     *   - Player choices ([entity.Player.chosenRegionCard],
+     *     [entity.Player.chosenSanctuary], [entity.Player.playedRegionCard]) are reset
+     *   - The region table is refilled via [refillRegionTable]
+     *   - [entity.Game.currentPlayer] is set to 0
+     *
+     * @throws IllegalStateException if [RootService.currentGame] is null.
+     */
+    fun nextRound() {
+        val game = rootService.currentGame
+        checkNotNull(game) { "The game should not be null." }
+
+        if (game.roundCounter >= 8) {
+            endGame()
+            return
+        }
+
+        game.roundCounter++
+
+        // Reset for new round
+
+        for (player in game.players) {
+            player.chosenRegionCard = false
+            player.chosenSanctuary = false
+            player.playedRegionCard = false
+        }
+
+        refillRegionTable()
+
+        game.currentPlayer = 0
+
+        onAllRefreshables { refreshAfterRoundStart() }
     }
 
     /**
