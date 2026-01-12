@@ -2,6 +2,7 @@ package gui
 
 import tools.aqua.bgw.core.BoardGameApplication
 import service.RootService
+import tools.aqua.bgw.core.BoardGameScene
 
 /**
  * Represents the main application for the SoPra board game.
@@ -17,13 +18,55 @@ class SopraApplication : BoardGameApplication("SoPra Game") {
     /**
      * The main game scene displayed in the application.
      */
-    private val helloScene = HelloScene()
+    private val gameScene= GameScene(rootService)
+    private val startGameScene: StartGameScene= StartGameScene(rootService).apply{
+        closeButton.onMouseClicked={
+            exit()
+        }
+        startButton.onMouseClicked= {
+            if (networkToggle.isSelected) {
+                this@SopraApplication.showMenuScene(networkMenuScene)
+            } else {
+                this@SopraApplication.hideMenuScene()
+                this@SopraApplication.showGameScene(gameScene)
+            }
+        }
+        loadButton.onMouseClicked={
+            this@SopraApplication.showMenuScene(loadGameScene)
+        }
+    }
+    private val loadGameScene: LoadGameScene= LoadGameScene(rootService).apply {
+        closeButton.onMouseClicked={
+            exit()
+        }
+        backToMenuSceneButton.onMouseClicked={
+            this@SopraApplication.showMenuScene(startGameScene)
+        }
+    }
+    private val endGameScene= EndGameScene(rootService).apply {
+        closeButton.onMouseClicked={
+            exit()
+        }
+        backToStartGameButton.onMouseClicked={
+            this@SopraApplication.showMenuScene(startGameScene)
+        }
+    }
+    private val networkMenuScene= NetworkMenuScene(rootService).apply {
+        startGameButton.onMouseClicked={
+            this@SopraApplication.hideMenuScene()
+            this@SopraApplication.showGameScene(gameScene)
+        }
+        exitButton.onMouseClicked={
+            exit()
+        }
+
+    }
 
     /**
      * Initializes the application by displaying the [HelloScene].
      */
     init {
-        this.showGameScene(helloScene)
+        this.showMenuScene(startGameScene)
     }
 
 }
