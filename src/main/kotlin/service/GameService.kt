@@ -85,7 +85,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         onAllRefreshables { refreshAfterGameStart() }
     }
 
-     /**
+    /**
      * Lets the current player draw Sanctuary cards if they're allowed to, otherwise not
      *
      * number of cards drawn is always 1 + number of clues on the cards the player played
@@ -134,7 +134,6 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      *  scores are saved in [score] for each player
      * @throws IllegalStateException if game isnt running
      */
-
     fun calculatePoints() {
 
         val game = checkNotNull(rootService.currentGame) {
@@ -170,7 +169,8 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             player.score = totalScore
         }
     }
-/**
+    
+    /**
      * Updates a player's collectionArray based on the regions already scored and all Sanctuaries.
      */
     private fun updateCollectionArray(player: Player, evaluatedRegions: List<RegionCard>) {
@@ -324,7 +324,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         }
         return true
     }
-    /**
+     /**
      * ends the running game if round 8 is over
      *
      * Preconditions:
