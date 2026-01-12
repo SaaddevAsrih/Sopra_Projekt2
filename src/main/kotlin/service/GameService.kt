@@ -85,9 +85,55 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         onAllRefreshables { refreshAfterGameStart() }
     }
 
+     /**
+     * Lets the current player draw Sanctuary cards if they're allowed to, otherwise not
+     *
+     * number of cards drawn is always 1 + number of clues on the cards the player played
+     * drawn cards get saved in Player.sanctuaryChoice
+     *
+     * Precondition:
+     * Game must be running
+     *
+     * Postcondition:
+     * Refreshable.refreshAfterSanctuaryDrawn method gets called
+     */
     fun drawSanctuary() {
 
+        val game = checkNotNull(rootService.currentGame) { "Kein SPiel aktiv" }
+        val currentPlayer = game.players[game.currentPlayer]
+
+        // check condtions
+        if (currentPlayer.playedDiscoveryTime > currentPlayer.oldDiscoveryTime) {
+
+            var CardsToDraw = 1
+
+            // Clue check regions
+            CardsToDraw += currentPlayer.regionPile.count { it.clue }
+
+            // Clue check sanctuaries
+            CardsToDraw += currentPlayer.sanctuaryPile.count { it.clue }
+
+            repeat(CardsToDraw) {
+                if (game.sanctuaryDrawPile.isNotEmpty()) {
+                    val card = game.sanctuaryDrawPile.removeFirst()
+                    currentPlayer.sanctuaryChoice.add(card)
+                }
+            }
+            onAllRefreshables { refreshAfterSanctuaryDrawn() }
+        }
     }
+
+     /**
+     * calculates points for all players. basically by revealing collected region cards
+     * one by one from right to left and adding task points considering sanctuary cards
+     *
+     * Precondition:
+     *  game has to be running
+     *  round 8 is over
+     * Postcondition:
+     *  scores are saved in [score] for each player
+     * @throws IllegalStateException if game isnt running
+     */
 
     fun calculatePoints() {
 
@@ -124,9 +170,193 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             player.score = totalScore
         }
     }
+/**
+     * Updates a player's collectionArray based on the regions already scored and all Sanctuaries.
+     */
+    private fun updateCollectionArray(player: Player, evaluatedRegions: List<RegionCard>) {
+        player.collectionArray.clear()
 
+        var mineralCount = 0
+        var animalCount = 0
+        var plantCount = 0
+        var nightCount = 0
+        var clueCount = 0
+        var blueCount = 0
+        var redCount = 0
+        var yellowCount = 0
+        var greenCount = 0
+
+        // count evaluated regions
+        for (region in evaluatedRegions) {
+
+            when (region.wonder) {
+                Wonder.MINERAL -> mineralCount++
+                Wonder.ANIMAL -> animalCount++
+                Wonder.PLANT -> plantCount++
+                Wonder.NONE -> {}
+            }
+
+            if (region.night) nightCount++
+            if (region.clue) clueCount++
+
+            when (region.color) {
+                Color.BLUE -> blueCount++
+                Color.RED -> redCount++
+                Color.YELLOW -> yellowCount++
+                Color.GREEN -> greenCount++
+                else -> {}
+            }
+        }
+
+        // count sanctuaries
+        for (sanctuary in player.sanctuaryPile) {
+            when (sanctuary.wonder) {
+                Wonder.MINERAL -> mineralCount++
+                Wonder.ANIMAL -> animalCount++
+                Wonder.PLANT -> plantCount++
+                Wonder.NONE -> {}
+            }
+
+            if (sanctuary.night) nightCount++
+            if (sanctuary.clue) clueCount++
+
+            when (sanctuary.color) {
+                Color.BLUE -> blueCount++
+                Color.RED -> redCount++
+                Color.YELLOW -> yellowCount++
+                Color.GREEN -> greenCount++
+                else -> {}
+            }
+        }
+
+        // store in collectionArray
+        player.collectionArray[TaskRequirement.MINERAL] = mineralCount
+        player.collectionArray[TaskRequirement.ANIMAL] = animalCount
+        player.collectionArray[TaskRequirement.PLANT] = plantCount
+        player.collectionArray[TaskRequirement.NIGHT] = nightCount
+        player.collectionArray[TaskRequirement.CLUE] = clueCount
+        player.collectionArray[TaskRequirement.BLUE] = blueCount
+        player.collectionArray[TaskRequirement.RED] = redCount
+        player.collectionArray[TaskRequirement.YELLOW] = yellowCount
+        player.collectionArray[TaskRequirement.GREEN] = greenCount
+    }
+
+    /**
+     * Checks if the requirements of a card are met.
+     */
+    private fun checkRequirements(card: RegionCard, player: Player): Boolean {
+        // no requirements -> return points
+        if (card.requirementsWonder.isEmpty() &&
+            card.requirementsColor.isEmpty() &&
+            !card.requirementsNight &&
+            !card.requirementsClue &&
+            !card.requirementsQuartet) {
+            return true
+        }
+
+        // check for Wonder-Requirements
+        for (requiredWonder in card.requirementsWonder) {
+            when (requiredWonder) {
+                Wonder.MINERAL -> {
+                    val mineralCount = player.collectionArray[TaskRequirement.MINERAL]
+                    if (mineralCount == 0) {
+                        return false
+                    }
+                }
+                Wonder.ANIMAL -> {
+                    val animalCount = player.collectionArray[TaskRequirement.ANIMAL]
+                    if (animalCount == 0) {
+                        return false
+                    }
+                }
+                Wonder.PLANT -> {
+                    val plantCount = player.collectionArray[TaskRequirement.PLANT]
+                    if (plantCount == 0) {
+                        return false
+                    }
+                }
+                Wonder.NONE -> {}
+            }
+        }
+
+        // check Color-Requirements
+        for (requiredColor in card.requirementsColor) {
+            val requirement = when (requiredColor) {
+                Color.BLUE -> TaskRequirement.BLUE
+                Color.RED -> TaskRequirement.RED
+                Color.YELLOW -> TaskRequirement.YELLOW
+                Color.GREEN -> TaskRequirement.GREEN
+                else -> continue
+            }
+
+            val colorCount = player.collectionArray[requirement]
+            if (colorCount == 0) {
+                return false
+            }
+        }
+
+        // check Night-Requirement
+        if (card.requirementsNight) {
+            val nightCount = player.collectionArray[TaskRequirement.NIGHT]
+            if (nightCount == 0) {
+                return false
+            }
+        }
+
+        // check Clue-Requirement
+        if (card.requirementsClue) {
+            val clueCount = player.collectionArray[TaskRequirement.CLUE]
+            if (clueCount == 0) {
+                return false
+            }
+        }
+
+        // check Quartet-Requirement
+        if (card.requirementsQuartet) {
+            val blueCount = player.collectionArray[TaskRequirement.BLUE]
+            val redCount = player.collectionArray[TaskRequirement.RED]
+            val yellowCount = player.collectionArray[TaskRequirement.YELLOW]
+            val greenCount = player.collectionArray[TaskRequirement.GREEN]
+
+            if (blueCount == 0 || redCount == 0 || yellowCount == 0 || greenCount == 0) {
+                return false
+            }
+        }
+        return true
+    }
+    /**
+     * ends the running game if round 8 is over
+     *
+     * Preconditions:
+     *  it's round 8: currentGame.roundCounter == 8
+     *  every player picked a sanctuary (if possible): chosenSanctuary == true
+     *  game is initialized: currentGame isn't null
+     *
+     * Postconditions:
+     *  currentGame is null
+     *  refresh methods get called
+     *
+     * @return returns nothing (`Unit`)
+     * @throws IllegalStateException if currentGame is null, it's not round 8
+     * or someone didn't pick a sanctuary yet (if possible)
+     */
     fun endGame() {
-
+        val game = checkNotNull(rootService.currentGame) {
+            "Cannot end game: currentGame is null"
+        }
+        require(game.roundCounter == 8) {
+            "Cannot end game: Current round is ${game.roundCounter}"
+        }
+        for (player in game.players) {
+            require(player.chosenSanctuary) {
+                "Cannot end game: Player ${player.name} has not chosen a Sanctuary"
+            }
+        }
+        calculatePoints()
+        onAllRefreshables {
+            refreshAfterGameEnd(game.players)
+        }
+        rootService.currentGame = null
     }
 
 
@@ -175,20 +405,143 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         onAllRefreshables { refreshAfterRoundStart() }
     }
 
+    /**
+     * This method determines the next player from [entity.Game.playOrder]
+     * and sets the [entity.Game.currentPlayer] to the new player's index.
+     *
+     * Precondition:
+     *	- [RootService.currentGame] should not be null.
+     *
+     * Postcondition:
+     * 	- [entity.Game.currentPlayer] ist set to the next player.
+     *
+     * @throws IllegalStateException if [RootService.currentGame] is null.
+     * @throws IllegalStateException if there is no index [entity.Game.currentPlayer] in [entity.Game.playOrder].
+     *
+     */
     fun nextPlayer() {
+        val currentGame = rootService.currentGame
+        checkNotNull(currentGame){"The game should not be null."}
+
+        val currentPlayOrder = currentGame.playOrder
+        val currentPlayer = currentGame.currentPlayer
+
+        // get the index of the currentPlayer in currentPlayOrder
+        val currentIndexInPlayOrder = currentPlayOrder.indexOf(currentPlayer)
+
+        // if the currentPlayer is not in currentPlayOrder
+        if (currentIndexInPlayOrder < 0) {
+            throw IllegalStateException("The currentPlayer is not in currentPlayOrder")
+        }
+        val nextIndexInPlayOrder = (currentIndexInPlayOrder + 1) % currentPlayOrder.size
+        currentGame.currentPlayer = currentPlayOrder[nextIndexInPlayOrder]
 
     }
 
+    /**
+     * Updates the player order `currentGame.playOrder` when:
+     * - every player has played a region card (`playedRegionCard == true`), OR
+     * - after `startGame` has been called (`roundCounter == 1`).
+     *
+     * In the first case, the order is ascending based on each player's
+     * `playedDiscoveryTime`.
+     * In the second case, the order is shuffled if `currentGame.randomOrder == true`,
+     * otherwise it follows the predefined order.
+     *
+     * Preconditions:
+     * - The game is initialized: `currentGame` is not null.
+     * - Every player has played a region card (`playedRegionCard == true`), OR
+     * - `currentGame.roundCounter == 1`.
+     *
+     * Postconditions:
+     * - `currentGame.playOrder` is updated.
+     *
+     * @return This method has no return value (`Unit`).
+     *
+     * @throws IllegalStateException if `currentGame` is null, OR
+     * if there is at least one player who has not played a region card
+     * AND `currentGame.roundCounter != 1`.
+     */
     fun determinePlayerOrder() {
+        val currentGame = rootService.currentGame
+        checkNotNull(currentGame) { "The game must not be null" }
 
+        val playOrder = currentGame.playOrder
+        playOrder.clear()
+
+        if(currentGame.roundCounter > 1){
+            val allPlayedRegion = currentGame.players.all { it.playedRegionCard }
+            require(allPlayedRegion) {"Not all players have yet played a regionCard"}
+
+            playOrder.addAll(
+                currentGame.players.withIndex()
+                    .sortedByDescending { it.value.playedDiscoveryTime }
+                    .map{it.index}
+            )
+        }else{
+            playOrder.addAll(0 until currentGame.players.size)
+            if(currentGame.randomOrder){
+                playOrder.shuffle()
+            }
+        }
     }
-
+    /**
+     * refills region display with player count + 1 cards
+     *
+     * Precondition:
+     * game must be running
+     *
+     * Postcondition:
+     * table is correctly filled. then next round start
+     */
     fun refillRegionTable() {
 
+        val game = checkNotNull(rootService.currentGame) { "Kein aktives Spiel" }
+
+        // quantity = players + 1
+        val CardQuantity = game.players.size + 1
+
+        val missingQuantity = CardQuantity - game.regionChoice.size
+
+        if (missingQuantity > 0) {
+            repeat(missingQuantity) {
+                if (game.regionDrawPile.isNotEmpty()) {
+                    val card = game.regionDrawPile.removeFirst()
+                    game.regionChoice.add(card)
+                }
+            }
+        //refresg oder macht das der runden wechsel automatisch?!
+        }
     }
 
+    /**
+     * initializes board, loads card piles, shuffles them
+     * + fills display initially
+     *
+     * Precondition
+     *  game has to be created and set in currentGame
+     *
+     * Postcondition
+     *  regionDrawPile and sanctuaryDrawPile are filled and shuffled
+     *  regionChoice is filled according to player count
+     */
     private fun createBoard() {
 
+        val game = checkNotNull(rootService.currentGame) { "No game running" }
+
+        // loads all card which are seperated into two lists
+        val loadedCards = CardLoaderNew.loadAllCards()
+
+        val regions = loadedCards.first
+        val sanctuaries = loadedCards.second
+
+        game.regionDrawPile.addAll(regions)
+        game.sanctuaryDrawPile.addAll(sanctuaries)
+
+        game.regionDrawPile.shuffle()
+        game.sanctuaryDrawPile.shuffle()
+
+        refillRegionTable()
     }
     /**
      * Speichert den aktuellen Spielzustand im Undo-Stack.
