@@ -9,6 +9,7 @@ plugins {
     kotlin("plugin.serialization") version "1.9.25"
     application
     id("edu.udo.cs.sopra") version "1.0.3"
+    kotlin("plugin.serialization") version "2.3.0"
 }
 
 group = "edu.udo.cs.sopra"
@@ -36,7 +37,7 @@ dependencies {
     implementation(group = "tools.aqua", name = "bgw-gui", version = bgwVersion)
     implementation(group = "tools.aqua", name = "bgw-net-common", version = bgwVersion)
     implementation(group = "tools.aqua", name = "bgw-net-client", version = bgwVersion)
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
 }
 
 /* This is how you can add the HowToPlay.pdf to the distribution zip file */
