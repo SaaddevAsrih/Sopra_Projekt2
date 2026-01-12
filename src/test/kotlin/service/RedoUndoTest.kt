@@ -29,7 +29,7 @@ class RedoUndoTest {
         val list = listOf<Player>(Player("Anna", PlayerType.HOTSEAT),
             Player("Bob", PlayerType.HOTSEAT))
         game = Game(list, true, advancedMode = false, randomOrder = true)
-        val snap = SnapshotOfGame (list, true, advancedMode = false, randomOrder = true)
+        val snap = Game(list, true, advancedMode = false, randomOrder = true)
         game.undoStack.add(snap)
         game.redoStack.add(snap)
         rootService.currentGame = game
