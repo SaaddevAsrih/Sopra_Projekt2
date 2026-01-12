@@ -1,18 +1,88 @@
 package service
 
-import entity.Color
-import entity.Player
-import entity.RegionCard
-import entity.SanctuaryCard
-import entity.SnapshotOfGame
-import entity.TaskRequirement
-import entity.Wonder
-import entity.CardLoaderNew
+import entity.*
 
 class GameService(private val rootService: RootService): AbstractRefreshingService() {
 
-    fun startGame (playerList: List<Player>) {
+    /**
+     * starts the game and initializes the game state
+     * Preconditions:
+     * - currently no game should be running
+     * - number of players must be between 2 and 6
+     * Postconditions:
+     * - roundCounter is set to 1
+     * - first player in playOrder is up = currentPlayer
+     * @param playerList List of players
+     * Flags how the game gets played:
+     * @param hotSeat
+     * @param advancedMode
+     * @param randomOrder
+     * @throws IllegalArgumentException if the player list is empty
+     * @throws IllegalArgumentException if the player list is smaller than 2 or greater than 6
+     * @throws IllegalStateException if another game is active
+     * @throws IllegalArgumentException if not all names are different
+     */
+    fun startGame (playerList: List<Player>, hotSeat: Boolean = true, advancedMode: Boolean = false,
+                   randomOrder: Boolean = true) {
+        if (playerList.isEmpty()) {
+            throw IllegalArgumentException("Names must be set.")
+        }
+        if (playerList.size < 2 || playerList.size > 6) {
+            throw IllegalArgumentException("There must be 2-6 Players.")
+        }
+        if (rootService.currentGame != null) {
+            throw IllegalStateException("There is already an active game.")
+        }
+        for (i in playerList.indices) {
+            for (j in i + 1 until playerList.size) { 
+                 if (playerList[i].name == playerList[j].name) {
+                    throw IllegalArgumentException("All names must be different.")
+                 }
+             }
+        }
 
+        // shuffle if randomOrder is selected
+        var list = playerList
+        if (randomOrder) {
+            list = playerList.shuffled()
+        }
+
+        val game = Game (players = list, hotSeat = hotSeat, advancedMode = advancedMode, randomOrder = randomOrder)
+        game.roundCounter = 1
+
+        // create GameBoard
+        rootService.currentGame = game
+        this.createBoard()
+        // create region pile and sanctuary pile
+        //for (i in 0..67) {
+        //game.regionDrawPile.add(cards[i])
+        //}
+        //for (i in 68..112) {
+        //game.sanctuaryDrawPile.add(cards[i])
+        //}
+        game.regionDrawPile.shuffle()
+        game.sanctuaryDrawPile.shuffle()
+
+        // distribute hand cards
+        var handSize = 3
+        if (advancedMode) { handSize = 5 }
+        var j = 0
+        while (j in 0..handSize - 1) {
+            for (i in 0..game.players.size - 1) {
+                game.players[i].playerHand.add(game.regionDrawPile.removeLast())
+            }
+            j++
+        }
+
+        // distribute cards to the region Pile
+        var i = 0
+        while ( i in 0..game.players.size - 1) {
+            game.regionChoice.add(game.regionDrawPile.removeLast())
+            i++
+        }
+
+
+        onAllRefreshables { refreshAfterGameStart() }
     }
 
     /**
@@ -65,10 +135,10 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      * @throws IllegalStateException if game isnt running
      */
     fun calculatePoints() {
+
         val game = checkNotNull(rootService.currentGame) {
             "Current Game should not be null"
         }
-
         for (player in game.players) {
             var totalScore = 0
 
@@ -308,7 +378,6 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      * @throws IllegalStateException if there is no index [entity.Game.currentPlayer] in [entity.Game.playOrder].
      *
      */
-
     fun nextPlayer() {
         val currentGame = rootService.currentGame
         checkNotNull(currentGame){"The game should not be null."}
@@ -323,9 +392,9 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         if (currentIndexInPlayOrder < 0) {
             throw IllegalStateException("The currentPlayer is not in currentPlayOrder")
         }
-
         val nextIndexInPlayOrder = (currentIndexInPlayOrder + 1) % currentPlayOrder.size
         currentGame.currentPlayer = currentPlayOrder[nextIndexInPlayOrder]
+
     }
 
     /**
