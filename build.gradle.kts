@@ -6,6 +6,7 @@ import org.gradle.kotlin.dsl.application
 
 plugins {
     kotlin("jvm") version "1.9.25"
+    kotlin("plugin.serialization") version "1.9.25"
     application
     id("edu.udo.cs.sopra") version "1.0.3"
     kotlin("plugin.serialization") version "2.3.0"
