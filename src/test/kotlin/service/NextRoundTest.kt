@@ -1,0 +1,76 @@
+package service
+
+import entity.*
+import kotlin.test.*
+
+/**
+ * Class to test the [GameService.nextRound] method in the game.
+ * @property rootServiceGame is the [RootService].
+ */
+class NextRoundTest {
+
+    private lateinit var rootServiceGame: RootService
+
+    /**
+     * Sets up the test by creating a game with 2 hot seat players.
+     */
+    @BeforeTest
+    fun setUp() {
+        rootServiceGame = RootService()
+        val differentName1 = "Yurii"
+        val differentName2 = "Sasha"
+
+        val player1 = Player(differentName1, PlayerType.HOTSEAT)
+        val player2 = Player(differentName2, PlayerType.HOTSEAT)
+
+        val playerList = listOf(player1, player2)
+        val hotSeat = true
+        val advancedMode = false
+        val randomOrder = false
+
+        rootServiceGame.currentGame = Game(playerList, hotSeat, advancedMode, randomOrder)
+        val currentGame = rootServiceGame.currentGame
+        assertNotNull(currentGame, "Game should not be null")
+
+        currentGame.roundCounter = 1
+
+    }
+
+    /**
+     * Tests the case when the [RootService.currentGame] is null.
+     */
+    @Test
+    fun testGameIsNull(){
+        rootServiceGame.currentGame = null
+        assertFailsWith<IllegalStateException> {
+            rootServiceGame.gameService.nextRound()
+        }
+    }
+
+    /**
+     * Tests the valid case of the nextRound()
+     */
+    @Test
+    fun testNextRoundSuccess(){
+        val currentGame = rootServiceGame.currentGame
+        assertNotNull(currentGame, "Game should not be null")
+
+        // Setup state indicating end of round
+        for (player in currentGame.players) {
+            player.chosenRegionCard = true
+            player.playedRegionCard = true
+            player.chosenSanctuary = true
+        }
+
+        rootServiceGame.gameService.nextRound()
+
+        assertEquals(2, currentGame.roundCounter, "Round counter should increment")
+        assertEquals(0, currentGame.currentPlayer, "Current player should reset to 0 (or first)")
+
+        for (player in currentGame.players) {
+            assertEquals(false, player.chosenRegionCard)
+            assertEquals(false, player.playedRegionCard)
+            assertEquals(false, player.chosenSanctuary)
+        }
+    }
+}

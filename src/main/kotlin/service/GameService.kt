@@ -53,15 +53,6 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         // create GameBoard
         rootService.currentGame = game
         this.createBoard()
-        // create region pile and sanctuary pile
-        //for (i in 0..67) {
-        //game.regionDrawPile.add(cards[i])
-        //}
-        //for (i in 68..112) {
-        //game.sanctuaryDrawPile.add(cards[i])
-        //}
-        game.regionDrawPile.shuffle()
-        game.sanctuaryDrawPile.shuffle()
 
         // distribute hand cards
         var handSize = 3
@@ -74,13 +65,12 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             j++
         }
 
-        // distribute cards to the region Pile
-        var i = 0
-        while ( i in 0..game.players.size - 1) {
-            game.regionChoice.add(game.regionDrawPile.removeLast())
-            i++
-        }
-
+        // distribute cards to the region Pile : Wir von refillRegionTable gemacht, so wie ich das sehe
+        // var i = 0
+        //while ( i in 0..game.players.size - 1) {
+        //    game.regionChoice.add(game.regionDrawPile.removeLast())
+        //    i++
+        //}
 
         onAllRefreshables { refreshAfterGameStart() }
     }
@@ -169,7 +159,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             player.score = totalScore
         }
     }
-
+    
     /**
      * Updates a player's collectionArray based on the regions already scored and all Sanctuaries.
      */
@@ -337,7 +327,6 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      *  refresh methods get called
      *
      * @return returns nothing (`Unit`)
-     *
      * @throws IllegalStateException if currentGame is null, it's not round 8
      * or someone didn't pick a sanctuary yet (if possible)
      */
@@ -360,8 +349,50 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         rootService.currentGame = null
     }
 
-    fun nextRound() {
 
+
+    /**
+     * This method starts the next round.
+     *
+     * Preconditions:
+     * - [RootService.currentGame] should not be null.
+     *
+     * Postconditions:
+     *  If [entity.Game.roundCounter] >= 8, [endGame] is called and the method returns
+     *
+     *  Otherwise:
+     *   - [entity.Game.roundCounter] is incremented
+     *   - Player choices ([entity.Player.chosenRegionCard],
+     *     [entity.Player.chosenSanctuary], [entity.Player.playedRegionCard]) are reset
+     *   - The region table is refilled via [refillRegionTable]
+     *   - [entity.Game.currentPlayer] is set to 0
+     *
+     * @throws IllegalStateException if [RootService.currentGame] is null.
+     */
+    fun nextRound() {
+        val game = rootService.currentGame
+        checkNotNull(game) { "The game should not be null." }
+
+        if (game.roundCounter >= 8) {
+            endGame()
+            return
+        }
+
+        game.roundCounter++
+
+        // Reset for new round
+
+        for (player in game.players) {
+            player.chosenRegionCard = false
+            player.chosenSanctuary = false
+            player.playedRegionCard = false
+        }
+
+        refillRegionTable()
+
+        game.currentPlayer = 0
+
+        onAllRefreshables { refreshAfterRoundStart() }
     }
 
     /**

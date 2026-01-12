@@ -34,7 +34,7 @@ class StartGameTest {
     fun testNamesAndScoreAndT() {
         val list = listOf<Player>(Player("Anna", PlayerType.HOTSEAT),
             Player("Bob", PlayerType.HOTSEAT))
-        gameService.startGame(playerList = list)
+        gameService.startGame(playerList = list, randomOrder = false)
         val game = checkNotNull(rootService.currentGame) { "Game not created" }
         assertEquals("Anna", game.players[0].name)
         assertEquals("Bob", game.players[1].name)
