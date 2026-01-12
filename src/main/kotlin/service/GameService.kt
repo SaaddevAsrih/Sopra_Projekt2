@@ -53,15 +53,6 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         // create GameBoard
         rootService.currentGame = game
         this.createBoard()
-        // create region pile and sanctuary pile
-        //for (i in 0..67) {
-        //game.regionDrawPile.add(cards[i])
-        //}
-        //for (i in 68..112) {
-        //game.sanctuaryDrawPile.add(cards[i])
-        //}
-        game.regionDrawPile.shuffle()
-        game.sanctuaryDrawPile.shuffle()
 
         // distribute hand cards
         var handSize = 3
@@ -74,13 +65,12 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             j++
         }
 
-        // distribute cards to the region Pile
-        var i = 0
-        while ( i in 0..game.players.size - 1) {
-            game.regionChoice.add(game.regionDrawPile.removeLast())
-            i++
-        }
-
+        // distribute cards to the region Pile : Wir von refillRegionTable gemacht, so wie ich das sehe
+        // var i = 0
+        //while ( i in 0..game.players.size - 1) {
+        //    game.regionChoice.add(game.regionDrawPile.removeLast())
+        //    i++
+        //}
 
         onAllRefreshables { refreshAfterGameStart() }
     }
