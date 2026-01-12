@@ -35,16 +35,15 @@ class StartGameTest {
         val list = listOf<Player>(Player("Anna", PlayerType.HOTSEAT),
             Player("Bob", PlayerType.HOTSEAT))
         gameService.startGame(playerList = list)
-        assertDoesNotThrow("Names must be set.") { rootService }
-        assertDoesNotThrow("There must be 2-6 Players.") { rootService }
-        assertEquals("Anna", rootService.currentGame?.players[0]?.name)
-        assertEquals("Bob", rootService.currentGame?.players[1]?.name)
-        assertEquals(0, rootService.currentGame?.players[0]?.score)
-        assertEquals(0, rootService.currentGame?.players[1]?.score)
-        assertEquals(0, rootService.currentGame?.players[0]?.collectionArray?.size)
-        assertEquals(0, rootService.currentGame?.players[1]?.collectionArray?.size)
-        assertEquals(PlayerType.HOTSEAT, rootService.currentGame?.players[0]?.playerType)
-        assertEquals(PlayerType.HOTSEAT, rootService.currentGame?.players[1]?.playerType)
+        val game = checkNotNull(rootService.currentGame) { "Game not created" }
+        assertEquals("Anna", game.players[0].name)
+        assertEquals("Bob", game.players[1].name)
+        assertEquals(0, game.players[0].score)
+        assertEquals(0, game.players[1].score)
+        assertEquals(0, game.players[0].collectionArray.size)
+        assertEquals(0, game.players[1].collectionArray.size)    
+        assertEquals(PlayerType.HOTSEAT, game.players[0].playerType)
+        assertEquals(PlayerType.HOTSEAT, game.players[1].playerType)
     }
 
     /**
@@ -83,9 +82,11 @@ class StartGameTest {
         val list = listOf<Player>(Player("Anna", PlayerType.HOTSEAT),
             Player("Bob", PlayerType.HOTSEAT))
         gameService.startGame(playerList = list)
-        assertEquals(true, rootService.currentGame?.hotSeat)
-        assertEquals(false, rootService.currentGame?.advancedMode)
-        assertEquals(true, rootService.currentGame?.randomOrder)
+        val game = checkNotNull(rootService.currentGame)
+
+        assertEquals(true, game.hotSeat)
+        assertEquals(false, game.advancedMode)
+        assertEquals(true, game.randomOrder)
     }
 
     /**
@@ -96,9 +97,12 @@ class StartGameTest {
         val list = listOf<Player>(Player("Anna", PlayerType.HOTSEAT),
             Player("Bob", PlayerType.HOTSEAT))
         gameService.startGame(playerList = list, advancedMode = true)
-        assertEquals(true, rootService.currentGame?.hotSeat)
-        assertEquals(true, rootService.currentGame?.randomOrder)
-        assertEquals(5, rootService.currentGame?.players[0]?.playerHand?.size)
-        assertEquals(3, rootService.currentGame?.regionChoice?.size)
+        val game = checkNotNull(rootService.currentGame)
+
+        assertEquals(true, game.hotSeat)
+        assertEquals(true, game.randomOrder)
+        
+        assertEquals(5, game.players[0].playerHand.size)
+        assertEquals(3, game.regionChoice.size)
     }
 }
