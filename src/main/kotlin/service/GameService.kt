@@ -33,12 +33,12 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         if (rootService.currentGame != null) {
             throw IllegalStateException("There is already an active game.")
         }
-        for (j in 0..playerList.size - 1) {
-            for (i in 1..playerList.size - 1) {
-                if (playerList[j].name == playerList[i].name || i != j) {
+        for (i in playerList.indices) {
+            for (j in i + 1 until playerList.size) { 
+                 if (playerList[i].name == playerList[j].name) {
                     throw IllegalArgumentException("All names must be different.")
-                }
-            }
+                 }
+             }
         }
 
         // shuffle if randomOrder is selected
@@ -50,6 +50,9 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         val game = Game (players = list, hotSeat = hotSeat, advancedMode = advancedMode, randomOrder = randomOrder)
         game.roundCounter = 1
 
+        // create GameBoard
+        rootService.currentGame = game
+        this.createBoard()
         // create region pile and sanctuary pile
         //for (i in 0..67) {
         //game.regionDrawPile.add(cards[i])
@@ -78,9 +81,6 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             i++
         }
 
-        // create GameBoard
-        this.createBoard()
-        rootService.currentGame = game
 
         onAllRefreshables { refreshAfterGameStart() }
     }
