@@ -1,6 +1,7 @@
 package service
 
-import entity.PlayerType
+import entity.*
+
 
 class PlayerActionService(private val rootService: RootService): AbstractRefreshingService() {
 
@@ -47,8 +48,51 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         onAllRefreshables { refreshAfterSanctuaryPlaced() }
     }
 
-    fun chooseRegionFromTable(indexRegion: Int) {
 
+    /**
+     * The player chooses a region card from the table (regionChoice).
+     *
+     * Preconditions:
+     * - The game is initialised: [RootService.currentGame] is not null.
+     * - The [indexRegion] is a valid index in the [Game.regionChoice] list.
+     *
+     * Postconditions:
+     * - The current game state will be saved for Undo (saveUndo()).
+     * - The chosen [entity.RegionCard] will be removed from [Game.regionChoice].
+     * - The chosen [entity.RegionCard] will be added to the [entity.Player.playerHand].
+     * - [entity.Player.chosenRegionCard] of the player will be set to `true`.
+     * - The [Refreshable.refreshAfterRegionCardDrawn] method will be called.
+     *
+     * - [GameService.nextPlayer] is called.
+     *
+     * @param indexRegion The index of the region card to choose from `regionChoice`.
+     * @throws IllegalStateException If [RootService.currentGame] is null.
+     * @throws IndexOutOfBoundsException If [indexRegion] is invalid.
+     */
+    fun chooseRegionFromTable(indexRegion: Int) {
+        val currentGame = rootService.currentGame
+        checkNotNull(currentGame){"The game should not be null"}
+
+        val currentPlayer = currentGame.players[currentGame.currentPlayer]
+        require(indexRegion in currentGame.regionChoice.indices){"The indexRegion $indexRegion is out of bounds"}
+
+        if(currentGame.hotSeat == true) {
+            rootService.gameService.saveUndo()
+        }
+
+        val cardToChoose = currentGame.regionChoice.removeAt(indexRegion)
+        currentPlayer.playerHand.add(cardToChoose)
+        currentPlayer.chosenRegionCard = true
+
+        onAllRefreshables { refreshAfterRegionCardDrawn() }
+
+        rootService.gameService.nextPlayer()
+
+        val nextPlayer = currentGame.players[currentGame.currentPlayer]
+        if (nextPlayer.playerType == entity.PlayerType.TEST_BOT ||
+            nextPlayer.playerType == entity.PlayerType.TOURNAMENT_BOT) {
+            rootService.botService.determineNextMove()
+        }
     }
 
     /**
@@ -128,11 +172,56 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
 
     }
 
+    /**
+     * Undoes the last move played
+     * Preconditions:
+     * - At least one move has been played.
+     * - It is not a network game.
+     * Postconditions:
+     * - The snapshot has been removed from the list of moves.
+     * - The snapshot has been added to the redo list.
+     * - The game state has been reverted to the snapshot.
+     * @throws IllegalStateException if there is no move to undo
+     * @throws IllegalStateException if it is a network game
+     * @returns This method has no return value (`Unit`).
+     */
     fun undo() {
+        var game: Game = rootService.currentGame ?: throw IllegalStateException("No aktiv game found.")
+        if (game.undoStack.isEmpty()) throw IllegalStateException ("No move to undo.")
+        if (!game.hotSeat) throw IllegalStateException("In network games undo is forbidden.")
+        rootService.currentGame = game.undoStack.last() as Game? // prüfen
+        checkNotNull(game)
+        game = rootService.currentGame!!
+        val state = game.undoStack.removeLast()
+        game.redoStack.add(state)
 
+        onAllRefreshables { refreshAfterUndo() }
     }
 
+    /**
+     * re-executes the last undone move
+     * Preconditions:
+     * - The redo list is not empty
+     * - The game is not a network game
+     * Postconditions:
+     * - The snapshot has been removed from the redo list
+     * - The snapshot has been added to the list of moves
+     * - The snapshot has been restored
+     * @throws IllegalStateException if no move has been made previously
+     * @throws IllegalStateException if there is no move to undo
+     * @throws IllegalStateException if it is a network game
+     * @returns This method has no return value (`Unit`).
+     */
     fun redo() {
+        var game: Game = rootService.currentGame ?: throw IllegalStateException("No aktiv game found.")
+        if (game.redoStack.isEmpty()) throw IllegalStateException ("No move to redo.")
+        if (!game.hotSeat) throw IllegalStateException("In network games redo is forbidden.")
+        rootService.currentGame = game.undoStack.last() as Game?
+        checkNotNull(game)
+        game = rootService.currentGame!!
+        val state = game.redoStack.removeLast()
+        game.undoStack.add(state)
 
+        onAllRefreshables { refreshAfterRedo() }
     }
 }
