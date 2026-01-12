@@ -18,9 +18,6 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
             subclass(Game::class)
         }
 
-        polymorphic(SanctuaryCard::class){
-            subclass(RegionCard::class)
-        }
     }
 
     val format = Json { serializersModule = module }
@@ -195,7 +192,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         checkNotNull(game){"Game not started yet."}
 
         val data = game
-        val toSave = format.encodeToString(data)
+        val toSave = format.encodeToString(Game.serializer(), data)
         val savedGame = File("savedGame.json")
         savedGame.writeText(toSave)
 
@@ -212,7 +209,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         check(File("savedGame.json").exists()){"Path does not exist."}
 
         val file = File("savedGame.json").readText()
-        val data = format.decodeFromString<Game>(file)
+        val data = format.decodeFromString(Game.serializer(), file)
 
         rootService.currentGame = data
 
