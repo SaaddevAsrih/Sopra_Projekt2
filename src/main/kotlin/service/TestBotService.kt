@@ -11,11 +11,11 @@ import entity.PlayerType
 
 class TestBotService(private val rootService: RootService): AbstractRefreshingService() {
 
-    private fun calculateChoiceSanctuary() {
+    fun calculateChoiceSanctuary() {
 
     }
 
-    private fun calculateChoiceRegionFromTable() {
+    fun calculateChoiceRegionFromTable() {
 
     }
 
@@ -23,7 +23,7 @@ class TestBotService(private val rootService: RootService): AbstractRefreshingSe
      * Calculates a random RegionCard to play from the hand and plays it
      * by invoking the [service.PlayerActionService.playRegionFromHand].
      */
-    private fun calculateChoiceRegionFromHand() {
+     fun calculateChoiceRegionFromHand() {
         val currentGame = rootService.currentGame
         checkNotNull(currentGame){"The game should not be null"}
 
