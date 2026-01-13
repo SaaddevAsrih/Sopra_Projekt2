@@ -127,13 +127,23 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             if (currentPlayer.playerType == PlayerType.TOURNAMENT_BOT)
                 rootService.tournamentBotService.calculateChoiceSanctuary()
         }
-        // if sanctuary choice empty
+        // if sanctuary choice empty and not last round
         else if(game.roundCounter < 8) {
             if (currentPlayer.playerType == PlayerType.TEST_BOT)
                 rootService.testBotService.calculateChoiceRegionFromTable()
             if (currentPlayer.playerType == PlayerType.TOURNAMENT_BOT)
                 rootService.tournamentBotService.calculateChoiceRegionFromTable()
+        }
+        // if the last round
+        else{
+            if (game.players.last() == currentPlayer) {
+                rootService.gameService.nextRound()
+            }
 
+            else {
+                rootService.gameService.nextPlayer()
+                rootService.gameService.drawSanctuary()
+            }
         }
     }
 
