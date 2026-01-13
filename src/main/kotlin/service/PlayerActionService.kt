@@ -1,15 +1,115 @@
 package service
 
-import entity.PlayerType
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.modules.SerializersModule
+import kotlinx.serialization.modules.polymorphic
+import kotlinx.serialization.modules.subclass
+import java.io.File
+import entity.*
 
+/**
+ * @property module so that [SnapshotOfGame] is being serialized as [Game] and [SanctuaryCard] as [RegionCard].
+ * @property format connects the [module] to the Json operations.
+ */
 class PlayerActionService(private val rootService: RootService): AbstractRefreshingService() {
 
-    fun chooseSanctuary(indexSanctuary: Int) {
+    val module = SerializersModule {
+        polymorphic(SnapshotOfGame::class) {
+            subclass(Game::class)
+        }
 
     }
 
-    fun chooseRegionFromTable(indexRegion: Int) {
+    val format = Json { serializersModule = module }
 
+    /**
+     * The player selects a sanctuary card from the `sanctuaryChoice` list.
+     *
+     * Preconditions:
+     * - The game is initialized: `currentGame` is not null.
+     * - The `sanctuaryChoice` list is not empty.
+     * - `indexSanctuary` is a valid index within the `sanctuaryChoice` list.
+     *
+     * Postconditions:
+     * - The current game state is saved for undo (`saveUndo()`).
+     * - The selected sanctuary card is removed from `sanctuaryChoice`.
+     * - The selected sanctuary card is added to the player's `sanctuaryPile`.
+     * - The player's `chosenSanctuary` flag is set to `true`.
+     * - The `refreshAfterSanctuaryPlaced` method is called.
+     *
+     * @param indexSanctuary The index of the sanctuary card to be selected in `sanctuaryChoice`.
+     * @throws IllegalStateException if `currentGame` is null.
+     * @throws IndexOutOfBoundsException if `indexSanctuary` is invalid.
+     */
+    fun chooseSanctuary(indexSanctuary: Int) {
+        val currentGame = rootService.currentGame
+        checkNotNull(currentGame) { "The game must not be null" }
+
+        val currentPlayer = currentGame.players[currentGame.currentPlayer]
+        require(currentPlayer.sanctuaryChoice.isNotEmpty()){"Sanctuary choice must have at least one choice"}
+        require(indexSanctuary in currentPlayer.sanctuaryChoice.indices)
+        { "The indexRegion $indexSanctuary is out of bounds" }
+
+        if (currentGame.hotSeat) {
+            rootService.gameService.saveUndo()
+        }
+
+        val cardToPlay = currentPlayer.sanctuaryChoice[indexSanctuary]
+        currentPlayer.sanctuaryPile.add(cardToPlay)
+
+        currentPlayer.sanctuaryChoice.removeAt(indexSanctuary)
+        currentGame.sanctuaryDrawPile.addAll(currentPlayer.sanctuaryChoice)
+        currentPlayer.sanctuaryChoice.clear()
+
+        currentPlayer.chosenSanctuary = true
+        onAllRefreshables { refreshAfterSanctuaryPlaced() }
+    }
+
+
+    /**
+     * The player chooses a region card from the table (regionChoice).
+     *
+     * Preconditions:
+     * - The game is initialised: [RootService.currentGame] is not null.
+     * - The [indexRegion] is a valid index in the [Game.regionChoice] list.
+     *
+     * Postconditions:
+     * - The current game state will be saved for Undo (saveUndo()).
+     * - The chosen [entity.RegionCard] will be removed from [Game.regionChoice].
+     * - The chosen [entity.RegionCard] will be added to the [entity.Player.playerHand].
+     * - [entity.Player.chosenRegionCard] of the player will be set to `true`.
+     * - The [Refreshable.refreshAfterRegionCardDrawn] method will be called.
+     *
+     * - [GameService.nextPlayer] is called.
+     *
+     * @param indexRegion The index of the region card to choose from `regionChoice`.
+     * @throws IllegalStateException If [RootService.currentGame] is null.
+     * @throws IndexOutOfBoundsException If [indexRegion] is invalid.
+     */
+    fun chooseRegionFromTable(indexRegion: Int) {
+        val currentGame = rootService.currentGame
+        checkNotNull(currentGame){"The game should not be null"}
+
+        val currentPlayer = currentGame.players[currentGame.currentPlayer]
+        require(indexRegion in currentGame.regionChoice.indices){"The indexRegion $indexRegion is out of bounds"}
+
+        if(currentGame.hotSeat == true) {
+            rootService.gameService.saveUndo()
+        }
+
+        val cardToChoose = currentGame.regionChoice.removeAt(indexRegion)
+        currentPlayer.playerHand.add(cardToChoose)
+        currentPlayer.chosenRegionCard = true
+
+        onAllRefreshables { refreshAfterRegionCardDrawn() }
+
+        rootService.gameService.nextPlayer()
+
+        val nextPlayer = currentGame.players[currentGame.currentPlayer]
+        if (nextPlayer.playerType == entity.PlayerType.TEST_BOT ||
+            nextPlayer.playerType == entity.PlayerType.TOURNAMENT_BOT) {
+            rootService.botService.determineNextMove()
+        }
     }
 
     /**
@@ -81,19 +181,91 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
          }
     }
 
-    fun save(destination: String) {
+    /**
+     * This function is for saving the game.
+     *
+     * refreshAfterGameSaved is called.
+     * @throws IllegalStateException if no game is running.
+     */
+    fun save() {
+        val game = rootService.currentGame
+        checkNotNull(game){"Game not started yet."}
 
+        val data = game
+        val toSave = format.encodeToString(Game.serializer(), data)
+        val savedGame = File("savedGame.json")
+        savedGame.writeText(toSave)
+
+        onAllRefreshables { refreshAfterGameSaved() }
     }
 
-    fun load(destination: String) {
+    /**
+     * This function is for loading the saved game.
+     *
+     * refreshAfterGameLoad is called.
+     * @throws IllegalStateException if the File does not exist.
+     */
+    fun load() {
+        check(File("savedGame.json").exists()){"Path does not exist."}
 
+        val file = File("savedGame.json").readText()
+        val data = format.decodeFromString(Game.serializer(), file)
+
+        rootService.currentGame = data
+
+        onAllRefreshables { refreshAfterGameLoad() }
     }
 
+    /**
+     * Undoes the last move played
+     * Preconditions:
+     * - At least one move has been played.
+     * - It is not a network game.
+     * Postconditions:
+     * - The snapshot has been removed from the list of moves.
+     * - The snapshot has been added to the redo list.
+     * - The game state has been reverted to the snapshot.
+     * @throws IllegalStateException if there is no move to undo
+     * @throws IllegalStateException if it is a network game
+     * @returns This method has no return value (`Unit`).
+     */
     fun undo() {
+        var game: Game = rootService.currentGame ?: throw IllegalStateException("No aktiv game found.")
+        if (game.undoStack.isEmpty()) throw IllegalStateException ("No move to undo.")
+        if (!game.hotSeat) throw IllegalStateException("In network games undo is forbidden.")
+        rootService.currentGame = game.undoStack.last() as Game? // prüfen
+        checkNotNull(game)
+        game = rootService.currentGame!!
+        val state = game.undoStack.removeLast()
+        game.redoStack.add(state)
 
+        onAllRefreshables { refreshAfterUndo() }
     }
 
+    /**
+     * re-executes the last undone move
+     * Preconditions:
+     * - The redo list is not empty
+     * - The game is not a network game
+     * Postconditions:
+     * - The snapshot has been removed from the redo list
+     * - The snapshot has been added to the list of moves
+     * - The snapshot has been restored
+     * @throws IllegalStateException if no move has been made previously
+     * @throws IllegalStateException if there is no move to undo
+     * @throws IllegalStateException if it is a network game
+     * @returns This method has no return value (`Unit`).
+     */
     fun redo() {
+        var game: Game = rootService.currentGame ?: throw IllegalStateException("No aktiv game found.")
+        if (game.redoStack.isEmpty()) throw IllegalStateException ("No move to redo.")
+        if (!game.hotSeat) throw IllegalStateException("In network games redo is forbidden.")
+        rootService.currentGame = game.undoStack.last() as Game?
+        checkNotNull(game)
+        game = rootService.currentGame!!
+        val state = game.redoStack.removeLast()
+        game.undoStack.add(state)
 
+        onAllRefreshables { refreshAfterRedo() }
     }
 }
