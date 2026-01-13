@@ -1,5 +1,12 @@
 package service
 
+import tools.aqua.bgw.core.BoardGameApplication
+import tools.aqua.bgw.net.client.BoardGameClient
+import tools.aqua.bgw.net.client.NetworkLogging
+import tools.aqua.bgw.net.common.annotations.GameActionReceiver
+import tools.aqua.bgw.net.common.notification.PlayerJoinedNotification
+import tools.aqua.bgw.net.common.response.*
+
 /**
  * Client implementation for network communication.
  *
@@ -8,6 +15,74 @@ package service
  * @param secret the secret to use for the connection.
  * @property networkService the [NetworkService] to potentially forward received messages to.
  */
+class NetworkClient(playerName: String, host: String, secret: String, var networkService: NetworkService, ):
+    BoardGameClient(playerName, host, secret, NetworkLogging.VERBOSE) {
 
-class NetworkClient {
+    /** identifier of this game session; null if no game is started. */
+    var sessionID: String? = null
+
+    /** the name of the opponent player; can be null if no message from the opponent received yet */
+    var otherPlayersNames: List<String>? = null
+
+
+    /**  */
+    override fun onCreateGameResponse(response: CreateGameResponse) {
+        BoardGameApplication.runOnGUIThread {
+            check(networkService.connectionState == ConnectionState.WAITING_FOR_HOST_CONFIRMATION)
+            { "unexpected CreateGameResponse" }
+
+            when (response.status) {
+                CreateGameResponseStatus.SUCCESS -> {
+                    networkService.updateConnectionState(ConnectionState.WAITING_FOR_GUEST)
+                    sessionID = response.sessionID
+                }
+                else -> disconnectAndError(response.status)
+            }
+        }
+    }
+
+    override fun onJoinGameResponse(response: JoinGameResponse) {
+        BoardGameApplication.runOnGUIThread {
+            check(networkService.connectionState == ConnectionState.WAITING_FOR_JOIN_CONFIRMATION)
+            { "unexpected JoinGameResponse" }
+
+            when (response.status) {
+                JoinGameResponseStatus.SUCCESS -> {
+                    // Namen übergeben
+                    sessionID = response.sessionID
+                    networkService.updateConnectionState(ConnectionState.WAITING_FOR_INIT)
+                }
+                else -> disconnectAndError(response.status)
+            }
+        }
+    }
+
+    override fun onPlayerJoined(notification: PlayerJoinedNotification) {
+        BoardGameApplication.runOnGUIThread {
+            check(networkService.connectionState == ConnectionState.WAITING_FOR_GUEST )
+            { "not awaiting any guests."}
+
+            otherPlayersNames // = notification.sender
+            //networkService.startNewHostedGame(playerName, notification.sender)
+        }
+    }
+
+    override fun onGameActionResponse(response: GameActionResponse) {
+        BoardGameApplication.runOnGUIThread {
+            check(networkService.connectionState == ConnectionState.PLAYING_MY_TURN ||
+                    networkService.connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+            { "not currently playing in a network game."}
+
+            when (response.status) {
+                GameActionResponseStatus.SUCCESS -> {} // do nothing in this case
+                else -> disconnectAndError(response.status)
+            }
+        }
+    }
+
+    private fun disconnectAndError(message: Any) {
+        networkService.disconnect()
+        error(message)
+    }
+
 }
