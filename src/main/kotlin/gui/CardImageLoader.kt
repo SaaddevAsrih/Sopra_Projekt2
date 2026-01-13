@@ -4,7 +4,7 @@ import tools.aqua.bgw.visual.ImageVisual
 
 /**
  * Provides access to the src/main/resources/ that contains all card images.
-The files are named fileXXX, where XXX is the [CardId]+1. The regionCard background is named tile000 and
+The files are named fileXXX, where XXX is the CardId+1. The regionCard background is named tile000 and
 the sanctuaryCard background is named tile114.
  */
 class CardImageLoader {
@@ -22,8 +22,10 @@ class CardImageLoader {
 
         return frontSideCache.getOrPut(cardId) {
 
-            val fileName = if (cardId in 0..67) "region%03d.jpg".format(cardId+1) else "sanctuary%03.jpg".format(cardId-67)
-            ImageVisual(fileName)
+            val fileName = if (cardId in 0..67) "region%03d.jpg".format(cardId+1) else "sanctuary%03d.jpg".format(cardId-67)
+            if (cardId in 0..67) ImageVisual(fileName, 300, 300) else ImageVisual(fileName,
+                189,
+                291)
         }
     }
 
@@ -37,7 +39,9 @@ class CardImageLoader {
         val fileName = if (isSanctuary) "sanctuary-back.jpg" else "region-back.jpg"
         return backSideCache.getOrPut(fileName) {
 
-            ImageVisual(fileName)}}
+            if (isSanctuary) ImageVisual(fileName,
+                189,
+                291) else ImageVisual(fileName, 300, 300)}}
 
 
     /**

@@ -1,5 +1,7 @@
 package gui
 
+import entity.Player
+import entity.PlayerType
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.components.uicomponents.Button
@@ -150,6 +152,32 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
         addPlayerButton.onMouseClicked = {
             addPlayerInput()
         }
+
+        startButton.onMouseClicked = {
+
+            // Collect Players
+            val players = mutableListOf<Player>()
+            for ((input, toggle) in playerInputs) {
+                val name = input.text.trim()
+                if (name.isNotEmpty()) {
+                    val type = if (toggle.isSelected) PlayerType.TEST_BOT else PlayerType.HOTSEAT
+                    players.add(Player(name, type))
+                }
+            }
+
+
+            val isHotSeat = !networkToggle.isSelected
+
+            rootService.gameService.startGame(
+                playerList = players,
+                hotSeat = isHotSeat,
+                advancedMode = advancedToggle.isSelected,
+                randomOrder = randomOrderToggle.isSelected
+            )
+
+
+        }
+
     }
 
     private fun addPlayerInput() {

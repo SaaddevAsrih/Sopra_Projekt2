@@ -18,7 +18,9 @@ class SopraApplication : BoardGameApplication("SoPra Game") {
     /**
      * The main game scene displayed in the application.
      */
-    private val gameScene= GameScene(rootService)
+    private val gameScene= GameScene(rootService).apply { seeAllTableButton.onMouseClicked={
+        this@SopraApplication.showGameScene(cardsScene)
+    } }
     private val startGameScene: StartGameScene= StartGameScene(rootService).apply{
         closeButton.onMouseClicked={
             exit()
@@ -62,11 +64,17 @@ class SopraApplication : BoardGameApplication("SoPra Game") {
 
     }
 
+    private val cardsScene = CardsScene(rootService).apply {
+        backButton.onMouseClicked={
+            this@SopraApplication.showGameScene(gameScene)
+        }
+    }
+
     /**
      * Initializes the application by displaying the [HelloScene].
      */
     init {
-        this.showMenuScene(startGameScene)
+        this.showGameScene(gameScene)
     }
 
 }
