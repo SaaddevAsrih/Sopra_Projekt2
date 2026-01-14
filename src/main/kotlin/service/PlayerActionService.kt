@@ -63,6 +63,24 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
 
         currentPlayer.chosenSanctuary = true
         onAllRefreshables { refreshAfterSanctuaryPlaced() }
+
+        if(currentGame.roundCounter < 8) {
+            //  if the player is a bot:
+            if (currentPlayer.playerType == PlayerType.TEST_BOT)
+                rootService.testBotService.calculateChoiceRegionFromTable()
+            if (currentPlayer.playerType == PlayerType.TOURNAMENT_BOT)
+                rootService.tournamentBotService.calculateChoiceRegionFromTable()
+        }
+        // transition in case it is the last round
+        else {
+            if(currentPlayer == currentGame.players.last()){
+                rootService.gameService.nextRound()
+            }
+            else {
+                rootService.gameService.nextPlayer()
+                rootService.gameService.drawSanctuary()
+            }
+        }
     }
 
 
@@ -103,12 +121,14 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
 
         onAllRefreshables { refreshAfterRegionCardDrawn() }
 
-        rootService.gameService.nextPlayer()
+        // if it is the last player
+        if (currentGame.players.last() == currentPlayer) {
+            rootService.gameService.nextRound()
+        }
 
-        val nextPlayer = currentGame.players[currentGame.currentPlayer]
-        if (nextPlayer.playerType == entity.PlayerType.TEST_BOT ||
-            nextPlayer.playerType == entity.PlayerType.TOURNAMENT_BOT) {
-            rootService.botService.determineNextMove()
+        else {
+            rootService.gameService.nextPlayer()
+            rootService.gameService.drawSanctuary()
         }
     }
 
@@ -132,7 +152,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
      *  [Refreshable.refreshAfterRegionCardRevealed] is called.
      *
      *  -Otherwise, only [GameService.nextPlayer] and [Refreshable.refreshAfterRegionCardPlayed] are invoked.
-     *  Furthermore, if the next player is a bot then [BotService.determineNextMove] will be  called.
+     *  Furthermore, if the next player is a bot then the next move will be decided.
      * @throws IllegalStateException when the [RootService.currentGame] is null.
      * @throws IndexOutOfBoundsException when [indexRegion] is out of bounds in hand.
      */
@@ -174,10 +194,10 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
 
             val newCurrentPlayerPlayerType = currentGame.players[currentGame.currentPlayer].playerType
             // if the next player is bot
-            if(newCurrentPlayerPlayerType == PlayerType.TEST_BOT ||
-                newCurrentPlayerPlayerType == PlayerType.TOURNAMENT_BOT) {
-                rootService.botService.determineNextMove()
-            }
+            if (newCurrentPlayerPlayerType == PlayerType.TEST_BOT)
+                rootService.testBotService.calculateChoiceRegionFromHand()
+            if (newCurrentPlayerPlayerType == PlayerType.TOURNAMENT_BOT)
+                rootService.tournamentBotService.calculateChoiceRegionFromHand()
          }
     }
 
