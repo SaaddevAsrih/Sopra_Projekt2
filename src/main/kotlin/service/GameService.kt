@@ -73,6 +73,13 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         //}
 
         onAllRefreshables { refreshAfterGameStart() }
+
+        // if the first player is a bot
+        val currentPlayer = game.players[game.currentPlayer]
+        if (currentPlayer.playerType == PlayerType.TEST_BOT)
+            rootService.testBotService.calculateChoiceRegionFromHand()
+        if (currentPlayer.playerType == PlayerType.TOURNAMENT_BOT)
+            rootService.tournamentBotService.calculateChoiceRegionFromHand()
     }
 
     /**
@@ -111,6 +118,33 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             }
             onAllRefreshables { refreshAfterSanctuaryDrawn() }
         }
+
+        //  if the player is a bot:
+        // if sanctuary choice not empty
+        if (currentPlayer.sanctuaryChoice.isEmpty() == false) {
+            if (currentPlayer.playerType == PlayerType.TEST_BOT)
+                rootService.testBotService.calculateChoiceSanctuary()
+            if (currentPlayer.playerType == PlayerType.TOURNAMENT_BOT)
+                rootService.tournamentBotService.calculateChoiceSanctuary()
+        }
+        // if sanctuary choice empty and not last round
+        else if(game.roundCounter < 8) {
+            if (currentPlayer.playerType == PlayerType.TEST_BOT)
+                rootService.testBotService.calculateChoiceRegionFromTable()
+            if (currentPlayer.playerType == PlayerType.TOURNAMENT_BOT)
+                rootService.tournamentBotService.calculateChoiceRegionFromTable()
+        }
+        // if the last round
+        else{
+            if (game.players.last() == currentPlayer) {
+                rootService.gameService.nextRound()
+            }
+
+            else {
+                rootService.gameService.nextPlayer()
+                rootService.gameService.drawSanctuary()
+            }
+        }
     }
 
      /**
@@ -121,7 +155,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      *  game has to be running
      *  round 8 is over
      * Postcondition:
-     *  scores are saved in [score] for each player
+     *  scores are saved in [Player.score] for each player
      * @throws IllegalStateException if game isnt running
      */
     fun calculatePoints() {
