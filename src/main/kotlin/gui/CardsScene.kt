@@ -218,7 +218,7 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         stackIndex = 0
         for (card in game.sanctuaryDrawPile) {
             val cardView = createCardView(card)
-            cardView.showFront() // Required to be face up
+            cardView.showFront()
             sanctuaryStacks[stackIndex % sanctuaryStacks.size].add(cardView)
             stackIndex++
         }
@@ -238,7 +238,6 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
             p1PlayedCards, p2PlayedCards, p3PlayedCards, p4PlayedCards, p5PlayedCards, p6PlayedCards
         )
 
-        // Ensure we handle valid player index relative to our UI slots
         if (playerIndex >= playerHandLayouts.size) return
 
         val handLayout = playerHandLayouts[playerIndex]
@@ -282,8 +281,8 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         val playerIndex = game.players.indexOf(player)
         if (playerIndex != -1) {
             val playerCollectedLayouts = listOf(
-                p1CollectedCards, p2CollectedCards, p3CollectedCards, p4CollectedCards, p5CollectedCards, p6CollectedCards
-            )
+                p1CollectedCards, p2CollectedCards, p3CollectedCards, p4CollectedCards, p5CollectedCards,
+                p6CollectedCards)
             
             if (playerIndex < playerCollectedLayouts.size) {
                 val cardView = createCardView(card)
@@ -326,7 +325,6 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
             val row = roundIndex / 4
 
             for (grid in playerPlayedGrids) {
-                // Get the cardview at the specific cell (if any)
                 val cardView = grid[col, row]
                 cardView?.showFront()
             }
