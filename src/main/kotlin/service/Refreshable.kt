@@ -1,6 +1,8 @@
 package service
 
 import entity.Player
+import entity.RegionCard
+import entity.SanctuaryCard
 
 /**
  * This interface provides a mechanism for the service layer classes to communicate
@@ -26,7 +28,7 @@ interface Refreshable {
     /**
      * perform refreshes that are necessary after a region card is played
      */
-    fun refreshAfterRegionCardPlayed(){}
+    fun refreshAfterRegionCardPlayed(card: RegionCard, player: Player){}
 
     /**
      * perform refreshes that are necessary after a region card is revealed
@@ -36,17 +38,17 @@ interface Refreshable {
     /**
      * perform refreshes that are necessary after a region card was drawn
      */
-    fun refreshAfterRegionCardDrawn(){}
+    fun refreshAfterRegionCardDrawn(card: RegionCard,player: Player){}
 
     /**
      * perform refreshes that are necessary after a sanctuary card was drawn
      */
-    fun refreshAfterSanctuaryDrawn(){}
+    fun refreshAfterSanctuaryDrawn(card: SanctuaryCard){}
 
     /**
      * perform refreshes that are necessary after a sanctuary card is placed
      */
-    fun refreshAfterSanctuaryPlaced(){}
+    fun refreshAfterSanctuaryPlaced(card: SanctuaryCard,player: Player){}
 
     /**
      * perform refreshes that are necessary after a game ended

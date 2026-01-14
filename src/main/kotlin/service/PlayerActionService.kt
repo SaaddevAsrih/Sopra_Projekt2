@@ -62,7 +62,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         currentPlayer.sanctuaryChoice.clear()
 
         currentPlayer.chosenSanctuary = true
-        onAllRefreshables { refreshAfterSanctuaryPlaced() }
+        onAllRefreshables { refreshAfterSanctuaryPlaced(cardToPlay,currentPlayer) }
 
         if(currentGame.roundCounter < 8) {
             //  if the player is a bot:
@@ -119,7 +119,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         currentPlayer.playerHand.add(cardToChoose)
         currentPlayer.chosenRegionCard = true
 
-        onAllRefreshables { refreshAfterRegionCardDrawn() }
+        onAllRefreshables { refreshAfterRegionCardDrawn(cardToChoose,currentPlayer) }
 
         // if it is the last player
         if (currentGame.players.last() == currentPlayer) {
@@ -190,7 +190,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         }
         else{
             rootService.gameService.nextPlayer()
-            onAllRefreshables { refreshAfterRegionCardPlayed() }
+            onAllRefreshables { refreshAfterRegionCardPlayed(cardToPlay,currentPlayer) }
 
             val newCurrentPlayerPlayerType = currentGame.players[currentGame.currentPlayer].playerType
             // if the next player is bot
