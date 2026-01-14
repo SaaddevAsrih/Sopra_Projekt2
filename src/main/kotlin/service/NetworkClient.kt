@@ -24,6 +24,10 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
     /** the name of the opponent player; can be null if no message from the opponent received yet */
     var otherPlayersNames: List<String>? = null
 
+    /** */
+    fun connect() {
+
+    }
 
     /**  */
     override fun onCreateGameResponse(response: CreateGameResponse) {
@@ -63,10 +67,15 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
             { "not awaiting any guests."}
 
             otherPlayersNames // = notification.sender
-            //networkService.startNewHostedGame(playerName, notification.sender)
+            networkService.startNewHostedGame(playerName, notification.sender)
         }
     }
 
+    /**
+     * Handle a [GameActionResponse] sent by the server. Does nothing when its
+     * status is [GameActionResponseStatus.SUCCESS].
+     * @throws IllegalStateException if the game is no network game
+     */
     override fun onGameActionResponse(response: GameActionResponse) {
         BoardGameApplication.runOnGUIThread {
             check(networkService.connectionState == ConnectionState.PLAYING_MY_TURN ||
@@ -80,9 +89,35 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
         }
     }
 
+    /**
+     * handle a [initMessage] sent by the server
+     */
+    @Suppress("UNUSED_PARAMETER", "unused")
+    @GameActionReceiver
+    fun onInitReceived(message: initMessage, sender: String) {
+        BoardGameApplication.runOnGUIThread {
+            networkService.startNewJoinedGame(
+                message = message,
+                playerName = playerName,
+                otherPlayerName = (otherPlayersNames ?: "unknown") as String,
+            )
+        }
+    }
+
+    /**
+     * handle a message sent by the server
+     */
+    @Suppress("UNUSED_PARAMETER", "unused")
+    @GameActionReceiver
+    //fun onMessage(message: Message, sender: String) {
+    //    BoardGameApplication.runOnGUIThread {
+    //        networkService.receiveDrawFromOpponent(message)
+    //    }
+    //}
+
+
     private fun disconnectAndError(message: Any) {
         networkService.disconnect()
         error(message)
     }
-
 }

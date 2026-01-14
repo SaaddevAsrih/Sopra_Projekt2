@@ -58,7 +58,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * set up the game using [GameService.startNewGame] and send the game init message
      * to the guest player. ...
      */
-    fun startNewHostedGame() {
+    fun startNewHostedGame(hostPlayerName: String, guestPlayerName: String) {
 
     }
 
