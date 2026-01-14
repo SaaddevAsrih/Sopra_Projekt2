@@ -43,7 +43,7 @@ interface Refreshable {
     /**
      * perform refreshes that are necessary after a sanctuary card was drawn
      */
-    fun refreshAfterSanctuaryDrawn(card: SanctuaryCard){}
+    fun refreshAfterSanctuaryDrawn(){}
 
     /**
      * perform refreshes that are necessary after a sanctuary card is placed
