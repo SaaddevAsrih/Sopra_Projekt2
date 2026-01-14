@@ -1,8 +1,9 @@
 package service
 
 import entity.*
+import service.*
 
-class GameService(private val rootService: RootService): AbstractRefreshingService() {
+class GameService(private val rootService: RootService) : AbstractRefreshingService() {
 
     /**
      * starts the game and initializes the game state
@@ -22,8 +23,10 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      * @throws IllegalStateException if another game is active
      * @throws IllegalArgumentException if not all names are different
      */
-    fun startGame (playerList: List<Player>, hotSeat: Boolean = true, advancedMode: Boolean = false,
-                   randomOrder: Boolean = true) {
+    fun startGame(
+        playerList: List<Player>, hotSeat: Boolean = true, advancedMode: Boolean = false,
+        randomOrder: Boolean = true
+    ) {
         if (playerList.isEmpty()) {
             throw IllegalArgumentException("Names must be set.")
         }
@@ -34,11 +37,11 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             throw IllegalStateException("There is already an active game.")
         }
         for (i in playerList.indices) {
-            for (j in i + 1 until playerList.size) { 
-                 if (playerList[i].name == playerList[j].name) {
+            for (j in i + 1 until playerList.size) {
+                if (playerList[i].name == playerList[j].name) {
                     throw IllegalArgumentException("All names must be different.")
-                 }
-             }
+                }
+            }
         }
 
         // shuffle if randomOrder is selected
@@ -47,7 +50,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             list = playerList.shuffled()
         }
 
-        val game = Game (players = list, hotSeat = hotSeat, advancedMode = advancedMode, randomOrder = randomOrder)
+        val game = Game(players = list, hotSeat = hotSeat, advancedMode = advancedMode, randomOrder = randomOrder)
         game.roundCounter = 1
 
         // create GameBoard
@@ -56,7 +59,9 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
 
         // distribute hand cards
         var handSize = 3
-        if (advancedMode) { handSize = 5 }
+        if (advancedMode) {
+            handSize = 5
+        }
         var j = 0
         while (j in 0..handSize - 1) {
             for (i in 0..game.players.size - 1) {
@@ -128,26 +133,24 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
                 rootService.tournamentBotService.calculateChoiceSanctuary()
         }
         // if sanctuary choice empty and not last round
-        else if(game.roundCounter < 8) {
+        else if (game.roundCounter < 8) {
             if (currentPlayer.playerType == PlayerType.TEST_BOT)
                 rootService.testBotService.calculateChoiceRegionFromTable()
             if (currentPlayer.playerType == PlayerType.TOURNAMENT_BOT)
                 rootService.tournamentBotService.calculateChoiceRegionFromTable()
         }
         // if the last round
-        else{
+        else {
             if (game.players.last() == currentPlayer) {
                 rootService.gameService.nextRound()
-            }
-
-            else {
+            } else {
                 rootService.gameService.nextPlayer()
                 rootService.gameService.drawSanctuary()
             }
         }
     }
 
-     /**
+    /**
      * calculates points for all players. basically by revealing collected region cards
      * one by one from right to left and adding task points considering sanctuary cards
      *
@@ -183,7 +186,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
                 evaluatedRegions.add(region)
             }
             // update collectionArray with ALL regions for sanctuary scoring
-            updateCollectionArray(player,player.regionPile)
+            updateCollectionArray(player, player.regionPile)
 
             // score all sanctuaries
             for (sanctuary in player.sanctuaryPile) {
@@ -193,7 +196,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             player.score = totalScore
         }
     }
-    
+
     /**
      * Updates a player's collectionArray based on the regions already scored and all Sanctuaries.
      */
@@ -274,7 +277,8 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             card.requirementsColor.isEmpty() &&
             !card.requirementsNight &&
             !card.requirementsClue &&
-            !card.requirementsQuartet) {
+            !card.requirementsQuartet
+        ) {
             return true
         }
 
@@ -287,18 +291,21 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
                         return false
                     }
                 }
+
                 Wonder.ANIMAL -> {
                     val animalCount = player.collectionArray[TaskRequirement.ANIMAL]
                     if (animalCount == 0) {
                         return false
                     }
                 }
+
                 Wonder.PLANT -> {
                     val plantCount = player.collectionArray[TaskRequirement.PLANT]
                     if (plantCount == 0) {
                         return false
                     }
                 }
+
                 Wonder.NONE -> {}
             }
         }
@@ -348,7 +355,8 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         }
         return true
     }
-     /**
+
+    /**
      * ends the running game if round 8 is over
      *
      * Preconditions:
@@ -382,7 +390,6 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         }
         rootService.currentGame = null
     }
-
 
 
     /**
@@ -445,7 +452,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      */
     fun nextPlayer() {
         val currentGame = rootService.currentGame
-        checkNotNull(currentGame){"The game should not be null."}
+        checkNotNull(currentGame) { "The game should not be null." }
 
         val currentPlayOrder = currentGame.playOrder
         val currentPlayer = currentGame.currentPlayer
@@ -459,6 +466,21 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         }
         val nextIndexInPlayOrder = (currentIndexInPlayOrder + 1) % currentPlayOrder.size
         currentGame.currentPlayer = currentPlayOrder[nextIndexInPlayOrder]
+
+        if(currentGame.players[currentPlayer].playerType == PlayerType.TOURNAMENT_BOT){
+            if(currentGame.players[currentPlayer].playedRegionCard){
+                //rootService.TournamentBotService.playSanctuaryAndRegion()
+            }else{
+                //rootService.TournamentBotService.calculateChoiceRegionFromHand()
+            }
+        }
+        if(currentGame.players[currentPlayer].playerType == PlayerType.TEST_BOT){
+            if(currentGame.players[currentPlayer].playedRegionCard){
+                rootService.testBotService.playSanctuaryAndRegion()
+            }else{
+                rootService.testBotService.calculateChoiceRegionFromHand()
+            }
+        }
 
     }
 
@@ -493,22 +515,23 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         val playOrder = currentGame.playOrder
         playOrder.clear()
 
-        if(currentGame.roundCounter > 1){
+        if (currentGame.roundCounter > 1) {
             val allPlayedRegion = currentGame.players.all { it.playedRegionCard }
-            require(allPlayedRegion) {"Not all players have yet played a regionCard"}
+            require(allPlayedRegion) { "Not all players have yet played a regionCard" }
 
             playOrder.addAll(
                 currentGame.players.withIndex()
                     .sortedByDescending { it.value.playedDiscoveryTime }
-                    .map{it.index}
+                    .map { it.index }
             )
-        }else{
+        } else {
             playOrder.addAll(0 until currentGame.players.size)
-            if(currentGame.randomOrder){
+            if (currentGame.randomOrder) {
                 playOrder.shuffle()
             }
         }
     }
+
     /**
      * refills region display with player count + 1 cards
      *
@@ -534,7 +557,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
                     game.regionChoice.add(card)
                 }
             }
-        //refresg oder macht das der runden wechsel automatisch?!
+            //refresg oder macht das der runden wechsel automatisch?!
         }
     }
 
@@ -567,6 +590,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
 
         refillRegionTable()
     }
+
     /**
      * Speichert den aktuellen Spielzustand im Undo-Stack.
      *
@@ -586,78 +610,78 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      * @throws IllegalStateException wenn das Spiel nicht im Hotseat-Modus ist.
      */
     fun saveUndo() {
-            val game = checkNotNull(rootService.currentGame) {
-                "Cannot save undo: No game is running"
-            }
-
-            require(game.hotSeat) {
-                "Cannot save undo: Undo is only available in Hotseat mode"
-            }
-
-            // Erstelle Deep-Copy der Spieler
-            val playersCopy = mutableListOf<Player>()
-            for (player in game.players) {
-                val playerCopy = Player(player.name, player.playerType)
-
-                playerCopy.score = player.score
-                playerCopy.oldDiscoveryTime = player.oldDiscoveryTime
-                playerCopy.playedDiscoveryTime = player.playedDiscoveryTime
-                playerCopy.playedRegionCard = player.playedRegionCard
-                playerCopy.chosenSanctuary = player.chosenSanctuary
-                playerCopy.chosenRegionCard = player.chosenRegionCard
-
-                // Kopiere Listen
-                for (sanctuary in player.sanctuaryPile) {
-                    playerCopy.sanctuaryPile.add(sanctuary)
-                }
-                for (sanctuary in player.sanctuaryChoice) {
-                    playerCopy.sanctuaryChoice.add(sanctuary)
-                }
-                for (region in player.regionPile) {
-                    playerCopy.regionPile.add(region)
-                }
-                for (card in player.playerHand) {
-                    playerCopy.playerHand.add(card)
-                }
-
-                // Kopiere collectionArray
-                for ((key, value) in player.collectionArray) {
-                    playerCopy.collectionArray[key] = value
-                }
-
-                playersCopy.add(playerCopy)
-            }
-
-            // Erstelle Snapshot
-            val snapshot = Game(
-                players = playersCopy,
-                hotSeat = game.hotSeat,
-                advancedMode = game.advancedMode,
-                randomOrder = game.randomOrder
-            )
-
-            // Kopiere Snapshot-Properties
-            snapshot.currentPlayer = game.currentPlayer
-            snapshot.roundCounter = game.roundCounter
-
-            for (index in game.playOrder) {
-                snapshot.playOrder.add(index)
-            }
-            for (region in game.regionDrawPile) {
-                snapshot.regionDrawPile.add(region)
-            }
-            for (sanctuary in game.sanctuaryDrawPile) {
-                snapshot.sanctuaryDrawPile.add(sanctuary)
-            }
-            for (region in game.regionChoice) {
-                snapshot.regionChoice.add(region)
-            }
-
-            // Füge Snapshot zum Undo-Stack hinzu
-            game.undoStack.add(snapshot)
-
-            // Lösche Redo-Stack
-            game.redoStack.clear()
+        val game = checkNotNull(rootService.currentGame) {
+            "Cannot save undo: No game is running"
         }
+
+        require(game.hotSeat) {
+            "Cannot save undo: Undo is only available in Hotseat mode"
+        }
+
+        // Erstelle Deep-Copy der Spieler
+        val playersCopy = mutableListOf<Player>()
+        for (player in game.players) {
+            val playerCopy = Player(player.name, player.playerType)
+
+            playerCopy.score = player.score
+            playerCopy.oldDiscoveryTime = player.oldDiscoveryTime
+            playerCopy.playedDiscoveryTime = player.playedDiscoveryTime
+            playerCopy.playedRegionCard = player.playedRegionCard
+            playerCopy.chosenSanctuary = player.chosenSanctuary
+            playerCopy.chosenRegionCard = player.chosenRegionCard
+
+            // Kopiere Listen
+            for (sanctuary in player.sanctuaryPile) {
+                playerCopy.sanctuaryPile.add(sanctuary)
+            }
+            for (sanctuary in player.sanctuaryChoice) {
+                playerCopy.sanctuaryChoice.add(sanctuary)
+            }
+            for (region in player.regionPile) {
+                playerCopy.regionPile.add(region)
+            }
+            for (card in player.playerHand) {
+                playerCopy.playerHand.add(card)
+            }
+
+            // Kopiere collectionArray
+            for ((key, value) in player.collectionArray) {
+                playerCopy.collectionArray[key] = value
+            }
+
+            playersCopy.add(playerCopy)
+        }
+
+        // Erstelle Snapshot
+        val snapshot = Game(
+            players = playersCopy,
+            hotSeat = game.hotSeat,
+            advancedMode = game.advancedMode,
+            randomOrder = game.randomOrder
+        )
+
+        // Kopiere Snapshot-Properties
+        snapshot.currentPlayer = game.currentPlayer
+        snapshot.roundCounter = game.roundCounter
+
+        for (index in game.playOrder) {
+            snapshot.playOrder.add(index)
+        }
+        for (region in game.regionDrawPile) {
+            snapshot.regionDrawPile.add(region)
+        }
+        for (sanctuary in game.sanctuaryDrawPile) {
+            snapshot.sanctuaryDrawPile.add(sanctuary)
+        }
+        for (region in game.regionChoice) {
+            snapshot.regionChoice.add(region)
+        }
+
+        // Füge Snapshot zum Undo-Stack hinzu
+        game.undoStack.add(snapshot)
+
+        // Lösche Redo-Stack
+        game.redoStack.clear()
+    }
 
 }
