@@ -126,7 +126,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         //  if the player is a bot:
         // if sanctuary choice not empty
-        if (currentPlayer.sanctuaryChoice.isEmpty() == false) {
+        if (!currentPlayer.sanctuaryChoice.isEmpty()) {
             if (currentPlayer.playerType == PlayerType.TEST_BOT)
                 rootService.testBotService.calculateChoiceSanctuary()
             if (currentPlayer.playerType == PlayerType.TOURNAMENT_BOT)
