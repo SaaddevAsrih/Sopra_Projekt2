@@ -251,10 +251,9 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
      */
     fun undo() {
         var game: Game = rootService.currentGame ?: throw IllegalStateException("No aktiv game found.")
-        if (game.undoStack.isEmpty()) throw IllegalStateException ("No move to undo.")
+        if (game.undoStack.isEmpty()) return // throw IllegalStateException ("No move to undo.")
         if (!game.hotSeat) throw IllegalStateException("In network games undo is forbidden.")
         rootService.currentGame = game.undoStack.last() as Game? // prüfen
-        checkNotNull(game)
         game = rootService.currentGame!!
         val state = game.undoStack.removeLast()
         game.redoStack.add(state)
@@ -278,10 +277,9 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
      */
     fun redo() {
         var game: Game = rootService.currentGame ?: throw IllegalStateException("No aktiv game found.")
-        if (game.redoStack.isEmpty()) throw IllegalStateException ("No move to redo.")
+        if (game.redoStack.isEmpty()) return // throw IllegalStateException ("No move to redo.")
         if (!game.hotSeat) throw IllegalStateException("In network games redo is forbidden.")
         rootService.currentGame = game.undoStack.last() as Game?
-        checkNotNull(game)
         game = rootService.currentGame!!
         val state = game.redoStack.removeLast()
         game.undoStack.add(state)

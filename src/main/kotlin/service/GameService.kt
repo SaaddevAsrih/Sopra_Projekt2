@@ -27,9 +27,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         playerList: List<Player>, hotSeat: Boolean = true, advancedMode: Boolean = false,
         randomOrder: Boolean = true
     ) {
-        if (playerList.isEmpty()) {
-            throw IllegalArgumentException("Names must be set.")
-        }
         if (playerList.size < 2 || playerList.size > 6) {
             throw IllegalArgumentException("There must be 2-6 Players.")
         }
@@ -107,15 +104,15 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         // check condtions
         if (currentPlayer.playedDiscoveryTime > currentPlayer.oldDiscoveryTime) {
 
-            var CardsToDraw = 1
+            var cardsToDraw = 1
 
             // Clue check regions
-            CardsToDraw += currentPlayer.regionPile.count { it.clue }
+            cardsToDraw += currentPlayer.regionPile.count { it.clue }
 
             // Clue check sanctuaries
-            CardsToDraw += currentPlayer.sanctuaryPile.count { it.clue }
+            cardsToDraw += currentPlayer.sanctuaryPile.count { it.clue }
 
-            repeat(CardsToDraw) {
+            repeat(cardsToDraw) {
                 if (game.sanctuaryDrawPile.isNotEmpty()) {
                     val card = game.sanctuaryDrawPile.removeFirst()
                     currentPlayer.sanctuaryChoice.add(card)
@@ -547,9 +544,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val game = checkNotNull(rootService.currentGame) { "Kein aktives Spiel" }
 
         // quantity = players + 1
-        val CardQuantity = game.players.size + 1
+        val cardQuantity = game.players.size + 1
 
-        val missingQuantity = CardQuantity - game.regionChoice.size
+        val missingQuantity = cardQuantity - game.regionChoice.size
 
         if (missingQuantity > 0) {
             repeat(missingQuantity) {

@@ -37,6 +37,10 @@ object CardLoaderNew {
         return Pair(regionCards, sanctuaryCards)
     }
 
+    /**
+     * function to transform in a RegionCard
+     * @param card  the card to be transformed
+     */
     private fun dtoToRegionCard(card: CardDtoNew): RegionCard {
         return RegionCard(
             night = card.time.night,
@@ -54,6 +58,10 @@ object CardLoaderNew {
         )
     }
 
+    /**
+     * function to transform in a SanctuaryCard
+     * @param card  the card to be transformed
+     */
     private fun dtoToSanctuaryCard(card: CardDtoNew): SanctuaryCard {
         return SanctuaryCard(
             id = card.id,
@@ -70,6 +78,10 @@ object CardLoaderNew {
         )
     }
 
+    /**
+     * function to transform the biome in a color
+     * @param biome the biome of a card
+     */
     private fun biomeToColor(biome: BiomeNew): Color {
         return when (biome) {
             BiomeNew.BLUE -> Color.BLUE
@@ -80,6 +92,10 @@ object CardLoaderNew {
         }
     }
 
+    /**
+     * function to transform all color requirements
+     * @param card the card to be transformed
+     */
     private fun requirementsColor(card: CardDtoNew): List<Color> {
         val types = card.quest?.types.orEmpty()
         val colors = buildList {
@@ -91,12 +107,18 @@ object CardLoaderNew {
         return colors.ifEmpty { listOf(Color.NONE) }
     }
 
+    /**
+     * function to create a list with all wonders of a card
+     */
     private fun WondersDtoNew.toWonderList(): List<Wonder> = buildList {
         repeat(mineral) { add(Wonder.MINERAL) }
         repeat(animal) { add(Wonder.ANIMAL) }
         repeat(plant) { add(Wonder.PLANT) }
     }.ifEmpty { listOf(Wonder.NONE) }
 
+    /**
+     * function to transform wonders
+     */
     private fun WondersDtoNew.firstWonder(): Wonder = when {
         mineral > 0 -> Wonder.MINERAL
         animal > 0 -> Wonder.ANIMAL
@@ -105,6 +127,9 @@ object CardLoaderNew {
     }
 }
 
+/**
+ * class for cards
+ */
 @Serializable
 data class CardDtoNew(
     val id: Int,
@@ -116,6 +141,9 @@ data class CardDtoNew(
     val quest: QuestDtoNew? = null
 )
 
+/**
+ * class for colours
+ */
 @Serializable
 enum class BiomeNew {
     @SerialName("none") NONE,
@@ -125,12 +153,18 @@ enum class BiomeNew {
     @SerialName("red") RED
 }
 
+/**
+ * class for time
+ */
 @Serializable
 data class TimeDtoNew(
     val night: Boolean,
     val duration: Int
 )
 
+/**
+ * class for wonders
+ */
 @Serializable
 data class WondersDtoNew(
     val mineral: Int,
@@ -138,6 +172,9 @@ data class WondersDtoNew(
     val plant: Int
 )
 
+/**
+ * class for quests
+ */
 @Serializable
 data class QuestDtoNew(
     val fame: Int,
