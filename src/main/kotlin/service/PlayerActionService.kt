@@ -66,10 +66,10 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
 
         if(currentGame.roundCounter < 8) {
             //  if the player is a bot:
-            if (currentPlayer.playerType == PlayerType.TEST_BOT)
-                rootService.testBotService.calculateChoiceRegionFromTable()
-            if (currentPlayer.playerType == PlayerType.TOURNAMENT_BOT)
-                rootService.tournamentBotService.calculateChoiceRegionFromTable()
+            //if (currentPlayer.playerType == PlayerType.TEST_BOT)
+                //rootService.testBotService.calculateChoiceRegionFromTable()
+           // if (currentPlayer.playerType == PlayerType.TOURNAMENT_BOT)
+               // rootService.tournamentBotService.calculateChoiceRegionFromTable()
         }
         // transition in case it is the last round
         else {
@@ -194,10 +194,10 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
 
             val newCurrentPlayerPlayerType = currentGame.players[currentGame.currentPlayer].playerType
             // if the next player is bot
-            if (newCurrentPlayerPlayerType == PlayerType.TEST_BOT)
-                rootService.testBotService.calculateChoiceRegionFromHand()
-            if (newCurrentPlayerPlayerType == PlayerType.TOURNAMENT_BOT)
-                rootService.tournamentBotService.calculateChoiceRegionFromHand()
+           // if (newCurrentPlayerPlayerType == PlayerType.TEST_BOT)
+               // rootService.testBotService.calculateChoiceRegionFromHand()
+            //if (newCurrentPlayerPlayerType == PlayerType.TOURNAMENT_BOT)
+               // rootService.tournamentBotService.calculateChoiceRegionFromHand()
          }
     }
 

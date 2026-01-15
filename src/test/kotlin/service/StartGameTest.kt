@@ -55,9 +55,9 @@ class StartGameTest {
             Player("Bob", PlayerType.HOTSEAT),
             Player("Alice", PlayerType.HOTSEAT),
             Player("B", PlayerType.HOTSEAT),
-            Player("C", PlayerType.TOURNAMENT_BOT),
+            Player("C", PlayerType.HARD_BOT),
             Player("D", PlayerType.HOTSEAT),
-            Player("E", PlayerType.TEST_BOT))
+            Player("E", PlayerType.EASY_BOT))
         assertThrows< IllegalArgumentException> {
             gameService.startGame(playerList = list)
         }

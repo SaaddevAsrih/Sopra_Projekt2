@@ -10,6 +10,6 @@ package entity
 enum class PlayerType {
     HOTSEAT,
     ONLINE,
-    TEST_BOT,
-    TOURNAMENT_BOT
+    EASY_BOT,
+    HARD_BOT
 }
