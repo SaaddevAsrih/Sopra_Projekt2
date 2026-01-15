@@ -1,6 +1,7 @@
 package service
 
 import entity.Game
+import service.bot.BotService
 
 /**
  * The root service class is responsible for managing services and the entity layer reference.
@@ -13,7 +14,7 @@ import entity.Game
 class RootService {
     val gameService = GameService(this)
     val playerActionService = PlayerActionService(this)
-    val testBotService = TestBotService(this)
+    val testBotService = BotService(this)
     val tournamentBotService = TournamentBotService(this)
 
     /**

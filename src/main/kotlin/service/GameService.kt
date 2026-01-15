@@ -77,11 +77,11 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         onAllRefreshables { refreshAfterGameStart() }
 
         // if the first player is a bot
-        val currentPlayer = game.players[game.currentPlayer]
-        if (currentPlayer.playerType == PlayerType.TEST_BOT)
-            rootService.testBotService.calculateChoiceRegionFromHand()
-        if (currentPlayer.playerType == PlayerType.TOURNAMENT_BOT)
-            rootService.tournamentBotService.calculateChoiceRegionFromHand()
+        //val currentPlayer = game.players[game.currentPlayer]
+        //if (currentPlayer.playerType == PlayerType.TEST_BOT)
+            //rootService.testBotService.calculateChoiceRegionFromHand()
+        //if (currentPlayer.playerType == PlayerType.TOURNAMENT_BOT)
+            //rootService.tournamentBotService.calculateChoiceRegionFromHand()
     }
 
     /**
@@ -124,17 +124,17 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         //  if the player is a bot:
         // if sanctuary choice not empty
         if (!currentPlayer.sanctuaryChoice.isEmpty()) {
-            if (currentPlayer.playerType == PlayerType.TEST_BOT)
-                rootService.testBotService.calculateChoiceSanctuary()
-            if (currentPlayer.playerType == PlayerType.TOURNAMENT_BOT)
-                rootService.tournamentBotService.calculateChoiceSanctuary()
+            //if (currentPlayer.playerType == PlayerType.EASY_BOT)
+                //rootService.testBotService.calculateChoiceSanctuary()
+            //if (currentPlayer.playerType == PlayerType.HARD_BOT)
+                //rootService.tournamentBotService.calculateChoiceSanctuary()
         }
         // if sanctuary choice empty and not last round
         else if (game.roundCounter < 8) {
-            if (currentPlayer.playerType == PlayerType.TEST_BOT)
-                rootService.testBotService.calculateChoiceRegionFromTable()
-            if (currentPlayer.playerType == PlayerType.TOURNAMENT_BOT)
-                rootService.tournamentBotService.calculateChoiceRegionFromTable()
+            //if (currentPlayer.playerType == PlayerType.EASY_BOT)
+                //rootService.testBotService.calculateChoiceRegionFromTable()
+            //if (currentPlayer.playerType == PlayerType.HARD_BOT)
+                //rootService.tournamentBotService.calculateChoiceRegionFromTable()
         }
         // if the last round
         else {
@@ -464,22 +464,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val nextIndexInPlayOrder = (currentIndexInPlayOrder + 1) % currentPlayOrder.size
         currentGame.currentPlayer = currentPlayOrder[nextIndexInPlayOrder]
         onAllRefreshables { refreshAfterNextTurn() }
-
-        if(currentGame.players[currentPlayer].playerType == PlayerType.TOURNAMENT_BOT){
-            if(currentGame.players[currentPlayer].playedRegionCard){
-                //rootService.TournamentBotService.playSanctuaryAndRegion()
-            }else{
-                //rootService.TournamentBotService.calculateChoiceRegionFromHand()
-            }
-        }
-        if(currentGame.players[currentPlayer].playerType == PlayerType.TEST_BOT){
-            if(currentGame.players[currentPlayer].playedRegionCard){
-                rootService.testBotService.playSanctuaryAndRegion()
-            }else{
-                rootService.testBotService.calculateChoiceRegionFromHand()
-            }
-        }
-
     }
 
     /**

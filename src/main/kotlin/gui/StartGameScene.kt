@@ -160,7 +160,7 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
             for ((input, toggle) in playerInputs) {
                 val name = input.text.trim()
                 if (name.isNotEmpty()) {
-                    val type = if (toggle.isSelected) PlayerType.TEST_BOT else PlayerType.HOTSEAT
+                    val type = if (toggle.isSelected) PlayerType.EASY_BOT else PlayerType.HOTSEAT
                     players.add(Player(name, type))
                 }
             }
