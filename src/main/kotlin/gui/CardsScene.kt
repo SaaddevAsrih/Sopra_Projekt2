@@ -337,7 +337,6 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
 
     private fun initializeCardMap(): Map<Any, Int> {
         val map = mutableMapOf<Any, Int>()
-        // Assuming CardLoaderNew is accessible via entity package
         val loaded = entity.CardLoaderNew.loadAllCards() 
         
         loaded.first.forEachIndexed { index, card -> map[card] = index } // IDS 0-67
@@ -350,8 +349,6 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         val front = cardImageLoader.getCardImage(id)
         val isSanctuary = cardImageLoader.isSanctuary(id)
         val back = cardImageLoader.getBackside(isSanctuary)
-
-        // Sanctuary Cards are larger
         return CardView(height = 200, width = 130, front = front, back = back)
     }
 
@@ -360,8 +357,6 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         val front = cardImageLoader.getCardImage(id)
         val isSanctuary = cardImageLoader.isSanctuary(id)
         val back = cardImageLoader.getBackside(isSanctuary)
-
-        // Region Cards are standard size
         return CardView(height = 130, width = 130, front = front, back = back)
     }
 

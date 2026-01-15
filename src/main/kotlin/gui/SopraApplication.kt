@@ -22,7 +22,11 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
     private val gameScene: GameScene = GameScene(rootService).apply { seeAllTableButton.onMouseClicked={
         this@SopraApplication.showGameScene(cardsScene)
     } }
-    private val startGameScene: StartGameScene= StartGameScene(rootService)
+    private val startGameScene: StartGameScene= StartGameScene(rootService).apply {
+        loadButton.onMouseClicked={
+            this@SopraApplication.showMenuScene(loadGameScene)
+        }
+    }
     private val loadGameScene: LoadGameScene= LoadGameScene(rootService).apply {
         closeButton.onMouseClicked={
             exit()
