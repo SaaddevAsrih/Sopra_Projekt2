@@ -466,6 +466,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         }
         val nextIndexInPlayOrder = (currentIndexInPlayOrder + 1) % currentPlayOrder.size
         currentGame.currentPlayer = currentPlayOrder[nextIndexInPlayOrder]
+        onAllRefreshables { refreshAfterNextTurn() }
 
         if(currentGame.players[currentPlayer].playerType == PlayerType.TOURNAMENT_BOT){
             if(currentGame.players[currentPlayer].playedRegionCard){

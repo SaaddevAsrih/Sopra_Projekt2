@@ -27,7 +27,7 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
 
 
     val titleLabel = Label(
-        posX = 0, posY = 100,
+        posX = 0, posY = 50,
         width = 1920, height = 100,
         text = "Faraway",
         font = titleFont,
@@ -36,19 +36,19 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
 
 
     val p1Input = TextField(
-        posX = 710, posY = 350,
-        width = 400, height = 60,
+        posX = 710, posY = 250,
+        width = 400, height = 50,
         prompt = "Enter player name here"
     )
 
     val botToggle = ToggleButton(
-        posX = 1130, posY = 350,
-        width = 80, height = 60,
+        posX = 1130, posY = 250,
+        width = 80, height = 50,
         text = "bot"
     )
 
     val addPlayerButton = Button(
-        posX = 860, posY = 430,
+        posX = 860, posY = 315,
         width = 200, height = 50,
         text = "+ Add player",
         font = buttonFont
@@ -58,7 +58,7 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
 
 
     val startButton = Button(
-        posX = 810, posY = 600,
+        posX = 810, posY = 800,
         width = 300, height = 80,
         text = "Start Game",
         font = Font(size = 30)
@@ -67,7 +67,7 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
     }
 
     val loadButton = Button(
-        posX = 810, posY = 700,
+        posX = 810, posY = 900,
         width = 300, height = 80,
         text = "Load Game",
         font = Font(size = 30)
@@ -77,39 +77,39 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
 
 
     val networkLabel = Label(
-        posX = 1450, posY = 650,
+        posX = 1450, posY = 800,
         width = 280, height = 40,
         text = "network mode",
         alignment = Alignment.CENTER_RIGHT,
         font = labelFont
     )
     val networkToggle = ToggleButton(
-        posX = 1800, posY = 650,
+        posX = 1800, posY = 800,
         width = 60, height = 40,
         text = ""
     )
 
     val randomOrderLabel = Label(
-        posX = 1450, posY = 710,
+        posX = 1450, posY = 860,
         width = 280, height = 40,
         text = "Randomized start order",
         alignment = Alignment.CENTER_RIGHT,
         font = labelFont
     )
     val randomOrderToggle = ToggleButton(
-        posX = 1800, posY = 710,
+        posX = 1800, posY = 860,
         width = 60, height = 40,
         text = ""
     )
     val advancedLabel = Label(
-        posX = 1400, posY = 770,
+        posX = 1400, posY = 920,
         width = 330, height = 60,
         text = "Advanced variant\n(5 startcards)",
         alignment = Alignment.CENTER_RIGHT,
         font = labelFont
     )
     val advancedToggle = ToggleButton(
-        posX = 1800, posY = 770,
+        posX = 1800, posY = 920,
         width = 60, height = 40,
         text = ""
     )
@@ -128,8 +128,8 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
 
     private val playerInputs = mutableListOf<Pair<TextField, ToggleButton>>()
     private val maxPlayers= 6
-    private val inputYSTART = 350
-    private val inputYOffset = 80
+    private val inputYSTART = 250
+    private val inputYOffset = 65
 
     init {
         background = ColorVisual(255, 255, 255)
@@ -188,20 +188,20 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
 
         val nameInput = TextField(
             posX = 710, posY = newY,
-            width = 400, height = 60,
+            width = 400, height = 50,
             prompt = "Enter player name here"
         )
 
         val botToggle = ToggleButton(
             posX = 1130, posY = newY,
-            width = 80, height = 60,
-            text = ""
+            width = 80, height = 50,
+            text = "bot"
         )
 
         addComponents(nameInput, botToggle)
         playerInputs.add(nameInput to botToggle)
 
 
-        addPlayerButton.posY = (newY + 80).toDouble()
+        addPlayerButton.posY = (newY + inputYOffset).toDouble()
     }
 }

@@ -75,4 +75,9 @@ interface Refreshable {
      * perform refreshes that are necessary after a game was loaded
      */
     fun refreshAfterGameLoad(){}
+
+    /**
+     * perform refreshes that are necessary after a turn ended
+     */
+    fun refreshAfterNextTurn(){}
 }

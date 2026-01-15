@@ -243,7 +243,7 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         val handLayout = playerHandLayouts[playerIndex]
         val playedGrid = playerPlayedGrids[playerIndex]
 
-        val cardId = cardMap[card] ?: return
+        val cardId = card.explorationTime - 1
         val targetFrontVisual = cardImageLoader.getCardImage(cardId)
 
         // Find the specific card view in this player's hand
@@ -346,7 +346,7 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
     }
 
     private fun createCardView(card: entity.SanctuaryCard): CardView {
-        val id = cardMap[card] ?: throw IllegalStateException("Card not found in map")
+        val id = card.id
         val front = cardImageLoader.getCardImage(id)
         val isSanctuary = cardImageLoader.isSanctuary(id)
         val back = cardImageLoader.getBackside(isSanctuary)
@@ -356,7 +356,7 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
     }
 
     private fun createCardView(card: RegionCard): CardView {
-        val id = cardMap[card] ?: throw IllegalStateException("Card not found in map")
+        val id = card.explorationTime - 1
         val front = cardImageLoader.getCardImage(id)
         val isSanctuary = cardImageLoader.isSanctuary(id)
         val back = cardImageLoader.getBackside(isSanctuary)

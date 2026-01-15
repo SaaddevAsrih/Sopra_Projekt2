@@ -20,6 +20,7 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 class SanctuaryCard(
+    val id: Int,
     val night: Boolean,
     val questScore: Int,
     val clue: Boolean,
