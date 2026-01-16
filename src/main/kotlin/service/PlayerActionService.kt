@@ -249,13 +249,23 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
      * @returns This method has no return value (`Unit`).
      */
     fun undo() {
-        var game: Game = rootService.currentGame ?: throw IllegalStateException("No aktiv game found.")
-        if (game.undoStack.isEmpty()) return // throw IllegalStateException ("No move to undo.")
+        val game: Game = rootService.currentGame ?: throw IllegalStateException("No active game found.")
         if (!game.hotSeat) throw IllegalStateException("In network games undo is forbidden.")
-        rootService.currentGame = game.undoStack.last() as Game? // prüfen
-        game = rootService.currentGame!!
-        val state = game.undoStack.removeLast()
-        game.redoStack.add(state)
+        if (game.undoStack.isEmpty()) throw IllegalStateException("No move to undo.")
+
+        val snapshot = game.undoStack.removeLast()
+        game.redoStack.add(snapshot)
+
+        // Stacks übernehmen, da kein Teil des Snapshots
+        if (snapshot is Game) {
+            snapshot.undoStack.clear()
+            snapshot.undoStack.addAll(game.undoStack)
+
+            snapshot.redoStack.clear()
+            snapshot.redoStack.addAll(game.redoStack)
+        }
+
+        rootService.currentGame = snapshot as Game
 
         onAllRefreshables { refreshAfterUndo() }
     }
@@ -275,13 +285,23 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
      * @returns This method has no return value (`Unit`).
      */
     fun redo() {
-        var game: Game = rootService.currentGame ?: throw IllegalStateException("No aktiv game found.")
-        if (game.redoStack.isEmpty()) return // throw IllegalStateException ("No move to redo.")
+        val game: Game = rootService.currentGame ?: throw IllegalStateException("No active game found.")
         if (!game.hotSeat) throw IllegalStateException("In network games redo is forbidden.")
-        rootService.currentGame = game.undoStack.last() as Game?
-        game = rootService.currentGame!!
-        val state = game.redoStack.removeLast()
-        game.undoStack.add(state)
+        if (game.redoStack.isEmpty()) throw IllegalStateException("No move to redo.")
+
+        val snapshot = game.redoStack.removeLast()
+        game.undoStack.add(snapshot)
+
+        // Stacks übernehmen, da kein Teil des Snapshots
+        if (snapshot is Game) {
+            snapshot.undoStack.clear()
+            snapshot.undoStack.addAll(game.undoStack)
+
+            snapshot.redoStack.clear()
+            snapshot.redoStack.addAll(game.redoStack)
+        }
+
+        rootService.currentGame = snapshot as Game
 
         onAllRefreshables { refreshAfterRedo() }
     }
