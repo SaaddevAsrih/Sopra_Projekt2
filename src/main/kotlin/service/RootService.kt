@@ -1,6 +1,7 @@
 package service
 
 import entity.Game
+import service.bot.BotService
 
 /**
  * The root service class is responsible for managing services and the entity layer reference.
@@ -8,12 +9,13 @@ import entity.Game
  * The root service has the following current services:
  * @property gameService
  * @property playerActionService
- * @property botService
+ * @property testBotService
  */
 class RootService {
     val gameService = GameService(this)
     val playerActionService = PlayerActionService(this)
-    val botService = BotService(this)
+    val testBotService = BotService(this)
+    val tournamentBotService = TournamentBotService(this)
 
     /**
      * The current game can be null, if no game ist aktiv.
@@ -27,7 +29,8 @@ class RootService {
     fun addRefreshable(newRefreshable: Refreshable) {
         gameService.addRefreshable(newRefreshable)
         playerActionService.addRefreshable(newRefreshable)
-        botService.addRefreshable(newRefreshable)
+        testBotService.addRefreshable(newRefreshable)
+        tournamentBotService.addRefreshable(newRefreshable)
     }
 
     /**

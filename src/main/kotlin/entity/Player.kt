@@ -40,7 +40,8 @@ import kotlinx.serialization.Serializable
  * It is used to determine if the player is ready to enter the new round.
  * It is initialised to false.
  *
- * @property sanctuaryPile is a [MutableList] that contains [SanctuaryCard] that the player has collected throughout the game.
+ * @property sanctuaryPile is a [MutableList] that contains [SanctuaryCard] that the player has collected
+ * throughout the game.
  *
  * @property sanctuaryChoice is a [MutableList] that contains [SanctuaryCard] that the player has collected
  * in the Find Sanctuary phase of the game.
@@ -61,7 +62,7 @@ class Player(val name : String, val playerType : PlayerType) {
     var oldDiscoveryTime = MAX_VALUE
     var playedDiscoveryTime = 0
     val collectionArray = mutableMapOf<TaskRequirement, Int>()
-    var playedRegionCard = false
+    var playedRegionCard = false //wichtig für bot
     var chosenSanctuary = false
     var chosenRegionCard = false
     val sanctuaryPile = mutableListOf<SanctuaryCard>()

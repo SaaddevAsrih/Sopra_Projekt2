@@ -1,5 +1,6 @@
 package gui
 
+import service.Refreshable
 import tools.aqua.bgw.core.BoardGameApplication
 import service.RootService
 import tools.aqua.bgw.core.BoardGameScene
@@ -8,7 +9,7 @@ import tools.aqua.bgw.core.BoardGameScene
  * Represents the main application for the SoPra board game.
  * The application initializes the [RootService] and displays the scenes.
  */
-class SopraApplication : BoardGameApplication("SoPra Game") {
+class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
 
     /**
      * The root service instance. This is used to call service methods and access the entity layer.
@@ -18,19 +19,10 @@ class SopraApplication : BoardGameApplication("SoPra Game") {
     /**
      * The main game scene displayed in the application.
      */
-    private val gameScene= GameScene(rootService)
-    private val startGameScene: StartGameScene= StartGameScene(rootService).apply{
-        closeButton.onMouseClicked={
-            exit()
-        }
-        startButton.onMouseClicked= {
-            if (networkToggle.isSelected) {
-                this@SopraApplication.showMenuScene(networkMenuScene)
-            } else {
-                this@SopraApplication.hideMenuScene()
-                this@SopraApplication.showGameScene(gameScene)
-            }
-        }
+    private val gameScene: GameScene = GameScene(rootService).apply { seeAllTableButton.onMouseClicked={
+        this@SopraApplication.showGameScene(cardsScene)
+    } }
+    private val startGameScene: StartGameScene= StartGameScene(rootService).apply {
         loadButton.onMouseClicked={
             this@SopraApplication.showMenuScene(loadGameScene)
         }
@@ -62,11 +54,23 @@ class SopraApplication : BoardGameApplication("SoPra Game") {
 
     }
 
+    private val cardsScene = CardsScene(rootService).apply {
+        backButton.onMouseClicked={
+            this@SopraApplication.showGameScene(gameScene)
+        }
+    }
+
     /**
      * Initializes the application by displaying the [HelloScene].
      */
     init {
+        rootService.addRefreshables(gameScene, cardsScene, this)
         this.showMenuScene(startGameScene)
+    }
+
+    override fun refreshAfterGameStart() {
+        this.hideMenuScene()
+        this.showGameScene(gameScene)
     }
 
 }
