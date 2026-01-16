@@ -79,6 +79,16 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
 
     /**
+     * Checks if it is identifying the local player's turn.
+     */
+    private fun isLocalPlayerTurn(): Boolean {
+        val game = rootService.currentGame ?: return false
+        val currentPlayer = game.players.getOrNull(game.currentPlayer) ?: return false
+        return currentPlayer.playerType == PlayerType.HOTSEAT
+    }
+
+
+    /**
      * Disconnects the [client] from the server, nulls it and updates the
      * [connectionState] to [ConnectionState.DISCONNECTED]. Can safely be called
      * even if no connection is currently active.
@@ -272,7 +282,11 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         if (game.advancedMode) {
             updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
         } else {
+            if (isLocalPlayerTurn()) {
             updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+            } else {
+                updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+            }
         }
         onAllRefreshables { refreshAfterGameStart() }
     }
