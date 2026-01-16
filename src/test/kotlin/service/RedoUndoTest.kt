@@ -26,7 +26,7 @@ class RedoUndoTest {
         rootService = RootService()
         playerActionService = PlayerActionService(rootService)
 
-        val list = listOf<Player>(Player("Anna", PlayerType.HOTSEAT),
+        val list = listOf(Player("Anna", PlayerType.HOTSEAT),
             Player("Bob", PlayerType.HOTSEAT))
         game = Game(list, true, advancedMode = false, randomOrder = true)
         val snap = Game(list, true, advancedMode = false, randomOrder = true)
@@ -82,7 +82,7 @@ class RedoUndoTest {
      */
     @Test
     fun testUndoNetwork() {
-        val game2 = Game(listOf<Player>(Player("Anna", PlayerType.ONLINE),
+        val game2 = Game(listOf(Player("Anna", PlayerType.ONLINE),
             Player("Bob", PlayerType.ONLINE)), false, advancedMode = false, randomOrder = true)
         rootService.currentGame = game2
         assertThrows<IllegalStateException> {
@@ -95,7 +95,7 @@ class RedoUndoTest {
      */
     @Test
     fun testRedoNetwork() {
-        val game2 = Game(listOf<Player>(Player("Anna", PlayerType.ONLINE),
+        val game2 = Game(listOf(Player("Anna", PlayerType.ONLINE),
             Player("Bob", PlayerType.ONLINE)), false, advancedMode = false, randomOrder = true)
         rootService.currentGame = game2
         assertThrows<IllegalStateException> {

@@ -72,7 +72,7 @@ class DrawSanctuaryTest {
     }
 
     /**
-     * test if nothing is drawn if time value isnt higher than before
+     * test if nothing is drawn if time value isn't higher than before
      */
     @Test
     fun testDrawSanctuaryNotAllowed() {
