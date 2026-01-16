@@ -221,6 +221,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             throw IllegalStateException("not waiting for game init message. ")
         }
 
+
+        // Determine correct Hotseat/Online player assignment
         val player1 = Player(otherPlayerName, PlayerType.ONLINE)
         val player2 = Player(playerName, PlayerType.HOTSEAT)
 
@@ -327,13 +329,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     /**
-     * Handles the region card selection message sent by the opponent.
+     * Handles opponent's region card selection.
+     * Updates local state via [PlayerActionService.chooseRegionFromTable] and manages phase transition.
      *
-     * This method is triggered when the opponent chooses a region card from the table.
-     * It extracts the card index from the message and delegates the action to [PlayerActionService.chooseRegionFromTable],
-     * which updates the local game state to reflect the opponent's choice (e.g., removing the card from the table).
-     *
-     * @param message The [SelectedRegionCardMessage] containing the index of the selected card.
+     * @param message [SelectedRegionCardMessage] with selected card index.
      */
     fun onSelectedRegionCardMessageReceived(message: SelectedRegionCardMessage) {
         rootService.playerActionService.chooseRegionFromTable(message.selectedCard)
@@ -347,13 +346,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     /**
-     * Handles the starting hand selection message sent by the opponent.
+     * Handles opponent's starting hand selection.
+     * Updates the online player's hand with cards corresponding to the received IDs.
      *
-     * This method is triggered when the opponent has finished selecting their starting hand.
-     * It ensures that the local representation of the opponent's hand matches their selection.
-     * Note: This method currently updates the [entity.Player.playerHand] of the online player directly.
-     *
-     * @param message The [SelectedStartingHandMessage] containing the IDs of the selected cards.
+     * @param message [SelectedStartingHandMessage] with selected card IDs.
      */
     fun onSelectedStartingHandMessageReceived(message: SelectedStartingHandMessage) {
         val game = rootService.currentGame
@@ -372,24 +368,18 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     /**
-     * Handles the 'Phase Two' message sent by the opponent.
+     * Handles opponent's Phase Two actions (playing region and optional sanctuary).
+     * Replicates moves locally via [PlayerActionService.playRegionFromHand] and [PlayerActionService.chooseSanctuary].
      *
-     * This method is triggered when the opponent plays a region card from their hand and optionally places a sanctuary card.
-     * It is crucial for synchronizing the game state, as it replicates the opponent's move locally:
-     * 1. Calls [PlayerActionService.playRegionFromHand] to play the opponent's region card.
-     * 2. If a sanctuary was chosen, calls [PlayerActionService.chooseSanctuary] to handle that action.
-     *
-     * Without this handler, the local game would not know that the opponent has made their move.
-     *
-     * @param message The [PhaseTwoMessage] containing the index of the played region card and optional sanctuary card.
+     * @param message [PhaseTwoMessage] with played region and optional sanctuary.
      */
     fun onPhase2MessageReceived(message: PhaseTwoMessage) {
-        {
+
             rootService.playerActionService.playRegionFromHand(message.selectedRegionCard)
             if (message.selectedSanctuaryCard != null) {
                 rootService.playerActionService.chooseSanctuary(message.selectedSanctuaryCard!!)
             }
-        }
+
     }
 }
 
