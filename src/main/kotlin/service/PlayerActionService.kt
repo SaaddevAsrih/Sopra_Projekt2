@@ -206,7 +206,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
                // rootService.testBotService.calculateChoiceRegionFromHand()
             //if (newCurrentPlayerPlayerType == PlayerType.TOURNAMENT_BOT)
                // rootService.tournamentBotService.calculateChoiceRegionFromHand()
-         }
+
     }
 
     /**
