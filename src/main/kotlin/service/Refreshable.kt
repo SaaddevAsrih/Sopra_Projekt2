@@ -73,4 +73,11 @@ interface Refreshable {
      * perform refreshes that are necessary after a game was loaded
      */
     fun refreshAfterGameLoad(){}
+
+    /**
+     * refreshes the network connection status with the given information
+     *
+     * @param state the information to show
+     */
+    fun refreshConnectionState(state: ConnectionState) {}
 }
