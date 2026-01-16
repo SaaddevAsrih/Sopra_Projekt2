@@ -44,11 +44,25 @@ enum class ConnectionState {
      * Game is running. It is my turn. (and potentially the opponent's as well,
      * as in War both players are active at once)
      */
-    PLAYING_MY_TURN,
+    PLAYING_MY_TURN, // muss noch raus
 
     /**
      * Game is running. I did my turn. Waiting for opponent to send their turn.
      */
     PLAYING_WAITING_FOR_OPPONENT,
 
+    /**
+     * Game is running. Is selected, if the game is an advanced game
+     */
+    SELECT_ADVANCED_MODE_CARDS,
+
+    /**
+     * Game is running. I play my turn by selecting a region card
+     */
+    PLAYING_SELECT_REGION_CARD,
+
+    /**
+     * Game is running and switching to phase 2
+     */
+    PLAYING_PHASE_TWO
 }

@@ -74,7 +74,7 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
      */
     override fun onGameActionResponse(response: GameActionResponse) {
         BoardGameApplication.runOnGUIThread {
-            check(networkService.connectionState == ConnectionState.PLAYING_MY_TURN ||
+            check(networkService.connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD || //prüfen
                     networkService.connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
             { "not currently playing in a network game."}
 
@@ -119,6 +119,17 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
     fun onHandMessage(message: SelectedStartingHandMessage, sender: String) {
         BoardGameApplication.runOnGUIThread {
             networkService.receiveSelectedHandMessage(message)
+        }
+    }
+
+    /**
+     * handle a [PhaseTwoMessage] sent by the server
+     */
+    @Suppress("UNUSED_PARAMETER", "unused")
+    @GameActionReceiver
+    fun receivePhase2Message(message: PhaseTwoMessage, sender: String) {
+        BoardGameApplication.runOnGUIThread {
+            networkService.receivePhase2Message(message)
         }
     }
 

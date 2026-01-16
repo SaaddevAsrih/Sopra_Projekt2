@@ -282,6 +282,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      *
      */
     fun receiveRegionMessage(message: SelectedRegionCardMessage) {
+        this.connectionState = ConnectionState.PLAYING_WAITING_FOR_OPPONENT
 
     }
 
@@ -289,7 +290,14 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      *
      */
     fun receiveSelectedHandMessage(message: SelectedStartingHandMessage) {
+        this.connectionState = ConnectionState.PLAYING_SELECT_REGION_CARD
+    }
 
+    /**
+     *
+     */
+    fun receivePhase2Message(message: PhaseTwoMessage) {
+        this.connectionState = ConnectionState.PLAYING_PHASE_TWO
     }
 
     }
