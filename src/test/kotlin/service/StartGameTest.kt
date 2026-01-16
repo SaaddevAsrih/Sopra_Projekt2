@@ -2,7 +2,6 @@ package service
 
 import entity.Player
 import entity.PlayerType
-import org.junit.jupiter.api.assertDoesNotThrow
 import org.junit.jupiter.api.assertThrows
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -32,7 +31,7 @@ class StartGameTest {
      */
     @Test
     fun testNamesAndScoreAndT() {
-        val list = listOf<Player>(Player("Anna", PlayerType.HOTSEAT),
+        val list = listOf(Player("Anna", PlayerType.HOTSEAT),
             Player("Bob", PlayerType.HOTSEAT))
         gameService.startGame(playerList = list, randomOrder = false)
         val game = checkNotNull(rootService.currentGame) { "Game not created" }
@@ -51,7 +50,7 @@ class StartGameTest {
      */
     @Test
     fun testToManyPlayers() {
-        val list = listOf<Player>(Player("Anna", PlayerType.HOTSEAT),
+        val list = listOf(Player("Anna", PlayerType.HOTSEAT),
             Player("Bob", PlayerType.HOTSEAT),
             Player("Alice", PlayerType.HOTSEAT),
             Player("B", PlayerType.HOTSEAT),
@@ -68,7 +67,7 @@ class StartGameTest {
      */
     @Test
     fun testNotEnoughPlayers() {
-        val list = listOf<Player>(Player("Anna", PlayerType.HOTSEAT))
+        val list = listOf(Player("Anna", PlayerType.HOTSEAT))
         assertThrows< IllegalArgumentException> {
             gameService.startGame(playerList = list)
         }
@@ -79,7 +78,7 @@ class StartGameTest {
      */
     @Test
     fun testAttributeDefaults() {
-        val list = listOf<Player>(Player("Anna", PlayerType.HOTSEAT),
+        val list = listOf(Player("Anna", PlayerType.HOTSEAT),
             Player("Bob", PlayerType.HOTSEAT))
         gameService.startGame(playerList = list)
         val game = checkNotNull(rootService.currentGame)
@@ -94,7 +93,7 @@ class StartGameTest {
      */
     @Test
     fun testAdvancedMode() {
-        val list = listOf<Player>(Player("Anna", PlayerType.HOTSEAT),
+        val list = listOf(Player("Anna", PlayerType.HOTSEAT),
             Player("Bob", PlayerType.HOTSEAT))
         gameService.startGame(playerList = list, advancedMode = true)
         val game = checkNotNull(rootService.currentGame)

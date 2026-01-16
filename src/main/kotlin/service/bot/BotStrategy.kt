@@ -1,3 +1,5 @@
+package service.bot
+
 import entity.Game
 
 /**
