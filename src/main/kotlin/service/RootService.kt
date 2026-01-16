@@ -15,7 +15,7 @@ class RootService {
     val gameService = GameService(this)
     val playerActionService = PlayerActionService(this)
     val testBotService = BotService(this)
-    val tournamentBotService = TournamentBotService(this)
+    val tournamentBotService = BotService(this)
 
     /**
      * The current game can be null, if no game ist aktiv.

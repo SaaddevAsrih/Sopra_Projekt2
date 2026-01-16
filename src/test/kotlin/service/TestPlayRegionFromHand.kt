@@ -28,13 +28,13 @@ class TestPlayRegionFromHand {
         false,
         Color.RED,
         Wonder.NONE,
-        false,
-        false,
-        false,
-        listOf(Wonder.PLANT, Wonder.ANIMAL),
-        listOf(Color.RED, Color.YELLOW),
-        1,
-        listOf()
+        requirementsNight = false,
+        requirementsClue = false,
+        requirementsQuartet = false,
+        requirementsWonder = listOf(Wonder.PLANT, Wonder.ANIMAL),
+        requirementsColor = listOf(Color.RED, Color.YELLOW),
+        explorationTime = 1,
+        prerequisite = listOf()
     )
 
     private val indexCardToPlay = 0
