@@ -1,5 +1,8 @@
 package service
 
+import edu.udo.cs.sopra.ntf.SelectedRegionCardMessage
+import edu.udo.cs.sopra.ntf.SelectedStartingHandMessage
+import service.message.InitMessage
 import tools.aqua.bgw.core.BoardGameApplication
 import tools.aqua.bgw.net.client.BoardGameClient
 import tools.aqua.bgw.net.client.NetworkLogging
@@ -23,11 +26,6 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
 
     /** the name of the opponent player; can be null if no message from the opponent received yet */
     var otherPlayersNames: List<String>? = null
-
-    /** */
-    fun connect() {
-
-    }
 
     /**  */
     override fun onCreateGameResponse(response: CreateGameResponse) {
@@ -90,11 +88,11 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
     }
 
     /**
-     * handle a [initMessage] sent by the server
+     * handle a [InitMessage] sent by the server
      */
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
-    fun onInitReceived(message: initMessage, sender: String) {
+    fun onInitReceived(message: InitMessage, sender: String) {
         BoardGameApplication.runOnGUIThread {
             networkService.startNewJoinedGame(
                 message = message,
@@ -105,15 +103,26 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
     }
 
     /**
-     * handle a message sent by the server
+     * handle a [SelectedRegionCardMessage] sent by the server
      */
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
-    //fun onMessage(message: Message, sender: String) {
-    //    BoardGameApplication.runOnGUIThread {
-    //        networkService.receiveDrawFromOpponent(message)
-    //    }
-    //}
+    fun onRegionMessage(message: SelectedRegionCardMessage, sender: String) {
+        BoardGameApplication.runOnGUIThread {
+            networkService.receiveRegionMessage(message)
+        }
+    }
+
+    /**
+     * handle a [SelectedStartingHandMessage] sent by the server
+     */
+    @Suppress("UNUSED_PARAMETER", "unused")
+    @GameActionReceiver
+    fun onHandMessage(message: SelectedStartingHandMessage, sender: String) {
+        BoardGameApplication.runOnGUIThread {
+            networkService.receiveSelectedHandMessage(message)
+        }
+    }
 
 
     private fun disconnectAndError(message: Any) {

@@ -73,4 +73,9 @@ interface Refreshable {
      * perform refreshes that are necessary after a game was loaded
      */
     fun refreshAfterGameLoad(){}
+
+    /**
+     * perform refreshes when the ConnectionState changes
+     */
+    fun refreshConnectionState(newState: ConnectionState){}
 }

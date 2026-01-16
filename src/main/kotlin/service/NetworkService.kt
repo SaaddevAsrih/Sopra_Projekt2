@@ -1,8 +1,10 @@
 package service
+
+import edu.udo.cs.sopra.ntf.SelectedRegionCardMessage
+import edu.udo.cs.sopra.ntf.SelectedStartingHandMessage
 import service.message.*
-import tools.aqua.bgw.net.common.Message
 import entity.*
-import tools.aqua.bgw.net.common.response.*
+// import tools.aqua.bgw.net.common.Message import tools.aqua.bgw.net.common.response.*
 
 /**
  * Service layer class that realizes the necessary logic for sending and receiving messages
@@ -143,7 +145,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             newClient.connect()
             this.client = newClient
             return true
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             return false
         }
 
@@ -267,9 +269,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         onAllRefreshables { refreshAfterGameStart() }
     }
 
-
-
-
     /**
      * Updates the [connectionState] to [newState] and notifies
      * all refreshables via [Refreshable.refreshConnectionState]
@@ -281,7 +280,19 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
     }
 
+    /**
+     *
+     */
+    fun receiveRegionMessage(message: SelectedRegionCardMessage) {
 
+    }
+
+    /**
+     *
+     */
+    fun receiveSelectedHandMessage(message: SelectedStartingHandMessage) {
+
+    }
 
     }
 
