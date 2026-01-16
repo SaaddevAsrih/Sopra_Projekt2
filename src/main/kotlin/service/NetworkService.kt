@@ -32,9 +32,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         allSanctuaries = sanctuaries
     }
 
-    // Simple ID mapping using list indices
-    private fun getCardId(card: RegionCard): Int = allRegions.indexOf(card)
-    private fun getCardId(card: SanctuaryCard): Int = allSanctuaries.indexOf(card)
+
+    // Simple ID mapping using entity ID
+    private fun getCardId(card: RegionCard): Int = card.id
+    private fun getCardId(card: SanctuaryCard): Int = card.id
 
     private fun getRegionCardById(id: Int): RegionCard? = allRegions.getOrNull(id)
     private fun getSanctuaryCardById(id: Int): SanctuaryCard? = allSanctuaries.getOrNull(id)
