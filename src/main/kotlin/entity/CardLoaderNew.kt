@@ -43,6 +43,7 @@ object CardLoaderNew {
      */
     private fun dtoToRegionCard(card: CardDtoNew): RegionCard {
         return RegionCard(
+            id = card.id,
             night = card.time.night,
             questScore = card.quest?.fame ?: 0,
             clue = card.clue,
