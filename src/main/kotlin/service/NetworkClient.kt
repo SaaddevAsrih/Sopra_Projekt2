@@ -16,7 +16,7 @@ import tools.aqua.bgw.net.common.response.*
  * @param secret the secret to use for the connection.
  * @property networkService the [NetworkService] to potentially forward received messages to.
  */
-class NetworkClient(playerName: String, host: String, secret: String, var networkService: NetworkService, ):
+class NetworkClient(playerName: String, host: String, secret: String, var networkService: NetworkService ):
     BoardGameClient(playerName, host, secret, NetworkLogging.VERBOSE) {
 
     /** identifier of this game session; null if no game is started. */

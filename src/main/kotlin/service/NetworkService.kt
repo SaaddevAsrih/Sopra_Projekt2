@@ -1,7 +1,6 @@
 package service
 
 import edu.udo.cs.sopra.ntf.*
-import service.message.*
 import entity.*
 // import tools.aqua.bgw.net.common.Message import tools.aqua.bgw.net.common.response.*
 
@@ -61,21 +60,20 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      *
      * @throws IllegalStateException if already connected to another game or connection attempt fails
      */
-
-
-        fun hostGame(secret: String, name: String, sessionID: String?) {
-            if (!connect(secret, name)) {
-                error("Connection failed")
-            }
-            updateConnectionState(ConnectionState.CONNECTED)
-
-            if (sessionID.isNullOrBlank()) {
-                client?.createGame(GAME_ID, "Welcome!")
-            } else {
-                client?.createGame(GAME_ID, sessionID, "Welcome!")
-            }
-            updateConnectionState(ConnectionState.WAITING_FOR_HOST_CONFIRMATION)
+    @Suppress("UNUSED_PARAMETER", "unused")
+    fun hostGame(secret: String, name: String, sessionID: String?) {
+        if (!connect(secret, name)) {
+            error("Connection failed")
         }
+        updateConnectionState(ConnectionState.CONNECTED)
+
+        if (sessionID.isNullOrBlank()) {
+            client?.createGame(GAME_ID, "Welcome!")
+        } else {
+            client?.createGame(GAME_ID, sessionID, "Welcome!")
+        }
+        updateConnectionState(ConnectionState.WAITING_FOR_HOST_CONFIRMATION)
+    }
 
 
 
@@ -103,6 +101,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      *
      * @throws IllegalStateException if already connected to another game or connection attempt fails
      */
+    @Suppress("UNUSED_PARAMETER", "unused")
     fun joinGame(secret: String, name: String, sessionID: String) {
 
         if (!connect(secret, name)) {
@@ -151,7 +150,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     /**
-     * set up the game using [GameService.startNewGame] and send the game init message
+     * set up the game using [GameService.startGame] and send the game init message
      * to the guest player. [connectionState] needs to be [ConnectionState.WAITING_FOR_GUEST].
      * This method should be called from the [NetworkClient] when the guest joined notification
      * arrived. See [NetworkClient.onPlayerJoined].

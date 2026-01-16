@@ -1,7 +1,5 @@
 package service
 
-
-import service.message.*
 import tools.aqua.bgw.net.common.response.*
 
 
@@ -38,7 +36,7 @@ enum class ConnectionState {
     WAITING_FOR_JOIN_CONFIRMATION,
 
     /**
-     * joined game as a guest and waiting for host to send init message (i.e. [InitMessage])
+     * joined game as a guest and waiting for host to send init message (i.e. [edu.udo.cs.sopra.ntf.InitMessage])
      */
     WAITING_FOR_INIT,
 
