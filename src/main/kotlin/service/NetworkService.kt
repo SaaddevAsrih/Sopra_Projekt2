@@ -1,6 +1,7 @@
 package service
 
 import edu.udo.cs.sopra.ntf.*
+import service.message.*
 import entity.*
 // import tools.aqua.bgw.net.common.Message import tools.aqua.bgw.net.common.response.*
 
@@ -26,6 +27,9 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     private val allRegions: List<RegionCard>
     private val allSanctuaries: List<SanctuaryCard>
 
+    // State tracking for synchronization
+    private var opponentSelectedRegion: Boolean = false
+
     init {
         val (regions, sanctuaries) = CardLoaderNew.loadAllCards()
         allRegions = regions
@@ -44,6 +48,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     /** Network client. Nullable for offline games. */
     var client: NetworkClient? = null
         private set
+
     /**
      * current state of the connection in a network game.
      */
@@ -60,7 +65,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      *
      * @throws IllegalStateException if already connected to another game or connection attempt fails
      */
-    @Suppress("UNUSED_PARAMETER", "unused")
+
+
     fun hostGame(secret: String, name: String, sessionID: String?) {
         if (!connect(secret, name)) {
             error("Connection failed")
@@ -74,7 +80,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
         updateConnectionState(ConnectionState.WAITING_FOR_HOST_CONFIRMATION)
     }
-
 
 
     /**
@@ -101,7 +106,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      *
      * @throws IllegalStateException if already connected to another game or connection attempt fails
      */
-    @Suppress("UNUSED_PARAMETER", "unused")
     fun joinGame(secret: String, name: String, sessionID: String) {
 
         if (!connect(secret, name)) {
@@ -150,7 +154,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     /**
-     * set up the game using [GameService.startGame] and send the game init message
+     * set up the game using [GameService.startNewGame] and send the game init message
      * to the guest player. [connectionState] needs to be [ConnectionState.WAITING_FOR_GUEST].
      * This method should be called from the [NetworkClient] when the guest joined notification
      * arrived. See [NetworkClient.onPlayerJoined].
@@ -160,8 +164,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      *
      * @throws IllegalStateException if [connectionState] != [ConnectionState.WAITING_FOR_GUEST]
      */
-    fun startNewHostedGame(hostPlayerName: String, guestPlayerName: String) {
-         check(connectionState == ConnectionState.WAITING_FOR_GUEST)
+    fun sendInitMessage(hostPlayerName: String, guestPlayerName: String) {
+        check(connectionState == ConnectionState.WAITING_FOR_GUEST)
         { "currently not prepared to start a new hosted game." }
 
         rootService.gameService.startGame(
@@ -200,7 +204,11 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             isAdvanced = game.advancedMode
         )
 
-        updateConnectionState(ConnectionState.PLAYING_MY_TURN)
+        if (game.advancedMode) {
+            updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
+        } else {
+            updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+        }
         client?.sendGameActionMessage(message)
     }
 
@@ -212,7 +220,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      *
      * @throws IllegalStateException if not currently waiting for an init message
      */
-    fun startNewJoinedGame(message: InitMessage, playerName: String, otherPlayerName: String) {
+    fun onInitReceived(message: InitMessage, playerName: String, otherPlayerName: String) {
         if (connectionState != ConnectionState.WAITING_FOR_INIT) {
             throw IllegalStateException("not waiting for game init message. ")
         }
@@ -229,7 +237,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             if (name == playerName) {
                 player = player2
             } else {
-                player =  player1
+                player = player1
             }
 
             player.playerHand.clear()
@@ -263,7 +271,11 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             }
         }
 
-        updateConnectionState(ConnectionState.PLAYING_MY_TURN)
+        if (game.advancedMode) {
+            updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
+        } else {
+            updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+        }
         onAllRefreshables { refreshAfterGameStart() }
     }
 
@@ -279,26 +291,109 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     /**
-     *
+     * Sends the selected starting hand to the opponent and updates the state.
      */
-    fun receiveRegionMessage(message: SelectedRegionCardMessage) {
-        this.connectionState = ConnectionState.PLAYING_WAITING_FOR_OPPONENT
-
+    fun sendSelectedStartingHandMessage(selectedCardIds: List<Int>) {
+        check(connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS)
+        client?.sendGameActionMessage(SelectedStartingHandMessage(selectedCardIds))
+        updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
     }
 
     /**
-     *
+     * Sends the selected region card to the opponent and updates the state.
      */
-    fun receiveSelectedHandMessage(message: SelectedStartingHandMessage) {
-        this.connectionState = ConnectionState.PLAYING_SELECT_REGION_CARD
+    fun sendSelectedRegionCardMessage(cardIndex: Int) {
+        check(connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD)
+        client?.sendGameActionMessage(SelectedRegionCardMessage(cardIndex))
+
+        if (opponentSelectedRegion) {
+            updateConnectionState(ConnectionState.PLAYING_PHASE_TWO)
+            opponentSelectedRegion = false // Reset for next round
+        } else {
+            updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+        }
     }
 
     /**
-     *
+     * Sends the Phase Two selection (Region + Sanctuary) to the opponent.
      */
-    fun receivePhase2Message(message: PhaseTwoMessage) {
-        this.connectionState = ConnectionState.PLAYING_PHASE_TWO
+    fun sendPhase2Message(regionIndex: Int, sanctuaryIndex: Int?) {
+        check(connectionState == ConnectionState.PLAYING_PHASE_TWO)
+        client?.sendGameActionMessage(
+            PhaseTwoMessage(
+                selectedRegionCard = regionIndex,
+                selectedSanctuaryCard = sanctuaryIndex
+            )
+        )
+
+        // After sending, we wait for the next round or end game
+        updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
     }
 
+    /**
+     * Handles the region card selection message sent by the opponent.
+     *
+     * This method is triggered when the opponent chooses a region card from the table.
+     * It extracts the card index from the message and delegates the action to [PlayerActionService.chooseRegionFromTable],
+     * which updates the local game state to reflect the opponent's choice (e.g., removing the card from the table).
+     *
+     * @param message The [SelectedRegionCardMessage] containing the index of the selected card.
+     */
+    fun onSelectedRegionCardMessageReceived(message: SelectedRegionCardMessage) {
+        rootService.playerActionService.chooseRegionFromTable(message.selectedCard)
+        opponentSelectedRegion = true
+
+        // If I am waiting for opponent (meaning I already played), we move to Phase 2
+        if (connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT) {
+            updateConnectionState(ConnectionState.PLAYING_PHASE_TWO)
+            opponentSelectedRegion = false // Reset
+        }
     }
+
+    /**
+     * Handles the starting hand selection message sent by the opponent.
+     *
+     * This method is triggered when the opponent has finished selecting their starting hand.
+     * It ensures that the local representation of the opponent's hand matches their selection.
+     * Note: This method currently updates the [entity.Player.playerHand] of the online player directly.
+     *
+     * @param message The [SelectedStartingHandMessage] containing the IDs of the selected cards.
+     */
+    fun onSelectedStartingHandMessageReceived(message: SelectedStartingHandMessage) {
+        val game = rootService.currentGame
+        checkNotNull(game) { "Game must be started" }
+
+        val player = game.players.firstOrNull { it.playerType == PlayerType.ONLINE }
+        if (player != null) {
+            player.playerHand.clear()
+            for (id in message.selectedCards) {
+                val card = getRegionCardById(id)
+                if (card != null) {
+                    player.playerHand.add(card)
+                }
+            }
+        }
+    }
+
+    /**
+     * Handles the 'Phase Two' message sent by the opponent.
+     *
+     * This method is triggered when the opponent plays a region card from their hand and optionally places a sanctuary card.
+     * It is crucial for synchronizing the game state, as it replicates the opponent's move locally:
+     * 1. Calls [PlayerActionService.playRegionFromHand] to play the opponent's region card.
+     * 2. If a sanctuary was chosen, calls [PlayerActionService.chooseSanctuary] to handle that action.
+     *
+     * Without this handler, the local game would not know that the opponent has made their move.
+     *
+     * @param message The [PhaseTwoMessage] containing the index of the played region card and optional sanctuary card.
+     */
+    fun onPhase2MessageReceived(message: PhaseTwoMessage) {
+        {
+            rootService.playerActionService.playRegionFromHand(message.selectedRegionCard)
+            if (message.selectedSanctuaryCard != null) {
+                rootService.playerActionService.chooseSanctuary(message.selectedSanctuaryCard!!)
+            }
+        }
+    }
+}
 

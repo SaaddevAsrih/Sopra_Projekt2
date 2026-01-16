@@ -16,7 +16,7 @@ import tools.aqua.bgw.net.common.response.*
  * @param secret the secret to use for the connection.
  * @property networkService the [NetworkService] to potentially forward received messages to.
  */
-class NetworkClient(playerName: String, host: String, secret: String, var networkService: NetworkService ):
+class NetworkClient(playerName: String, host: String, secret: String, var networkService: NetworkService, ):
     BoardGameClient(playerName, host, secret, NetworkLogging.VERBOSE) {
 
     /** identifier of this game session; null if no game is started. */
@@ -63,7 +63,7 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
             { "not awaiting any guests."}
 
             otherPlayersNames // = notification.sender
-            networkService.startNewHostedGame(playerName, notification.sender)
+            networkService.sendInitMessage(playerName, notification.sender)
         }
     }
 
@@ -74,8 +74,11 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
      */
     override fun onGameActionResponse(response: GameActionResponse) {
         BoardGameApplication.runOnGUIThread {
-            check(networkService.connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD || //prüfen
-                    networkService.connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+            check(networkService.connectionState != ConnectionState.DISCONNECTED &&
+                    networkService.connectionState != ConnectionState.WAITING_FOR_HOST_CONFIRMATION &&
+                    networkService.connectionState != ConnectionState.WAITING_FOR_JOIN_CONFIRMATION &&
+                    networkService.connectionState != ConnectionState.WAITING_FOR_GUEST &&
+                    networkService.connectionState != ConnectionState.WAITING_FOR_INIT)
             { "not currently playing in a network game."}
 
             when (response.status) {
@@ -92,7 +95,7 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
     @GameActionReceiver
     fun onInitReceived(message: InitMessage, sender: String) {
         BoardGameApplication.runOnGUIThread {
-            networkService.startNewJoinedGame(
+            networkService.onInitReceived(
                 message = message,
                 playerName = playerName,
                 otherPlayerName = (otherPlayersNames ?: "unknown") as String,
@@ -107,7 +110,7 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
     @GameActionReceiver
     fun onRegionMessage(message: SelectedRegionCardMessage, sender: String) {
         BoardGameApplication.runOnGUIThread {
-            networkService.receiveRegionMessage(message)
+            networkService.onSelectedRegionCardMessageReceived(message)
         }
     }
 
@@ -118,21 +121,17 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
     @GameActionReceiver
     fun onHandMessage(message: SelectedStartingHandMessage, sender: String) {
         BoardGameApplication.runOnGUIThread {
-            networkService.receiveSelectedHandMessage(message)
+            networkService.onSelectedStartingHandMessageReceived(message)
         }
     }
 
-    /**
-     * handle a [PhaseTwoMessage] sent by the server
-     */
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
-    fun receivePhase2Message(message: PhaseTwoMessage, sender: String) {
+    fun onPhaseTwoSelected(message: PhaseTwoMessage, sender: String) {
         BoardGameApplication.runOnGUIThread {
-            networkService.receivePhase2Message(message)
+            networkService.onPhase2MessageReceived(message)
         }
     }
-
 
     private fun disconnectAndError(message: Any) {
         networkService.disconnect()
