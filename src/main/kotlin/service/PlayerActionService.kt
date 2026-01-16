@@ -125,14 +125,14 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
 
         onAllRefreshables { refreshAfterRegionCardDrawn(cardToChoose,currentPlayer) }
 
-        // if it is the last player
-        if (currentGame.players.last() == currentPlayer) {
+        val currentOrderIdx = currentGame.playOrder.indexOf(currentGame.currentPlayer)
+        if (currentOrderIdx == currentGame.playOrder.size - 1) {
+            // Letzter Spieler war dran -> Neue Runde
             rootService.gameService.nextRound()
         }
 
         else {
             rootService.gameService.nextPlayer()
-            rootService.gameService.drawSanctuary()
         }
     }
 
@@ -187,16 +187,18 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         }
 
         if (everyPlayerPlayed) {
-            rootService.gameService.determinePlayerOrder()
-            rootService.gameService.nextPlayer()
-            rootService.gameService.drawSanctuary()
             onAllRefreshables { refreshAfterRegionCardRevealed() }
+            rootService.gameService.determinePlayerOrder()
+            currentGame.currentPlayer = currentGame.playOrder[0]
+            rootService.gameService.drawSanctuary()
         }
         else{
             rootService.gameService.nextPlayer()
             onAllRefreshables { refreshAfterRegionCardPlayed(cardToPlay,currentPlayer) }
 
             if (currentPlayer.playerType != PlayerType.HOTSEAT && currentPlayer.playerType != PlayerType.ONLINE) {
+            val nextPlayer = currentGame.players[currentGame.currentPlayer]
+            if (nextPlayer.playerType != PlayerType.HOTSEAT && nextPlayer.playerType != PlayerType.ONLINE) {
                 rootService.botService.makeBotMove()
             }
         }

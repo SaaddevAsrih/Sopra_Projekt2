@@ -32,12 +32,12 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
                     strategy.calculateChoiceRegionFromHand(game)
                 )
 
-            !currentPlayer.chosenSanctuary ->
+            !currentPlayer.chosenSanctuary && currentPlayer.sanctuaryChoice.isNotEmpty() ->
                 playerActionService.chooseSanctuary(
                     strategy.calculateChoiceSanctuary(game)
                 )
 
-            !currentPlayer.chosenRegionCard ->
+            !currentPlayer.chosenRegionCard && game.roundCounter < 8 ->
                 playerActionService.chooseRegionFromTable(
                     strategy.calculateChoiceRegionFromTable(game)
                 )

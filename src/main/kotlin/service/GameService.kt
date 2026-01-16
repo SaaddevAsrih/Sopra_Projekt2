@@ -51,7 +51,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         // create GameBoard
         rootService.currentGame = game
-        this.createBoard()
+        createBoard()
 
         // distribute hand cards
         var handSize = 3
@@ -65,6 +65,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             }
             j++
         }
+
+        this.determinePlayerOrder()
 
         // distribute cards to the region Pile : Wir von refillRegionTable gemacht, so wie ich das sehe
         // var i = 0
@@ -122,30 +124,22 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 }
             }
             onAllRefreshables { refreshAfterSanctuaryDrawn() }
+            if (currentPlayer.playerType != PlayerType.HOTSEAT && currentPlayer.playerType != PlayerType.ONLINE) {
+                rootService.botService.makeBotMove()
+            }        }
+        else {
+            currentPlayer.chosenSanctuary = true
         }
 
-        //  if the player is a bot:
-        // if sanctuary choice not empty
-        if (!currentPlayer.sanctuaryChoice.isEmpty()) {
-            //if (currentPlayer.playerType == PlayerType.EASY_BOT)
-                //rootService.testBotService.calculateChoiceSanctuary()
-            //if (currentPlayer.playerType == PlayerType.HARD_BOT)
-                //rootService.tournamentBotService.calculateChoiceSanctuary()
-        }
-        // if sanctuary choice empty and not last round
-        else if (game.roundCounter < 8) {
-            //if (currentPlayer.playerType == PlayerType.EASY_BOT)
-                //rootService.testBotService.calculateChoiceRegionFromTable()
-            //if (currentPlayer.playerType == PlayerType.HARD_BOT)
-                //rootService.tournamentBotService.calculateChoiceRegionFromTable()
-        }
-        // if the last round
-        else {
+        if (game.roundCounter == 8) {
             if (game.players.last() == currentPlayer) {
-                rootService.gameService.nextRound()
+                nextRound()
             } else {
-                rootService.gameService.nextPlayer()
-                rootService.gameService.drawSanctuary()
+                nextPlayer()
+            }
+        } else {
+            if (currentPlayer.playerType != PlayerType.HOTSEAT && currentPlayer.playerType != PlayerType.ONLINE) {
+                rootService.botService.makeBotMove()
             }
         }
     }
@@ -412,6 +406,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      */
     fun nextRound() {
         val game = rootService.currentGame
+        if (game == null) return
         checkNotNull(game) { "The game should not be null." }
 
         if (game.roundCounter >= 8) {
@@ -460,6 +455,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      */
     fun nextPlayer() {
         val currentGame = rootService.currentGame
+        if (currentGame == null) return
         checkNotNull(currentGame) { "The game should not be null." }
 
         val currentPlayOrder = currentGame.playOrder
@@ -475,10 +471,12 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val nextIndexInPlayOrder = (currentIndexInPlayOrder + 1) % currentPlayOrder.size
         currentGame.currentPlayer = currentPlayOrder[nextIndexInPlayOrder]
         onAllRefreshables { refreshAfterNextTurn() }
-        val currentPlay = currentGame.players[currentGame.currentPlayer]
-        if (currentPlay.playerType != PlayerType.HOTSEAT && currentPlay.playerType != PlayerType.ONLINE) {
-            rootService.botService.makeBotMove()
+
+        val allPlayed = currentGame.players.all { it.playedRegionCard }
+        if (allPlayed) {
+            this.drawSanctuary()
         }
+
     }
 
     /**
