@@ -78,4 +78,5 @@ interface Refreshable {
      * perform refreshes when the ConnectionState changes
      */
     fun refreshConnectionState(newState: ConnectionState){}
+
 }

@@ -1,8 +1,6 @@
 package service
 
-import edu.udo.cs.sopra.ntf.SelectedRegionCardMessage
-import edu.udo.cs.sopra.ntf.SelectedStartingHandMessage
-import service.message.InitMessage
+import edu.udo.cs.sopra.ntf.*
 import tools.aqua.bgw.core.BoardGameApplication
 import tools.aqua.bgw.net.client.BoardGameClient
 import tools.aqua.bgw.net.client.NetworkLogging

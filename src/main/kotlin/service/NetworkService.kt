@@ -1,7 +1,6 @@
 package service
 
-import edu.udo.cs.sopra.ntf.SelectedRegionCardMessage
-import edu.udo.cs.sopra.ntf.SelectedStartingHandMessage
+import edu.udo.cs.sopra.ntf.*
 import service.message.*
 import entity.*
 // import tools.aqua.bgw.net.common.Message import tools.aqua.bgw.net.common.response.*
