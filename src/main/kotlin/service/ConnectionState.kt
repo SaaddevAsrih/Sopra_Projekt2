@@ -52,7 +52,7 @@ enum class ConnectionState {
     SELECT_ADVANCED_MODE_CARDS,
 
     /**
-     * Game is running. I play my turn by selecting a region card
+     * Game is running. I play my turn by selecting a region card [PlayerActionService.playRegionFromHand]
      */
     PLAYING_SELECT_REGION_CARD,
 

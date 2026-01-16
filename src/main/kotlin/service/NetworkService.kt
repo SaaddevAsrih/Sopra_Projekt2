@@ -1,9 +1,7 @@
 package service
 
 import edu.udo.cs.sopra.ntf.*
-import service.message.*
 import entity.*
-// import tools.aqua.bgw.net.common.Message import tools.aqua.bgw.net.common.response.*
 
 /**
  * Service layer class that realizes the necessary logic for sending and receiving messages
@@ -65,8 +63,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      *
      * @throws IllegalStateException if already connected to another game or connection attempt fails
      */
-
-
     fun hostGame(secret: String, name: String, sessionID: String?) {
         if (!connect(secret, name)) {
             error("Connection failed")
@@ -154,7 +150,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     /**
-     * set up the game using [GameService.startNewGame] and send the game init message
+     * set up the game using [GameService.startGame] and send the game init message
      * to the guest player. [connectionState] needs to be [ConnectionState.WAITING_FOR_GUEST].
      * This method should be called from the [NetworkClient] when the guest joined notification
      * arrived. See [NetworkClient.onPlayerJoined].
