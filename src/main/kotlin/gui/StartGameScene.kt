@@ -13,6 +13,7 @@ import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.core.MenuScene
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
+import tools.aqua.bgw.visual.ImageVisual
 
 /**
  * scene displayed when the program starts.
@@ -24,15 +25,6 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
     val titleFont = Font(size = 80, color = Color(0xDC143C), family = "Arial") // Red
     val labelFont = Font(size = 20, color = Color(0x000000))
     val buttonFont = Font(size = 20)
-
-
-    val titleLabel = Label(
-        posX = 0, posY = 50,
-        width = 1920, height = 100,
-        text = "Faraway",
-        font = titleFont,
-        alignment = Alignment.CENTER
-    )
 
 
     val p1Input = TextField(
@@ -77,39 +69,39 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
 
 
     val networkLabel = Label(
-        posX = 1450, posY = 800,
+        posX = 1450, posY = 650,
         width = 280, height = 40,
         text = "network mode",
         alignment = Alignment.CENTER_RIGHT,
         font = labelFont
     )
     val networkToggle = ToggleButton(
-        posX = 1800, posY = 800,
+        posX = 1800, posY = 650,
         width = 60, height = 40,
         text = ""
     )
 
     val randomOrderLabel = Label(
-        posX = 1450, posY = 860,
+        posX = 1450, posY = 710,
         width = 280, height = 40,
         text = "Randomized start order",
         alignment = Alignment.CENTER_RIGHT,
         font = labelFont
     )
     val randomOrderToggle = ToggleButton(
-        posX = 1800, posY = 860,
+        posX = 1800, posY = 710,
         width = 60, height = 40,
         text = ""
     )
     val advancedLabel = Label(
-        posX = 1400, posY = 920,
+        posX = 1400, posY = 770,
         width = 330, height = 60,
         text = "Advanced variant\n(5 startcards)",
         alignment = Alignment.CENTER_RIGHT,
         font = labelFont
     )
     val advancedToggle = ToggleButton(
-        posX = 1800, posY = 920,
+        posX = 1800, posY = 770,
         width = 60, height = 40,
         text = ""
     )
@@ -132,14 +124,13 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
     private val inputYOffset = 65
 
     init {
-        background = ColorVisual(255, 255, 255)
+        background = ImageVisual("GameBackground.png")
         opacity = 1.0
 
 
         playerInputs.add(p1Input to botToggle)
 
         addComponents(
-            titleLabel,
             p1Input, botToggle, addPlayerButton,
             startButton, loadButton,
             networkLabel, networkToggle,
