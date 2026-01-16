@@ -1,6 +1,5 @@
 package service.bot
 
-import BotStrategy
 import entity.Game
 
 object HardBotStrategy : BotStrategy {

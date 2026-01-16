@@ -1,7 +1,6 @@
 package service
 
 import entity.*
-import service.*
 
 class GameService(private val rootService: RootService) : AbstractRefreshingService() {
 
@@ -27,7 +26,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         playerList: List<Player>, hotSeat: Boolean = true, advancedMode: Boolean = false,
         randomOrder: Boolean = true
     ) {
-        if (playerList.size < 2 || playerList.size > 6) {
+        if (playerList.size !in 2..6) {
             throw IllegalArgumentException("There must be 2-6 Players.")
         }
         if (rootService.currentGame != null) {
@@ -60,8 +59,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             handSize = 5
         }
         var j = 0
-        while (j in 0..handSize - 1) {
-            for (i in 0..game.players.size - 1) {
+        while (j in 0..<handSize) {
+            for (i in 0..<game.players.size) {
                 game.players[i].playerHand.add(game.regionDrawPile.removeLast())
             }
             j++
@@ -98,10 +97,10 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      */
     fun drawSanctuary() {
 
-        val game = checkNotNull(rootService.currentGame) { "Kein SPiel aktiv" }
+        val game = checkNotNull(rootService.currentGame) { "Kein Spiel aktiv" }
         val currentPlayer = game.players[game.currentPlayer]
 
-        // check condtions
+        // check conditions
         if (currentPlayer.playedDiscoveryTime > currentPlayer.oldDiscoveryTime) {
 
             var cardsToDraw = 1
@@ -156,7 +155,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      *  round 8 is over
      * Postcondition:
      *  scores are saved in [Player.score] for each player
-     * @throws IllegalStateException if game isnt running
+     * @throws IllegalStateException if game isn't running
      */
     fun calculatePoints() {
 
@@ -177,7 +176,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
                 // check if requirements are met
                 if (checkRequirements(region, player)) {
-                    totalScore = totalScore + region.questScore
+                    totalScore += region.questScore
                 }
                 // add region to evaluatedRegions
                 evaluatedRegions.add(region)
@@ -187,7 +186,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
             // score all sanctuaries
             for (sanctuary in player.sanctuaryPile) {
-                totalScore = totalScore + sanctuary.questScore
+                totalScore += sanctuary.questScore
             }
 
             player.score = totalScore
@@ -539,7 +538,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                     game.regionChoice.add(card)
                 }
             }
-            //refresg oder macht das der runden wechsel automatisch?!
+            //refresh oder macht, dass der runden wechsel automatisch?
         }
     }
 
@@ -585,7 +584,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * - Das Spiel muss im Hotseat-Modus sein (hotSeat == true).
      *
      * Nachbedingungen:
-     * - Der aktuelle Spielzustand wurde im undoStack gespeichert.
+     * - Der aktuelle Spielzustand wurde im Undo-Stack gespeichert.
      * - Der redoStack wurde geleert (da neue Aktion ausgeführt wurde).
      *
      * @throws IllegalStateException wenn kein Spiel läuft.

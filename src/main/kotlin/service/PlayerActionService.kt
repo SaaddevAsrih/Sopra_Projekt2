@@ -111,7 +111,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         val currentPlayer = currentGame.players[currentGame.currentPlayer]
         require(indexRegion in currentGame.regionChoice.indices){"The indexRegion $indexRegion is out of bounds"}
 
-        if(currentGame.hotSeat == true) {
+        if(currentGame.hotSeat) {
             rootService.gameService.saveUndo()
         }
 
@@ -163,7 +163,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         val currentPlayer = currentGame.players[currentGame.currentPlayer]
         require(indexRegion in currentPlayer.playerHand.indices) { "The indexRegion $indexRegion is out of bounds" }
 
-        if (currentGame.hotSeat == true) {
+        if (currentGame.hotSeat) {
             rootService.gameService.saveUndo()
         }
 
@@ -177,7 +177,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         // determine if every player has already played
         var everyPlayerPlayed = true
         for (player in currentGame.players) {
-            if (player.playedRegionCard == false) {
+            if (!player.playedRegionCard) {
                 everyPlayerPlayed = false
             }
         }
@@ -192,7 +192,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
             rootService.gameService.nextPlayer()
             onAllRefreshables { refreshAfterRegionCardPlayed(cardToPlay,currentPlayer) }
 
-            val newCurrentPlayerPlayerType = currentGame.players[currentGame.currentPlayer].playerType
+            //val newCurrentPlayerPlayerType = currentGame.players[currentGame.currentPlayer].playerType
             // if the next player is bot
            // if (newCurrentPlayerPlayerType == PlayerType.TEST_BOT)
                // rootService.testBotService.calculateChoiceRegionFromHand()
@@ -211,8 +211,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         val game = rootService.currentGame
         checkNotNull(game){"Game not started yet."}
 
-        val data = game
-        val toSave = format.encodeToString(Game.serializer(), data)
+        val toSave = format.encodeToString(Game.serializer(), game)
         val savedGame = File("savedGame.json")
         savedGame.writeText(toSave)
 

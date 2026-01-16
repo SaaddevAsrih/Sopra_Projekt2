@@ -288,8 +288,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         
         var foundInTable: CardView? = null
 
-        for (r in 0..tableCards.rows - 1) {
-            for (c in 0..tableCards.columns - 1) {
+        for (r in 0..<tableCards.rows) {
+            for (c in 0..<tableCards.columns) {
                 if (grid[c, r] == targetVisual) {
                     foundInTable = grid[c, r]
                 }

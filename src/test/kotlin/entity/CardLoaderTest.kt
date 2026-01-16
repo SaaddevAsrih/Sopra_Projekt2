@@ -42,7 +42,7 @@ class CardLoaderTest {
     }
 
     /**
-     * card with id 17 for more complex test; green, 18 time, 10 points for "biome_all")
+     * card with id 17 for more complex test; green, 18 time, 10 points for "biome_all"
      */
     @Test
     fun testComplexQuestCard() {
