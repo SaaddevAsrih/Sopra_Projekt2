@@ -40,11 +40,6 @@ enum class ConnectionState {
      */
     WAITING_FOR_INIT,
 
-    /**
-     * Game is running. It is my turn. (and potentially the opponent's as well,
-     * as in War both players are active at once)
-     */
-    PLAYING_MY_TURN, // muss noch raus
 
     /**
      * Game is running. I did my turn. Waiting for opponent to send their turn.
