@@ -75,6 +75,10 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         onAllRefreshables { refreshAfterGameStart() }
 
+        val currentPlayer = game.players[game.currentPlayer]
+        if (currentPlayer.playerType != PlayerType.HOTSEAT && currentPlayer.playerType != PlayerType.ONLINE) {
+            rootService.botService.makeBotMove()
+        }
         // if the first player is a bot
         //val currentPlayer = game.players[game.currentPlayer]
         //if (currentPlayer.playerType == PlayerType.TEST_BOT)
@@ -420,6 +424,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         // Reset for new round
 
         for (player in game.players) {
+
+            player.oldDiscoveryTime = player.playedDiscoveryTime
+
             player.chosenRegionCard = false
             player.chosenSanctuary = false
             player.playedRegionCard = false
@@ -430,6 +437,11 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         game.currentPlayer = 0
 
         onAllRefreshables { refreshAfterRoundStart() }
+
+        val currentPlayer = game.players[game.currentPlayer]
+        if (currentPlayer.playerType != PlayerType.HOTSEAT && currentPlayer.playerType != PlayerType.ONLINE) {
+            rootService.botService.makeBotMove()
+        }
     }
 
     /**
@@ -463,6 +475,10 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val nextIndexInPlayOrder = (currentIndexInPlayOrder + 1) % currentPlayOrder.size
         currentGame.currentPlayer = currentPlayOrder[nextIndexInPlayOrder]
         onAllRefreshables { refreshAfterNextTurn() }
+        val currentPlay = currentGame.players[currentGame.currentPlayer]
+        if (currentPlay.playerType != PlayerType.HOTSEAT && currentPlay.playerType != PlayerType.ONLINE) {
+            rootService.botService.makeBotMove()
+        }
     }
 
     /**

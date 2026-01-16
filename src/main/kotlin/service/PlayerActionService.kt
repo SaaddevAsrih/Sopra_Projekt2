@@ -65,6 +65,10 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         onAllRefreshables { refreshAfterSanctuaryPlaced(cardToPlay,currentPlayer) }
 
         if(currentGame.roundCounter < 8) {
+
+        if (currentPlayer.playerType != PlayerType.HOTSEAT && currentPlayer.playerType != PlayerType.ONLINE) {
+            rootService.botService.makeBotMove()
+        }
             //  if the player is a bot:
             //if (currentPlayer.playerType == PlayerType.TEST_BOT)
                 //rootService.testBotService.calculateChoiceRegionFromTable()
@@ -192,7 +196,11 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
             rootService.gameService.nextPlayer()
             onAllRefreshables { refreshAfterRegionCardPlayed(cardToPlay,currentPlayer) }
 
-            //val newCurrentPlayerPlayerType = currentGame.players[currentGame.currentPlayer].playerType
+            if (currentPlayer.playerType != PlayerType.HOTSEAT && currentPlayer.playerType != PlayerType.ONLINE) {
+                rootService.botService.makeBotMove()
+            }
+        }
+           // val newCurrentPlayerPlayerType = currentGame.players[currentGame.currentPlayer].playerType
             // if the next player is bot
            // if (newCurrentPlayerPlayerType == PlayerType.TEST_BOT)
                // rootService.testBotService.calculateChoiceRegionFromHand()
