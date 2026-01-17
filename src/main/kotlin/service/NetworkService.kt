@@ -355,21 +355,26 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                 }
             }
         }
+    }
 
-        /**
-         * Handles opponent's Phase Two actions (playing region and optional sanctuary).
-         * Replicates moves locally via [PlayerActionService.playRegionFromHand] and [PlayerActionService.chooseSanctuary].
-         *
-         * @param message [PhaseTwoMessage] with played region and optional sanctuary.
-         */
-        fun onPhase2MessageReceived(message: PhaseTwoMessage) {
+    /**
+     * Handles opponent's Phase Two actions (playing region and optional sanctuary).
+     * Replicates moves locally via [PlayerActionService.playRegionFromHand] and [PlayerActionService.chooseSanctuary].
+     *
+     * @param message [PhaseTwoMessage] with played region and optional sanctuary.
+     */
+    fun onPhase2MessageReceived(message: PhaseTwoMessage) {
 
-            rootService.playerActionService.playRegionFromHand(message.selectedRegionCard)
-            if (message.selectedSanctuaryCard != null) {
-                rootService.playerActionService.chooseSanctuary(message.selectedSanctuaryCard!!)
-            }
-
+        rootService.playerActionService.playRegionFromHand(message.selectedRegionCard)
+        if (message.selectedSanctuaryCard != null) {
+            rootService.playerActionService.chooseSanctuary(message.selectedSanctuaryCard!!)
         }
+
     }
 }
+
+
+
+
+
 
