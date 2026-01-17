@@ -35,8 +35,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
 
-
-
     /** Network client. Nullable for offline games. */
     var client: NetworkClient? = null
         private set
@@ -69,16 +67,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             client?.createGame(GAME_ID, sessionID, "Welcome!")
         }
         updateConnectionState(ConnectionState.WAITING_FOR_HOST_CONFIRMATION)
-    }
-
-
-    /**
-     * Checks if it is identifying the local player's turn.
-     */
-    private fun isLocalPlayerTurn(): Boolean {
-        val game = rootService.currentGame ?: return false
-        val currentPlayer = game.players.getOrNull(game.currentPlayer) ?: return false
-        return currentPlayer.playerType == PlayerType.HOTSEAT
     }
 
 
@@ -242,9 +230,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
             // Add cards to hand
             for (index in cardIndices) {
-                val card = allRegions.getOrNull(index)
-                if (card != null) {
-                    player.playerHand.add(card)
+                if (index in allRegions.indices) {
+                    player.playerHand.add(allRegions[index])
                 }
             }
         }
@@ -256,25 +243,23 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
         game.regionDrawPile.clear()
         for (index in message.drawStack) {
-            val card = allRegions.getOrNull(index)
-            if (card != null) {
-                game.regionDrawPile.add(card)
+            if (index in allRegions.indices) {
+                game.regionDrawPile.add(allRegions[index])
             }
         }
 
         game.sanctuaryDrawPile.clear()
         for (index in message.sanctuaryStack) {
-            val card = allSanctuaries.getOrNull(index)
-            if (card != null) {
-                game.sanctuaryDrawPile.add(card)
+            if (index in allSanctuaries.indices) {
+                game.sanctuaryDrawPile.add(allSanctuaries[index])
             }
         }
 
         if (game.advancedMode) {
             updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
         } else {
-            if (isLocalPlayerTurn()) {
-            updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+            if (game.players[game.currentPlayer].playerType == PlayerType.HOTSEAT) {
+                updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
             } else {
                 updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
             }
@@ -360,31 +345,31 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val game = rootService.currentGame
         checkNotNull(game) { "Game must be started" }
 
-        val player = game.players.firstOrNull { it.playerType == PlayerType.ONLINE }
-        if (player != null) {
-            player.playerHand.clear()
-            for (index in message.selectedCards) {
-                val card = allRegions.getOrNull(index)
-                if (card != null) {
-                    player.playerHand.add(card)
+        for (player in game.players) {
+            if (player.playerType == PlayerType.ONLINE) {
+                player.playerHand.clear()
+                for (index in message.selectedCards) {
+                    if (index in allRegions.indices) {
+                        player.playerHand.add(allRegions[index])
+                    }
                 }
             }
         }
-    }
 
-    /**
-     * Handles opponent's Phase Two actions (playing region and optional sanctuary).
-     * Replicates moves locally via [PlayerActionService.playRegionFromHand] and [PlayerActionService.chooseSanctuary].
-     *
-     * @param message [PhaseTwoMessage] with played region and optional sanctuary.
-     */
-    fun onPhase2MessageReceived(message: PhaseTwoMessage) {
+        /**
+         * Handles opponent's Phase Two actions (playing region and optional sanctuary).
+         * Replicates moves locally via [PlayerActionService.playRegionFromHand] and [PlayerActionService.chooseSanctuary].
+         *
+         * @param message [PhaseTwoMessage] with played region and optional sanctuary.
+         */
+        fun onPhase2MessageReceived(message: PhaseTwoMessage) {
 
             rootService.playerActionService.playRegionFromHand(message.selectedRegionCard)
             if (message.selectedSanctuaryCard != null) {
                 rootService.playerActionService.chooseSanctuary(message.selectedSanctuaryCard!!)
             }
 
+        }
     }
 }
 
