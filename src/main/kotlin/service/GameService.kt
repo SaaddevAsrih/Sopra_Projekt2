@@ -332,15 +332,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         require(game.roundCounter == 8) {
             "Cannot end game: Current round is ${game.roundCounter}"
         }
-        for (player in game.players) {
-            require(player.chosenSanctuary) {
-                "Cannot end game: Player ${player.name} has not chosen a Sanctuary"
-            }
-        }
+
         calculatePoints()
-        onAllRefreshables {
-            refreshAfterGameEnd(game.players)
-        }
+        onAllRefreshables {refreshAfterGameEnd(game.players)}
         rootService.currentGame = null
     }
 

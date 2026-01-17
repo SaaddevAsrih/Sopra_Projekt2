@@ -17,7 +17,7 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
      *  Picks the next bot move depending on the flags set in [entity.Player]
      */
     fun makeBotMove() {
-        val game = checkNotNull(rootService.currentGame) { "The game should not be null" }
+        val game = rootService.currentGame ?: return
         val currentPlayer = game.players[game.currentPlayer]
 
         val strategy : BotStrategy = when (currentPlayer.playerType){
