@@ -22,10 +22,10 @@ class CardImageLoader {
 
         return frontSideCache.getOrPut(cardId) {
 
-            val fileName = if (cardId in 0..67) "region%03d.jpg".format(cardId+1) else "sanctuary%03d.jpg".format(cardId-67)
-            if (cardId in 0..67) ImageVisual(fileName, 300, 300) else ImageVisual(fileName,
-                189,
-                291)
+            val fileName = if (cardId in 0..67) "region%03d.jpg".format(cardId+1)
+            else "sanctuary%03d.jpg".format(cardId-67)
+            if (cardId in 0..67) ImageVisual(fileName, 300, 300)
+            else ImageVisual(fileName, 189, 291)
         }
     }
 

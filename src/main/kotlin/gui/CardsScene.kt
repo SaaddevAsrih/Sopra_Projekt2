@@ -14,7 +14,15 @@ import tools.aqua.bgw.core.BoardGameScene
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 
+/**
+ * Scene to show the cards
+ * @param rootService represents the current RootService
+ */
 class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 1080), Refreshable {
+
+    private val cardImageLoader = CardImageLoader()
+
+    private val cardMap: Map<Any, Int> = initializeCardMap()
 
     val backButton = Button(
         posX = 1600, posY = 20,
@@ -324,10 +332,6 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
             }
         }
     }
-
-    private val cardImageLoader = CardImageLoader()
-
-    private val cardMap: Map<Any, Int> = initializeCardMap()
 
     private fun initializeCardMap(): Map<Any, Int> {
         val map = mutableMapOf<Any, Int>()
