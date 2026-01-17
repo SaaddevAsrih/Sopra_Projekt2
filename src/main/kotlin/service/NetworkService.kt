@@ -35,12 +35,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
 
-    // Simple ID mapping using entity ID
-    private fun getCardId(card: RegionCard): Int = card.id
-    private fun getCardId(card: SanctuaryCard): Int = card.id
-
-    private fun getRegionCardById(id: Int): RegionCard? = allRegions.getOrNull(id)
-    private fun getSanctuaryCardById(id: Int): SanctuaryCard? = allSanctuaries.getOrNull(id)
 
 
     /** Network client. Nullable for offline games. */
@@ -186,21 +180,21 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         // Construct InitMessage
         val playersList = mutableListOf<Pair<String, List<Int>>>()
         for (player in game.players) {
-            val cardIds = mutableListOf<Int>()
+            val handIndices = mutableListOf<Int>()
             for (card in player.playerHand) {
-                cardIds.add(getCardId(card))
+                handIndices.add(allRegions.indexOf(card))
             }
-            playersList.add(player.name to cardIds)
+            playersList.add(Pair(player.name, handIndices))
         }
 
         val regionIds = mutableListOf<Int>()
         for (card in game.regionDrawPile) {
-            regionIds.add(getCardId(card))
+            regionIds.add(allRegions.indexOf(card))
         }
 
         val sanctuaryIds = mutableListOf<Int>()
         for (card in game.sanctuaryDrawPile) {
-            sanctuaryIds.add(getCardId(card))
+            sanctuaryIds.add(allSanctuaries.indexOf(card))
         }
 
         val message = InitMessage(
@@ -238,21 +232,17 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
         // Setup initial hands based on message
 
-        for ((name, cardIds) in message.players) {
+        for ((name, cardIndices) in message.players) {
 
             // Determine which player object corresponds to the name
-            val player: Player
-            if (name == playerName) {
-                player = player2
-            } else {
-                player = player1
-            }
+            val player = if (name == playerName) player2 else player1
+
 
             player.playerHand.clear()
 
             // Add cards to hand
-            for (id in cardIds) {
-                val card = getRegionCardById(id)
+            for (index in cardIndices) {
+                val card = allRegions.getOrNull(index)
                 if (card != null) {
                     player.playerHand.add(card)
                 }
@@ -260,20 +250,21 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
 
         rootService.gameService.startGame(listOf(player1, player2))
-        val game = rootService.currentGame!!
+        val game = checkNotNull(rootService.currentGame) { "game should not be null right after starting it." }
 
         // Setup draw piles
+
         game.regionDrawPile.clear()
-        for (id in message.drawStack) {
-            val card = getRegionCardById(id)
+        for (index in message.drawStack) {
+            val card = allRegions.getOrNull(index)
             if (card != null) {
                 game.regionDrawPile.add(card)
             }
         }
 
         game.sanctuaryDrawPile.clear()
-        for (id in message.sanctuaryStack) {
-            val card = getSanctuaryCardById(id)
+        for (index in message.sanctuaryStack) {
+            val card = allSanctuaries.getOrNull(index)
             if (card != null) {
                 game.sanctuaryDrawPile.add(card)
             }
@@ -372,8 +363,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val player = game.players.firstOrNull { it.playerType == PlayerType.ONLINE }
         if (player != null) {
             player.playerHand.clear()
-            for (id in message.selectedCards) {
-                val card = getRegionCardById(id)
+            for (index in message.selectedCards) {
+                val card = allRegions.getOrNull(index)
                 if (card != null) {
                     player.playerHand.add(card)
                 }
