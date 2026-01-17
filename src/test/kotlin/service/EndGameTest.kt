@@ -6,25 +6,34 @@ import org.junit.jupiter.api.assertThrows
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.BeforeTest
-
+/**
+ * Test class for endGame method.
+ */
 class EndGameTest {
 
     private lateinit var rootService: RootService
     private lateinit var gameService: GameService
-
+    /**
+     * Sets up the test environment before each test.
+     * Initializes RootService and GameService instances.
+     */
     @BeforeTest
     fun setup() {
         rootService = RootService()
         gameService = rootService.gameService
     }
-
+    /**
+     * Tests that endGame throws an exception when no game is running.
+     */
     @Test
     fun `endGame throws exception when no game is running`() {
         assertThrows<IllegalStateException> {
             gameService.endGame()
         }
     }
-
+    /**
+     * Tests that endGame throws an exception when not in round 8.
+     */
     @Test
     fun `endGame throws exception when not in round 8`() {
         val player = Player("TestPlayer", PlayerType.HOTSEAT)
@@ -44,7 +53,9 @@ class EndGameTest {
             gameService.endGame()
         }
     }
-
+    /**
+     * Tests that endGame throws an exception when a player has not chosen a sanctuary.
+     */
     @Test
     fun `endGame throws exception when player has not chosen sanctuary`() {
         val player = Player("TestPlayer", PlayerType.HOTSEAT)
@@ -64,7 +75,9 @@ class EndGameTest {
             gameService.endGame()
         }
     }
-
+    /**
+     * Tests that endGame sets currentGame to null after ending.
+     */
     @Test
     fun `endGame sets currentGame to null`() {
         val player = Player("TestPlayer", PlayerType.HOTSEAT)
@@ -84,7 +97,9 @@ class EndGameTest {
 
         assertNull(rootService.currentGame)
     }
-
+    /**
+     * Tests that endGame calculates points before ending.
+     */
     @Test
     fun `endGame calculates points before ending`() {
         val player = Player("TestPlayer", PlayerType.HOTSEAT)
@@ -114,7 +129,9 @@ class EndGameTest {
 
         assertEquals(5, player.score)
     }
-
+    /**
+     * Tests that endGame works correctly with multiple players.
+     */
     @Test
     fun `endGame works with multiple players`() {
         val player1 = Player("Player1", PlayerType.HOTSEAT)
