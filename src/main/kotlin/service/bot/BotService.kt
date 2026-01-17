@@ -23,7 +23,7 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
         val strategy : BotStrategy = when (currentPlayer.playerType){
             PlayerType.HARD_BOT -> HardBotStrategy
             PlayerType.EASY_BOT -> EasyBotStrategy
-            else -> error("makeBotMove called for non-bot player")
+            else -> return
         }
 
         when {
