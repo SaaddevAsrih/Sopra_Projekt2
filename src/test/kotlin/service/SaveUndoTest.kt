@@ -5,25 +5,34 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import kotlin.test.assertEquals
 import kotlin.test.BeforeTest
-
+/**
+ * Test class for saveUndo methodd
+ */
 class SaveUndoTest {
 
     private lateinit var rootService: RootService
     private lateinit var gameService: GameService
-
+    /**
+     * Sets up the test environment before each test.
+     * Initializes RootService and GameService instances.
+     */
     @BeforeTest
     fun setup() {
         rootService = RootService()
         gameService = rootService.gameService
     }
-
+    /**
+     * Tests that saveUndo throws an exception when no game is running.
+     */
     @Test
     fun testGameIsNull() {
         assertThrows<IllegalStateException> {
             gameService.saveUndo()
         }
     }
-
+    /**
+     * Tests that saveUndo throws an exception when game is not in Hotseat mode.
+     */
     @Test
     fun testGameIsNotHotseat() {
         val player = Player("TestPlayer", PlayerType.ONLINE)
@@ -41,7 +50,9 @@ class SaveUndoTest {
             gameService.saveUndo()
         }
     }
-
+    /**
+     * Tests that saveUndo adds a snapshot to the undo stack.
+     */
     @Test
     fun testSnapshotAddedToUndoStack() {
         val player = Player("TestPlayer", PlayerType.HOTSEAT)
@@ -61,7 +72,9 @@ class SaveUndoTest {
 
         assertEquals(1, game.undoStack.size)
     }
-
+    /**
+     * Tests that saveUndo clears the redo stack.
+     */
     @Test
     fun testRedoStackIsCleared() {
         val player = Player("TestPlayer", PlayerType.HOTSEAT)
@@ -87,7 +100,9 @@ class SaveUndoTest {
 
         assertEquals(0, game.redoStack.size)
     }
-
+    /**
+     * Tests that player data (regions, sanctuaries, hand) is saved in snapshot.
+     */
     @Test
     fun testPlayerDataIsSaved() {
         val player = Player("TestPlayer", PlayerType.HOTSEAT)
@@ -129,7 +144,9 @@ class SaveUndoTest {
         assertEquals(1, snapshot.players[0].sanctuaryPile.size)
         assertEquals(1, snapshot.players[0].playerHand.size)
     }
-
+    /**
+     * Tests that game state (roundCounter, currentPlayer, drawPiles) is saved.
+     */
     @Test
     fun testGameStateIsSaved() {
         val player = Player("TestPlayer", PlayerType.HOTSEAT)
