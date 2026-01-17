@@ -65,15 +65,9 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         onAllRefreshables { refreshAfterSanctuaryPlaced(cardToPlay,currentPlayer) }
 
         if(currentGame.roundCounter < 8) {
-
-        if (currentPlayer.playerType != PlayerType.HOTSEAT && currentPlayer.playerType != PlayerType.ONLINE) {
-            rootService.botService.makeBotMove()
-        }
-            //  if the player is a bot:
-            //if (currentPlayer.playerType == PlayerType.TEST_BOT)
-                //rootService.testBotService.calculateChoiceRegionFromTable()
-           // if (currentPlayer.playerType == PlayerType.TOURNAMENT_BOT)
-               // rootService.tournamentBotService.calculateChoiceRegionFromTable()
+            if (currentPlayer.playerType != PlayerType.HOTSEAT && currentPlayer.playerType != PlayerType.ONLINE) {
+                rootService.botService.makeBotMove()
+            }
         }
         // transition in case it is the last round
         else {
@@ -178,13 +172,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         currentPlayer.playedRegionCard = true
         currentPlayer.playedDiscoveryTime = cardToPlay.explorationTime
 
-        // determine if every player has already played
-        var everyPlayerPlayed = true
-        for (player in currentGame.players) {
-            if (!player.playedRegionCard) {
-                everyPlayerPlayed = false
-            }
-        }
+        val everyPlayerPlayed = currentGame.players.all { it.playedRegionCard }
 
         if (everyPlayerPlayed) {
             onAllRefreshables { refreshAfterRegionCardRevealed() }
@@ -195,20 +183,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         else{
             rootService.gameService.nextPlayer()
             onAllRefreshables { refreshAfterRegionCardPlayed(cardToPlay,currentPlayer) }
-
-            if (currentPlayer.playerType != PlayerType.HOTSEAT && currentPlayer.playerType != PlayerType.ONLINE) {
-            val nextPlayer = currentGame.players[currentGame.currentPlayer]
-            if (nextPlayer.playerType != PlayerType.HOTSEAT && nextPlayer.playerType != PlayerType.ONLINE) {
-                rootService.botService.makeBotMove()
-            }
         }
-           // val newCurrentPlayerPlayerType = currentGame.players[currentGame.currentPlayer].playerType
-            // if the next player is bot
-           // if (newCurrentPlayerPlayerType == PlayerType.TEST_BOT)
-               // rootService.testBotService.calculateChoiceRegionFromHand()
-            //if (newCurrentPlayerPlayerType == PlayerType.TOURNAMENT_BOT)
-               // rootService.tournamentBotService.calculateChoiceRegionFromHand()
-
     }
 
     /**
