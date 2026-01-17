@@ -76,7 +76,6 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
             }
             else {
                 rootService.gameService.nextPlayer()
-                rootService.gameService.drawSanctuary()
             }
         }
     }
