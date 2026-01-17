@@ -2,6 +2,9 @@ package service.bot
 
 import entity.Game
 
+/**
+ * object for the bot with random choices
+ */
 object EasyBotStrategy : BotStrategy {
 
     /**

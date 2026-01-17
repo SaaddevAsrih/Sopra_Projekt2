@@ -10,6 +10,7 @@ import entity.*
 /**
  * @property module so that [SnapshotOfGame] is being serialized as [Game] and [SanctuaryCard] as [RegionCard].
  * @property format connects the [module] to the Json operations.
+ * @param rootService the current RootService
  */
 class PlayerActionService(private val rootService: RootService): AbstractRefreshingService() {
 
