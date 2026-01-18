@@ -1,5 +1,9 @@
 package gui
 
+import entity.Player
+import entity.RegionCard
+import entity.CardLoaderNew
+import entity.SanctuaryCard
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.components.container.CardStack
@@ -32,7 +36,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         text= "save",
         font = Font(size = 25,
             fontWeight = Font.FontWeight.BOLD),
-        visual= ColorVisual.YELLOW.apply { style.borderRadius= BorderRadius(18.0) }
+        visual= ColorVisual.WHITE.apply { style.borderRadius= BorderRadius(18.0) }
     )
 
     val seeAllTableButton = Button(
@@ -53,6 +57,21 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         rows = 2,
         columns = 4,
         spacing = 5
+    )
+
+    /**
+     * Visualization of the player's sanctuary cards
+     */
+    /**
+     * Visualization of the player's sanctuary cards
+     */
+    val sanctuaryGrid = LinearLayout<CardView>(
+        posX = 1500,
+        posY = 650,
+        height = 145,
+        width = 400,
+        spacing = 5,
+        alignment = Alignment.CENTER_LEFT
     )
     /**
      * Visualization for Player's hand
@@ -122,69 +141,199 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         visual = ImageVisual("rightArrow.jpg", 241, 184).apply { style.cursor = Cursor.POINTER }
     )
 
-    init {
-        addComponents(saveButton,seeAllTableButton, playerHand,grid,regionCardsStack,
-            sanctuaryCardsStack,tableCards, undoButton, redoButton)
+    private val cardImageLoader = CardImageLoader()
 
-        // Add sample cards for visualization
-        addSampleCards()
+
+
+    init {
+        addComponents(saveButton, seeAllTableButton, playerHand, grid, sanctuaryGrid, regionCardsStack,
+            sanctuaryCardsStack, tableCards, undoButton, redoButton)
     }
 
-    private fun addSampleCards() {
+    override fun refreshAfterGameStart() {
+        val game = rootService.currentGame
+        checkNotNull(game) { "No active game found." }
 
-        val cardImageLoader = CardImageLoader()
-        // Region Cards (Ids 0-67) - Add to Stack
-        for (i in 0..4) {
-            val card = createCard(i, cardImageLoader)
-            regionCardsStack.add(card)
+        val player = game.players[game.currentPlayer]
+
+        // Clear all components
+        playerHand.clear()
+        clearGrid(grid)
+        sanctuaryGrid.clear()
+        clearGrid(tableCards)
+        regionCardsStack.clear()
+        sanctuaryCardsStack.clear()
+
+        // Populate Player Hand
+        player.playerHand.forEach { card ->
+            val cardView = createCardView(card)
+            cardView.showFront()
+            playerHand.add(cardView)
         }
 
-        // Sanctuary Cards (Ids 68-112) - Add to Stack
-        for (i in 68..72) {
-            val card = createCard(i, cardImageLoader)
-            sanctuaryCardsStack.add(card)
+        // Populate Player Region Grid (Played Cards)
+        player.regionPile.forEachIndexed { index, card ->
+            val cardView = createCardView(card)
+            cardView.showFront()
+
+            // Played cards are eventually revealed
+            val col = index % 4
+            val row = index / 4
+             if (row < 2) {
+                grid[col, row] = cardView
+            }
         }
 
-        // Player Hand - Add some region cards
-        for (i in 10..12) {
-            val card = createCard(i, cardImageLoader)
-            playerHand.add(card)
+        // Populate Sanctuary Grid
+        player.sanctuaryPile.forEach { card ->
+            val cardView = createCardView(card)
+            cardView.showFront()
+            sanctuaryGrid.add(cardView)
         }
 
-        // Table Cards - Add some region cards
-        for (col in 0 until 4) {
-            val card = createCard(20 + col, cardImageLoader)
-            tableCards[col, 0] = card.apply { scale = 1.2 }
+        // Populate Draw Stacks
+        game.regionDrawPile.forEach { card ->
+            val cardView = createCardView(card)
+            cardView.showFront()
+
+            regionCardsStack.add(cardView)
         }
 
-        // Grid - Add various cards
-        var cardId = 30
-        for (row in 0 until 1) {
-            for (col in 0 until 4) {
-                if (cardId <= 112) {
-                    val card = createCard(cardId, cardImageLoader)
-                    grid[col, row] = card
-                    cardId++
-                }
+        game.sanctuaryDrawPile.forEach { card ->
+            val cardView = createCardView(card)
+            cardView.showFront()
+            sanctuaryCardsStack.add(cardView)
+        }
+
+        // Populate Table (Region Choice / River)
+        game.regionChoice.forEachIndexed { index, card ->
+            val cardView = createCardView(card)
+            cardView.showFront()
+            // TableCards is 4x2 grid.
+            val col = index % 4
+            val row = index / 4
+            tableCards[col, row] = cardView
+        }
+    }
+
+
+
+    override fun refreshAfterRoundStart() {
+        refreshAfterGameStart()
+    }
+
+    override fun refreshAfterNextTurn() {
+        refreshAfterGameStart()
+    }
+
+    override fun refreshAfterRegionCardPlayed(card: RegionCard, player: Player) {
+        val game = rootService.currentGame
+        checkNotNull(game) { "No active game found." }
+
+        // Only update if it is the current player's turn/view
+        if (player != game.players[game.currentPlayer]) return
+
+        val cardId = card.explorationTime - 1
+        val targetFrontVisual = cardImageLoader.getCardImage(cardId)
+
+        // Find existing card view in hand
+        var foundCardView: CardView? = null
+        for (component in playerHand.components) {
+            if (component.frontVisual == targetFrontVisual) {
+                foundCardView = component
+                break
+            }
+        }
+
+        if (foundCardView != null) {
+            playerHand.remove(foundCardView)
+            
+            // Show back (Face down until revealed)
+            foundCardView.showBack()
+            
+            val roundIndex = game.roundCounter - 1
+            if (roundIndex in 0..7) {
+                val col = roundIndex % 4
+                val row = roundIndex / 4
+                grid[col, row] = foundCardView
             }
         }
     }
 
-    private fun createCard(id: Int, cardImageLoader: CardImageLoader): CardView {
+    override fun refreshAfterSanctuaryPlaced(card: SanctuaryCard, player: Player) {
+        val game = rootService.currentGame
+        checkNotNull(game) { "No active game found." }
+        
+        if (player != game.players[game.currentPlayer]) return
+
+        val cardView = createCardView(card)
+        cardView.showFront()
+        
+        // Find next empty spot or append
+        sanctuaryGrid.add(cardView)
+    }
+
+    override fun refreshAfterRegionCardDrawn(card: RegionCard, player: Player) {
+         val game = rootService.currentGame
+        checkNotNull(game) { "No active game found." }
+        
+        if (player != game.players[game.currentPlayer]) return
+
+        val cardView = createCardView(card)
+        cardView.showFront()
+        playerHand.add(cardView)
+
+        val cardId = card.explorationTime - 1
+        val targetVisual = cardImageLoader.getCardImage(cardId)
+        
+        var foundInTable: CardView? = null
+
+        for (r in 0..<tableCards.rows) {
+            for (c in 0..<tableCards.columns) {
+                if (grid[c, r] == targetVisual) {
+                    foundInTable = grid[c, r]
+                }
+            }
+        }
+        foundInTable?.removeFromParent()
+    }
+
+    override fun refreshAfterRegionCardRevealed() {
+        val game = rootService.currentGame
+        checkNotNull(game) { "No active game found." }
+
+        val roundIndex = game.roundCounter - 1
+        if (roundIndex in 0..7) {
+            val col = roundIndex % 4
+            val row = roundIndex / 4
+            val cardView = grid[col, row]
+            cardView?.showFront()
+        }
+    }
+
+
+
+    private fun createCardView(card: SanctuaryCard): CardView {
+        val id = card.id
         val front = cardImageLoader.getCardImage(id)
         val isSanctuary = cardImageLoader.isSanctuary(id)
         val back = cardImageLoader.getBackside(isSanctuary)
+        return CardView(height = 145, width = 95, front = front, back = back)
+    }
 
-        return if (id in 0..67) CardView(
-            height = 120,
-            width = 120,
-            front = front,
-            back = back
-        ).apply { this.showFront()} else CardView(
-            height = 145,
-            width = 95,
-            front = front,
-            back = back
-        ).apply { this.showFront() }
+    private fun createCardView(card: RegionCard): CardView {
+        val id = card.explorationTime - 1
+        val front = cardImageLoader.getCardImage(id)
+        val isSanctuary = cardImageLoader.isSanctuary(id)
+        val back = cardImageLoader.getBackside(isSanctuary)
+        return CardView(height = 150, width = 150, front = front, back = back)
+    }
+
+    private fun clearGrid(grid: GridPane<CardView>) {
+        for (col in 0 until grid.columns) {
+            for (row in 0 until grid.rows) {
+                grid[col, row] = null
+            }
+        }
     }
 }

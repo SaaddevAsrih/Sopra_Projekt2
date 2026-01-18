@@ -13,6 +13,7 @@ import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.core.MenuScene
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
+import tools.aqua.bgw.visual.ImageVisual
 
 /**
  * scene displayed when the program starts.
@@ -26,29 +27,33 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
     val buttonFont = Font(size = 20)
 
 
-    val titleLabel = Label(
-        posX = 0, posY = 100,
-        width = 1920, height = 100,
-        text = "Faraway",
-        font = titleFont,
-        alignment = Alignment.CENTER
-    )
-
-
     val p1Input = TextField(
-        posX = 710, posY = 350,
-        width = 400, height = 60,
+        posX = 710, posY = 250,
+        width = 400, height = 50,
         prompt = "Enter player name here"
     )
 
     val botToggle = ToggleButton(
-        posX = 1130, posY = 350,
-        width = 80, height = 60,
-        text = "bot"
+        posX = 1150, posY = 250,
+        width = 80, height = 50
+    )
+    val hardToggle = ToggleButton(
+        posX = 1250, posY = 250,
+        width = 80, height = 50
+    )
+    val easyLabel = Label(
+        posX = 1130, posY = 190,
+        width = 80, height = 50,
+        visual = ImageVisual("easy.png")
+    )
+    val hardLabel = Label(
+        posX = 1230, posY = 190,
+        width = 80, height = 50,
+        visual = ImageVisual("hard.png")
     )
 
     val addPlayerButton = Button(
-        posX = 860, posY = 430,
+        posX = 860, posY = 315,
         width = 200, height = 50,
         text = "+ Add player",
         font = buttonFont
@@ -58,7 +63,7 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
 
 
     val startButton = Button(
-        posX = 810, posY = 600,
+        posX = 810, posY = 800,
         width = 300, height = 80,
         text = "Start Game",
         font = Font(size = 30)
@@ -67,7 +72,7 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
     }
 
     val loadButton = Button(
-        posX = 810, posY = 700,
+        posX = 810, posY = 900,
         width = 300, height = 80,
         text = "Load Game",
         font = Font(size = 30)
@@ -126,21 +131,27 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
 
 
 
-    private val playerInputs = mutableListOf<Pair<TextField, ToggleButton>>()
+    private val playerInputs = mutableListOf<Triple<TextField, ToggleButton, ToggleButton>>()
     private val maxPlayers= 6
-    private val inputYSTART = 350
-    private val inputYOffset = 80
+    private val inputYSTART = 250
+    private val inputYOffset = 65
 
     init {
-        background = ColorVisual(255, 255, 255)
+        background = ImageVisual("GameBackground.png")
         opacity = 1.0
 
 
-        playerInputs.add(p1Input to botToggle)
+        playerInputs.add(Triple(p1Input, botToggle, hardToggle))
+
+        botToggle.onMouseClicked = {
+            if (botToggle.isSelected) hardToggle.isSelected = false
+        }
+        hardToggle.onMouseClicked = {
+            if (hardToggle.isSelected) botToggle.isSelected = false
+        }
 
         addComponents(
-            titleLabel,
-            p1Input, botToggle, addPlayerButton,
+            p1Input, botToggle, hardToggle, hardLabel, easyLabel, addPlayerButton,
             startButton, loadButton,
             networkLabel, networkToggle,
             randomOrderLabel, randomOrderToggle,
@@ -157,10 +168,14 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
 
             // Collect Players
             val players = mutableListOf<Player>()
-            for ((input, toggle) in playerInputs) {
+            for ((input, easyToggle, hardToggle) in playerInputs) {
                 val name = input.text.trim()
                 if (name.isNotEmpty()) {
-                    val type = if (toggle.isSelected) PlayerType.TEST_BOT else PlayerType.HOTSEAT
+                    val type = when {
+                        easyToggle.isSelected -> PlayerType.EASY_BOT
+                        hardToggle.isSelected -> PlayerType.HARD_BOT
+                        else -> PlayerType.HOTSEAT
+                    }
                     players.add(Player(name, type))
                 }
             }
@@ -188,20 +203,30 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
 
         val nameInput = TextField(
             posX = 710, posY = newY,
-            width = 400, height = 60,
+            width = 400, height = 50,
             prompt = "Enter player name here"
         )
 
         val botToggle = ToggleButton(
-            posX = 1130, posY = newY,
-            width = 80, height = 60,
-            text = ""
+            posX = 1150, posY = newY,
+            width = 80, height = 50
+        )
+        val hardToggle = ToggleButton(
+            posX = 1250, posY = newY,
+            width = 80, height = 50
         )
 
-        addComponents(nameInput, botToggle)
-        playerInputs.add(nameInput to botToggle)
+        botToggle.onMouseClicked = {
+            if (botToggle.isSelected) hardToggle.isSelected = false
+        }
+        hardToggle.onMouseClicked = {
+            if (hardToggle.isSelected) botToggle.isSelected = false
+        }
+
+        addComponents(nameInput, botToggle, hardToggle)
+        playerInputs.add(Triple(nameInput, botToggle, hardToggle))
 
 
-        addPlayerButton.posY = (newY + 80).toDouble()
+        addPlayerButton.posY = (newY + inputYOffset).toDouble()
     }
 }
