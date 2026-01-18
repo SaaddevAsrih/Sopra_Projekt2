@@ -11,7 +11,6 @@ enum class PlayerType {
     HOTSEAT,
     ONLINE,
     EASY_BOT,
-    HARD_BOT,
-    HAARD_BOT,
-    HAAARD_BOT
+    HARD_BOT
+   
 }
