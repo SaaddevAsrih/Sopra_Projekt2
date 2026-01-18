@@ -1,5 +1,8 @@
 package entity
 
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+
 /**
  * [Game] represents the game, the class inherits from [SnapshotOfGame].
  *
@@ -16,12 +19,15 @@ package entity
  * @property redoStack is used to restore moves, it is empty at the beginning.
  * @property undoStack is used to reverse moves, it is empty at the beginning.
  */
-class Game(players : List<Player>,
-           hotSeat : Boolean,
-           advancedMode : Boolean,
-           randomOrder : Boolean) :
-           SnapshotOfGame(players, hotSeat, advancedMode, randomOrder)
-{
-    val redoStack : MutableList<SnapshotOfGame> = mutableListOf()
-    val undoStack : MutableList<SnapshotOfGame> = mutableListOf()
+@Serializable
+class Game(override val players : List<Player>,
+           override val hotSeat : Boolean,
+           override val advancedMode : Boolean,
+           override val randomOrder : Boolean) :
+           SnapshotOfGame()
+    {
+    @Transient
+    val redoStack: MutableList<SnapshotOfGame> = mutableListOf()
+    @Transient
+    val undoStack: MutableList<SnapshotOfGame> = mutableListOf()
 }

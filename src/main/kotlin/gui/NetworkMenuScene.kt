@@ -7,6 +7,7 @@ import tools.aqua.bgw.core.MenuScene
 import tools.aqua.bgw.style.BorderRadius
 import tools.aqua.bgw.util.*
 import tools.aqua.bgw.visual.ColorVisual
+import tools.aqua.bgw.visual.ImageVisual
 
 /**
  * scene displayed before the online game starts.
@@ -87,6 +88,8 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
         )
 
         init {
+            background = ImageVisual("GameBackground.png")
+            opacity = 1.0
             addComponents(
                 sessionIdInput, joinButton,
                 hostGameButton, playerListLabel,

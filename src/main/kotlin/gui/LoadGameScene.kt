@@ -9,6 +9,7 @@ import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.core.MenuScene
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
+import tools.aqua.bgw.visual.ImageVisual
 
 /**
  * scene displayed when a player want to load an existing game.
@@ -16,9 +17,9 @@ import tools.aqua.bgw.visual.ColorVisual
  * @param rootService The central service.
  */
 class LoadGameScene(val rootService: RootService) : MenuScene(1920,1080), Refreshable {
-    val titleFont = Font(size = 80, color = Color(0xDC143C), family = "Arial")
+    val titleFont = Font(size = 80, color = Color(0x430354), family = "Arial")
     val titleLabel = Label(
-        posX = 0, posY = 100,
+        posX = 0, posY = 0,
         width = 1920, height = 100,
         text = "Existing Games",
         font = titleFont,
@@ -52,7 +53,7 @@ class LoadGameScene(val rootService: RootService) : MenuScene(1920,1080), Refres
         visual = ColorVisual.WHITE
     }
     init {
-        background = ColorVisual(255, 255, 255)
+        background = ImageVisual("GameBackground.png")
         opacity = 1.0
         addComponents(backToMenuSceneButton,closeButton,loadButton,titleLabel)}
 }

@@ -1,5 +1,7 @@
 package entity
 
+import kotlinx.serialization.Serializable
+
 /**
  * represents a region card in Faraway.
  *
@@ -19,18 +21,18 @@ package entity
  * @param prerequisite
  * @property prerequisite
  */
-class RegionCard(night : Boolean,
-                 questScore : Int,
-                 clue : Boolean,
-                 color : Color,
-                 wonder : Wonder,
-                 requirementsNight : Boolean,
-                 requirementsClue : Boolean,
-                 requirementsQuartet : Boolean,
-                 requirementsWonder : List<Wonder>,
-                 requirementsColor : List<Color>,
-                 val explorationTime : Int,
-                 val prerequisite : List<Wonder>) :
-                 SanctuaryCard(night, questScore, clue, color, wonder,
-                     requirementsNight, requirementsClue, requirementsQuartet,
-                     requirementsWonder, requirementsColor)
+
+@Serializable
+class RegionCard(val night: Boolean,
+                val questScore: Int,
+                val clue: Boolean,
+                val color: Color,
+                val wonder: Wonder,
+                val requirementsNight: Boolean,
+                val requirementsClue: Boolean,
+                val requirementsQuartet: Boolean,
+                val requirementsWonder: List<Wonder>,
+                val requirementsColor: List<Color>,
+                val explorationTime: Int,
+                val prerequisite: List<Wonder>
+)
