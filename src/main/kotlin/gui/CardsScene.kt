@@ -15,13 +15,7 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
-/**
- * Scene to show the cards
- * @param rootService represents the current RootService
- */
 class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 1080), Refreshable {
-
-    private val cardImageLoader = CardImageLoader()
 
     val backButton = Button(
         posX = 1880, posY = 0,
@@ -35,11 +29,15 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         posX = 1200, posY = 250, width = 700, height = 150,
         visual = ColorVisual.TRANSPARENT, alignment = Alignment.CENTER
     )
+
+
     // Sanctuary Card Stacks
     val sanctuaryCards2 = LinearLayout<CardView>(
         posX = 1200, posY = 700, width = 700, height = 150,
         visual = ColorVisual.TRANSPARENT, alignment = Alignment.CENTER
     )
+
+
 
     // Player 1
     val p1CollectedCards = LinearLayout<CardView>(
@@ -171,7 +169,7 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         players.forEachIndexed { index, player ->
             if (index < playerNameLabels.size) {
                 playerNameLabels[index].text = player.name
-
+                
                 for (card in player.playerHand) {
                     val cardView = createCardView(card)
                     cardView.showFront()
@@ -196,7 +194,7 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
 
         // Setup Sanctuary Draw Pile (show bottom 5 cards)
         sanctuaryCards2.clear()
-
+        
         val pileSize = game.sanctuaryDrawPile.size
         for (i in (pileSize - 5) until pileSize) {
             if (i >= 0) {
@@ -208,7 +206,7 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         }
 
     }
-
+    
     override fun refreshAfterRegionCardPlayed(card: RegionCard, player: Player) {
         val game = rootService.currentGame
         checkNotNull(game) { "No active game found." }
@@ -234,19 +232,20 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         // Find the specific card view in this player's hand
         var foundCardView: CardView? = null
         for (component in handLayout.components) {
-            if (component.frontVisual == targetFrontVisual) {
-                foundCardView = component
-                break
-            }
+                if (component.frontVisual == targetFrontVisual) {
+                    foundCardView = component
+                    break
+                }
         }
 
         if (foundCardView != null) {
+            println("hello")
             // Remove from hand
             handLayout.remove(foundCardView)
-
+            
             // Flip to back (covered)
             foundCardView.showBack()
-
+            
             // Add to grid
             // Grid is 4x2.
             // Calculate position. Round 1 -> index 0 (0,0). Round 5 -> index 4 (0,1).
@@ -268,7 +267,7 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
             val playerCollectedLayouts = listOf(
                 p1CollectedCards, p2CollectedCards, p3CollectedCards, p4CollectedCards, p5CollectedCards,
                 p6CollectedCards)
-
+            
             if (playerIndex < playerCollectedLayouts.size) {
                 val cardView = createCardView(card)
                 cardView.showFront()
@@ -283,13 +282,13 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
 
         val playerIndex = game.players.indexOf(player)
         if (playerIndex != -1) {
-            val playerHandLayouts = listOf(
+             val playerHandLayouts = listOf(
                 p1HandLayout, p2HandLayout, p3HandLayout, p4HandLayout, p5HandLayout, p6HandLayout
             )
             if (playerIndex < playerHandLayouts.size) {
-                val cardView = createCardView(card)
-                cardView.showFront()
-                playerHandLayouts[playerIndex].add(cardView)
+                 val cardView = createCardView(card)
+                 cardView.showFront()
+                 playerHandLayouts[playerIndex].add(cardView)
             }
         }
     }
@@ -304,7 +303,7 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
 
         // The cards for the current round are at index = roundCounter - 1
         val roundIndex = game.roundCounter - 1
-
+        
         if (roundIndex in 0..7) {
             val col = roundIndex % 4
             val row = roundIndex / 4
@@ -316,12 +315,27 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         }
     }
 
+    override fun refreshAfterUndo() {
+        refreshAfterGameStart()
+    }
+
+    override fun refreshAfterRedo() {
+        refreshAfterGameStart()
+    }
+
+    override fun refreshAfterGameLoad() {
+        refreshAfterGameStart()
+    }
+
+    private val cardImageLoader = CardImageLoader()
+
+
     private fun createCardView(card: entity.SanctuaryCard): CardView {
         val id = card.id
         val front = cardImageLoader.getCardImage(id)
         val isSanctuary = cardImageLoader.isSanctuary(id)
         val back = cardImageLoader.getBackside(isSanctuary)
-        return CardView(height = 130, width = 130, front = front, back = back)
+        return CardView(height = 145, width = 95, front = front, back = back)
     }
 
     private fun createCardView(card: RegionCard): CardView {
@@ -337,7 +351,9 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         opacity = 1.0
         addComponents(
             backButton,
-            regionCardsStack1, sanctuaryCards2,
+            regionCardsStack1,
+            sanctuaryCards2,
+
             p1CollectedCards, p1PlayedCards, p1HandLayout, p1NameLabel,
             p2CollectedCards, p2PlayedCards, p2HandLayout, p2NameLabel,
             p3CollectedCards, p3PlayedCards, p3HandLayout, p3NameLabel,

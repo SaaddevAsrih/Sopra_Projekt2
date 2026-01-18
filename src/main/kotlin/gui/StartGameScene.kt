@@ -22,7 +22,6 @@ import tools.aqua.bgw.visual.ImageVisual
  */
 class StartGameScene (private val rootService: RootService): MenuScene(1920,1080), Refreshable {
 
-    val titleFont = Font(size = 80, color = Color(0xDC143C), family = "Arial") // Red
     val labelFont = Font(size = 20, color = Color(0x000000))
     val buttonFont = Font(size = 20)
 

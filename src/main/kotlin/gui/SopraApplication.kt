@@ -3,7 +3,6 @@ package gui
 import service.Refreshable
 import tools.aqua.bgw.core.BoardGameApplication
 import service.RootService
-import tools.aqua.bgw.core.BoardGameScene
 
 /**
  * Represents the main application for the SoPra board game.
@@ -19,7 +18,7 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
     /**
      * The main game scene displayed in the application.
      */
-    private val gameScene: GameScene = GameScene(rootService).apply { seeAllTableButton.onMouseClicked={
+    private val gameScene: GameScene = GameScene(rootService).apply { seeAllCardsButton.onMouseClicked={
         this@SopraApplication.showGameScene(cardsScene)
     } }
     private val startGameScene: StartGameScene= StartGameScene(rootService).apply {

@@ -38,7 +38,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         visual= ColorVisual.WHITE.apply { style.borderRadius= BorderRadius(18.0) }
     )
 
-    val seeAllTableButton = Button(
+    val seeAllCardsButton = Button(
         posX = 1650,
         posY = 1000,
         width = 250,
@@ -52,10 +52,10 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
      */
     val grid = GridPane<CardView>(
         posX = 960,
-        posY = 800,
+        posY = 690,
         rows = 2,
         columns = 4,
-        spacing = 5
+        spacing = 5,
     )
 
     /**
@@ -64,7 +64,19 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
     /**
      * Visualization of the player's sanctuary cards
      */
-    val sanctuaryGrid = LinearLayout<CardView>(
+    val sanctuaryCards = LinearLayout<CardView>(
+        posX = 400,
+        posY = 650,
+        height = 145,
+        width = 400,
+        spacing = 5,
+        alignment = Alignment.CENTER_LEFT
+    )
+
+    /**
+     * Visualization of the sanctuary cards to choose from
+     */
+    val sanctuaryChoice = LinearLayout<CardView>(
         posX = 1500,
         posY = 650,
         height = 145,
@@ -145,10 +157,35 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
 
 
     init {
+
         background = ImageVisual("Gameback.png")
         opacity = 1.0
-        addComponents(saveButton, seeAllTableButton, playerHand, grid, sanctuaryGrid, regionCardsStack,
-            sanctuaryCardsStack, tableCards, undoButton, redoButton)
+        addComponents(saveButton, seeAllCardsButton, playerHand, grid, sanctuaryCards, regionCardsStack,
+            sanctuaryCardsStack, tableCards, undoButton, redoButton, sanctuaryChoice)
+
+        saveButton.onMouseClicked = {
+            rootService.playerActionService.save()
+        }
+        undoButton.onMouseClicked = {
+            rootService.playerActionService.undo()
+        }
+        redoButton.onMouseClicked = {
+            rootService.playerActionService.redo()
+        }
+
+        // Drag and Drop Logic
+        grid.dropAcceptor = { dragEvent ->
+            dragEvent.draggedComponent is CardView
+        }
+
+        grid.onDragDropped = { dragEvent ->
+            val draggedCard = dragEvent.draggedComponent as CardView
+            val index = playerHand.components.indexOf(draggedCard)
+            
+            if (index != -1) {
+                rootService.playerActionService.playRegionFromHand(index)
+            }
+        }
     }
 
     override fun refreshAfterGameStart() {
@@ -159,8 +196,9 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
 
         // Clear all components
         playerHand.clear()
-        clearGrid(grid)
-        sanctuaryGrid.clear()
+        clearGrid(grid, true)
+        sanctuaryCards.clear()
+        sanctuaryChoice.clear()
         clearGrid(tableCards)
         regionCardsStack.clear()
         sanctuaryCardsStack.clear()
@@ -169,6 +207,12 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         player.playerHand.forEach { card ->
             val cardView = createCardView(card)
             cardView.showFront()
+            cardView.isDraggable = true
+            cardView.onDragGestureEnded = { _, success ->
+                if (success) {
+                    cardView.isDraggable = false
+                }
+            }
             playerHand.add(cardView)
         }
 
@@ -180,7 +224,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
             // Played cards are eventually revealed
             val col = index % 4
             val row = index / 4
-            if (row < 2) {
+             if (row < 2) {
                 grid[col, row] = cardView
             }
         }
@@ -189,7 +233,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         player.sanctuaryPile.forEach { card ->
             val cardView = createCardView(card)
             cardView.showFront()
-            sanctuaryGrid.add(cardView)
+            sanctuaryCards.add(cardView)
         }
 
         // Populate Draw Stacks
@@ -215,6 +259,18 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
             val row = index / 4
             tableCards[col, row] = cardView
         }
+
+        // Repopulate Sanctuary Choice if pending
+        if (player.sanctuaryChoice.isNotEmpty()) {
+            player.sanctuaryChoice.forEachIndexed { index, card ->
+                val cardView = createCardView(card)
+                cardView.showFront()
+                cardView.onMouseClicked = {
+                    rootService.playerActionService.chooseSanctuary(index)
+                }
+                sanctuaryChoice.add(cardView)
+            }
+        }
     }
 
 
@@ -223,7 +279,26 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         refreshAfterGameStart()
     }
 
+    override fun refreshAfterSanctuaryDrawn() {
+        val game = rootService.currentGame
+        checkNotNull(game) { "No active game found." }
+
+        val player = game.players[game.currentPlayer]
+
+        sanctuaryChoice.clear()
+
+        player.sanctuaryChoice.forEachIndexed { index, card ->
+            val cardView = createCardView(card)
+            cardView.showFront()
+            cardView.onMouseClicked = {
+                rootService.playerActionService.chooseSanctuary(index)
+            }
+            sanctuaryChoice.add(cardView)
+        }
+    }
+
     override fun refreshAfterNextTurn() {
+
         refreshAfterGameStart()
     }
 
@@ -248,10 +323,10 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
 
         if (foundCardView != null) {
             playerHand.remove(foundCardView)
-
+            
             // Show back (Face down until revealed)
             foundCardView.showBack()
-
+            
             val roundIndex = game.roundCounter - 1
             if (roundIndex in 0..7) {
                 val col = roundIndex % 4
@@ -264,29 +339,38 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
     override fun refreshAfterSanctuaryPlaced(card: SanctuaryCard, player: Player) {
         val game = rootService.currentGame
         checkNotNull(game) { "No active game found." }
-
+        
         if (player != game.players[game.currentPlayer]) return
 
         val cardView = createCardView(card)
         cardView.showFront()
-
+        
         // Find next empty spot or append
-        sanctuaryGrid.add(cardView)
+        sanctuaryCards.add(cardView)
+
+        // Clear the choice view
+        sanctuaryChoice.clear()
     }
 
     override fun refreshAfterRegionCardDrawn(card: RegionCard, player: Player) {
-        val game = rootService.currentGame
+         val game = rootService.currentGame
         checkNotNull(game) { "No active game found." }
-
+        
         if (player != game.players[game.currentPlayer]) return
 
         val cardView = createCardView(card)
         cardView.showFront()
+        cardView.isDraggable = true
+        cardView.onDragGestureEnded = { _, success ->
+            if (success) {
+                cardView.isDraggable = false
+            }
+        }
         playerHand.add(cardView)
 
         val cardId = card.explorationTime - 1
         val targetVisual = cardImageLoader.getCardImage(cardId)
-
+        
         var foundInTable: CardView? = null
 
         for (r in 0..<tableCards.rows) {
@@ -312,6 +396,18 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         }
     }
 
+    override fun refreshAfterUndo() {
+        refreshAfterGameStart()
+    }
+
+    override fun refreshAfterRedo() {
+        refreshAfterGameStart()
+    }
+
+    override fun refreshAfterGameLoad() {
+        refreshAfterGameStart()
+    }
+
 
 
     private fun createCardView(card: SanctuaryCard): CardView {
@@ -330,10 +426,22 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         return CardView(height = 150, width = 150, front = front, back = back)
     }
 
-    private fun clearGrid(grid: GridPane<CardView>) {
+    private fun createPlaceholderCardView(): CardView {
+        return CardView(
+            height = 150, width = 150,
+            front = ColorVisual.TRANSPARENT,
+            back = ColorVisual.TRANSPARENT
+        )
+    }
+
+    private fun clearGrid(grid: GridPane<CardView>, fill: Boolean = false) {
         for (col in 0 until grid.columns) {
             for (row in 0 until grid.rows) {
-                grid[col, row] = null
+                if (fill) {
+                    grid[col, row] = createPlaceholderCardView()
+                } else {
+                    grid[col, row] = null
+                }
             }
         }
     }

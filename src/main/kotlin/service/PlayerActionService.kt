@@ -10,7 +10,6 @@ import entity.*
 /**
  * @property module so that [SnapshotOfGame] is being serialized as [Game] and [SanctuaryCard] as [RegionCard].
  * @property format connects the [module] to the Json operations.
- * @param rootService the current RootService
  */
 class PlayerActionService(private val rootService: RootService): AbstractRefreshingService() {
 
@@ -185,9 +184,13 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
 
         if (everyPlayerPlayed) {
             rootService.gameService.determinePlayerOrder()
-            rootService.gameService.nextPlayer()
+            
+            // Set the first player in the new order as current
+            val game = rootService.currentGame!!
+             game.currentPlayer = game.playOrder[0]
+             onAllRefreshables { refreshAfterNextTurn() }
+
             rootService.gameService.drawSanctuary()
-            onAllRefreshables { refreshAfterRegionCardRevealed() }
         }
         else{
             rootService.gameService.nextPlayer()

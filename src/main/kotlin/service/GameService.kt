@@ -59,6 +59,10 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         // create GameBoard
         rootService.currentGame = game
         this.createBoard()
+        this.determinePlayerOrder()
+        game.currentPlayer = game.playOrder[0]
+
+
 
         // distribute hand cards
         var handSize = 3
@@ -85,9 +89,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         // if the first player is a bot
         //val currentPlayer = game.players[game.currentPlayer]
         //if (currentPlayer.playerType == PlayerType.TEST_BOT)
-            //rootService.testBotService.calculateChoiceRegionFromHand()
+        //rootService.testBotService.calculateChoiceRegionFromHand()
         //if (currentPlayer.playerType == PlayerType.TOURNAMENT_BOT)
-            //rootService.tournamentBotService.calculateChoiceRegionFromHand()
+        //rootService.tournamentBotService.calculateChoiceRegionFromHand()
     }
 
     /**
