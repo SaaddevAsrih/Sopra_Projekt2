@@ -95,7 +95,7 @@ class EasyBotStrategyTest {
      */
     @Test
     fun calculateChoiceSanctuaryTest(){
-        val index = EasyBotStrategy.calculateChoiceSanctuary(currentGame)
+        val index = EasyBotStrategy.calculateChoiceSanctuary(currentGame, playerActionService.format)
         assert(index in currentPlayer.sanctuaryChoice.indices)
     }
 
@@ -104,7 +104,7 @@ class EasyBotStrategyTest {
      */
     @Test
     fun calculateChoiceRegionFromTableTest(){
-        val index = EasyBotStrategy.calculateChoiceRegionFromTable(currentGame)
+        val index = EasyBotStrategy.calculateChoiceRegionFromTable(currentGame, playerActionService.format)
         assert(index in currentGame.regionChoice.indices)
     }
 
@@ -113,7 +113,7 @@ class EasyBotStrategyTest {
      */
     @Test
     fun calculateChoiceRegionFromHandTest(){
-        val index = EasyBotStrategy.calculateChoiceRegionFromHand(currentGame)
+        val index = EasyBotStrategy.calculateChoiceRegionFromHand(currentGame, playerActionService.format)
         assert(index in currentPlayer.playerHand.indices)
     }
 }
