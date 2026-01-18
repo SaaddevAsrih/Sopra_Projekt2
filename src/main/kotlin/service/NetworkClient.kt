@@ -23,7 +23,7 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
     var sessionID: String? = null
 
     /** the name of the opponent player; can be null if no message from the opponent received yet */
-    var otherPlayersNames: List<String>? = null
+    var otherPlayersNames: MutableList<String>? = null
 
     /**  */
     override fun onCreateGameResponse(response: CreateGameResponse) {
@@ -62,8 +62,7 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
             check(networkService.connectionState == ConnectionState.WAITING_FOR_GUEST )
             { "not awaiting any guests."}
 
-            otherPlayersNames // = notification.sender
-            networkService.sendInitMessage(playerName, listOf(notification.sender))
+            otherPlayersNames?.add(notification.sender)
         }
     }
 
