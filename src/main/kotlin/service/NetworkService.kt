@@ -185,6 +185,13 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
 
         val regionIds = mutableListOf<Int>()
+
+        // Add Table Cards first so Client can extract them
+        for (card in game.regionChoice) {
+            regionIds.add(allRegions.indexOf(card))
+        }
+
+        // Add Draw Pile Cards
         for (card in game.regionDrawPile) {
             regionIds.add(allRegions.indexOf(card))
         }
