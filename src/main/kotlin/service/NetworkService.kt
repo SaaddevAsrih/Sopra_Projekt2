@@ -195,7 +195,11 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         if (game.advancedMode) {
             updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
         } else {
+            if (game.players[game.currentPlayer].playerType != PlayerType.ONLINE) {
             updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+            } else {
+                updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+            }
         }
         client?.sendGameActionMessage(message)
     }
@@ -258,7 +262,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         if (game.advancedMode) {
             updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
         } else {
-            if (game.players[game.currentPlayer].playerType == PlayerType.HOTSEAT) {
+            if (game.players[game.currentPlayer].playerType != PlayerType.ONLINE) {
                 updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
             } else {
                 updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
@@ -284,14 +288,22 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     fun sendSelectedStartingHandMessage(selectedCardIds: List<Int>) {
         check(connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS)
         client?.sendGameActionMessage(SelectedStartingHandMessage(selectedCardIds))
+        val game = rootService.currentGame
+        checkNotNull(game)
+        if (game.players[game.currentPlayer].playerType != PlayerType.ONLINE) {
         updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+        } else {
+            updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+        }
     }
 
     /**
      * Sends the selected region card to the opponent and updates the state.
      */
     fun sendSelectedRegionCardMessage(cardIndex: Int) {
-        check(connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD)
+        check(connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD ||
+                connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+        client?.sendGameActionMessage(SelectedRegionCardMessage(cardIndex))
         client?.sendGameActionMessage(SelectedRegionCardMessage(cardIndex))
 
         if (opponentSelectedRegion) {
@@ -332,6 +344,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         if (connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT) {
             updateConnectionState(ConnectionState.PLAYING_PHASE_TWO)
             opponentSelectedRegion = false // Reset
+        } else if (connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD) {
+            updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
         }
     }
 
@@ -368,6 +382,13 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         rootService.playerActionService.playRegionFromHand(message.selectedRegionCard)
         if (message.selectedSanctuaryCard != null) {
             rootService.playerActionService.chooseSanctuary(message.selectedSanctuaryCard!!)
+        }
+
+        val game = checkNotNull(rootService.currentGame) { "Game must be started" }
+        if (game.players[game.currentPlayer].playerType != PlayerType.ONLINE) {
+            updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+        } else {
+            updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
         }
 
     }
