@@ -258,6 +258,11 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
             val col = index % 4
             val row = index / 4
             tableCards[col, row] = cardView
+            
+            // Add click listener for drafting
+            cardView.onMouseClicked = {
+                rootService.playerActionService.chooseRegionFromTable(index)
+            }
         }
 
         // Repopulate Sanctuary Choice if pending
@@ -375,8 +380,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
 
         for (r in 0..<tableCards.rows) {
             for (c in 0..<tableCards.columns) {
-                if (grid[c, r] == targetVisual) {
-                    foundInTable = grid[c, r]
+                if (tableCards[c, r]?.frontVisual == targetVisual) {
+                    foundInTable = tableCards[c, r]
                 }
             }
         }

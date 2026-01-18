@@ -182,7 +182,11 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
             }
         }
 
+        onAllRefreshables { refreshAfterRegionCardPlayed(cardToPlay, currentPlayer) }
+
         if (everyPlayerPlayed) {
+            onAllRefreshables { refreshAfterRegionCardRevealed() }
+
             rootService.gameService.determinePlayerOrder()
             
             // Set the first player in the new order as current
@@ -194,7 +198,6 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         }
         else{
             rootService.gameService.nextPlayer()
-            onAllRefreshables { refreshAfterRegionCardPlayed(cardToPlay,currentPlayer) }
 
             //val newCurrentPlayerPlayerType = currentGame.players[currentGame.currentPlayer].playerType
             // if the next player is bot

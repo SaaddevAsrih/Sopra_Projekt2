@@ -226,35 +226,25 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         val handLayout = playerHandLayouts[playerIndex]
         val playedGrid = playerPlayedGrids[playerIndex]
 
-        val cardId = card.explorationTime - 1
-        val targetFrontVisual = cardImageLoader.getCardImage(cardId)
-
-        // Find the specific card view in this player's hand
-        var foundCardView: CardView? = null
-        for (component in handLayout.components) {
-                if (component.frontVisual == targetFrontVisual) {
-                    foundCardView = component
-                    break
-                }
+        // Rebuild Hand Layout to ensure it matches model
+        handLayout.clear()
+        for (handCard in player.playerHand) {
+            val cardView = createCardView(handCard)
+            cardView.showFront()
+            handLayout.add(cardView)
         }
 
-        if (foundCardView != null) {
-            println("hello")
-            // Remove from hand
-            handLayout.remove(foundCardView)
-            
-            // Flip to back (covered)
-            foundCardView.showBack()
-            
-            // Add to grid
-            // Grid is 4x2.
-            // Calculate position. Round 1 -> index 0 (0,0). Round 5 -> index 4 (0,1).
-            val roundIndex = game.roundCounter - 1
-            if (roundIndex in 0..7) {
-                val col = roundIndex % 4
-                val row = roundIndex / 4
-                playedGrid[col, row] = foundCardView
-            }
+        // Add played card to grid (Face Down)
+        val playedCardView = createCardView(card)
+        playedCardView.showBack()
+
+        // Grid is 4x2.
+        // Calculate position. Round 1 -> index 0 (0,0). Round 5 -> index 4 (0,1).
+        val roundIndex = game.roundCounter - 1
+        if (roundIndex in 0..7) {
+            val col = roundIndex % 4
+            val row = roundIndex / 4
+            playedGrid[col, row] = playedCardView
         }
     }
 
@@ -333,16 +323,14 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
     private fun createCardView(card: entity.SanctuaryCard): CardView {
         val id = card.id
         val front = cardImageLoader.getCardImage(id)
-        val isSanctuary = cardImageLoader.isSanctuary(id)
-        val back = cardImageLoader.getBackside(isSanctuary)
+        val back = ImageVisual("sanctuary-back.jpg", 95, 145)
         return CardView(height = 145, width = 95, front = front, back = back)
     }
 
     private fun createCardView(card: RegionCard): CardView {
         val id = card.explorationTime - 1
         val front = cardImageLoader.getCardImage(id)
-        val isSanctuary = cardImageLoader.isSanctuary(id)
-        val back = cardImageLoader.getBackside(isSanctuary)
+        val back = ImageVisual("region-back.jpg", 1139, 1139)
         return CardView(height = 130, width = 130, front = front, back = back)
     }
 

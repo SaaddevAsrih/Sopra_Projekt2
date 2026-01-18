@@ -431,6 +431,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         // Reset for new round
 
         for (player in game.players) {
+            player.oldDiscoveryTime = player.playedDiscoveryTime
             player.chosenRegionCard = false
             player.chosenSanctuary = false
             player.playedRegionCard = false
