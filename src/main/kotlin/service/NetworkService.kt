@@ -287,6 +287,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      */
     fun sendSelectedStartingHandMessage(selectedCardIds: List<Int>) {
         check(connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS)
+        require(selectedCardIds.size == 3) { "Must select exactly 3 cards for starting hand" }
         client?.sendGameActionMessage(SelectedStartingHandMessage(selectedCardIds))
         val game = rootService.currentGame
         checkNotNull(game)
