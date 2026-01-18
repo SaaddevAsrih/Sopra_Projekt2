@@ -20,9 +20,15 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
         val game = rootService.currentGame ?: return
         val currentPlayer = game.players[game.currentPlayer]
 
-        val strategy : BotStrategy = when (currentPlayer.playerType){
-            PlayerType.HARD_BOT -> HardBotStrategy
-            PlayerType.EASY_BOT -> EasyBotStrategy
+        if (!currentPlayer.playerType.name.contains("BOT")) return
+//nur debugging kann für prod raus
+        println("BOT TURN: ${currentPlayer.name} type=${currentPlayer.playerType}")
+
+        val strategy = when (currentPlayer.playerType) {
+            PlayerType.EASY_BOT  -> EasyBotStrategy
+            PlayerType.HARD_BOT  -> HardBotStrategy
+            PlayerType.HAARD_BOT -> HaardBotStrategy
+            PlayerType.HAAARD_BOT -> HaaardBotStrategy
             else -> return
         }
 
