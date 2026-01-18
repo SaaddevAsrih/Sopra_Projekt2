@@ -28,6 +28,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     // State tracking for synchronization
     private var opponentSelectedRegion: Boolean = false
 
+    /** Configuration for hosting a game */
+    var hostAdvancedMode: Boolean = false
+
+
     init {
         val (regions, sanctuaries) = CardLoaderNew.loadAllCards()
         allRegions = regions
@@ -132,11 +136,12 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         try {
             newClient.connect()
             this.client = newClient
+            updateConnectionState(ConnectionState.CONNECTED)
             return true
         } catch (_: Exception) {
             return false
         }
-        // evtl. hier direkt den Connection State auch Connected setzen
+
     }
 
     /**
@@ -150,16 +155,21 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      *
      * @throws IllegalStateException if [connectionState] != [ConnectionState.WAITING_FOR_GUEST]
      */
-    fun sendInitMessage(hostPlayerName: String, guestPlayerName: String) {
+    fun sendInitMessage(hostPlayerName: String, guestPlayerNames: List<String>) {
         check(connectionState == ConnectionState.WAITING_FOR_GUEST)
         { "currently not prepared to start a new hosted game." }
 
+        val allPlayers = mutableListOf<Player>()
+        allPlayers.add(Player(hostPlayerName, PlayerType.HOTSEAT))
+
+        for (guestName in guestPlayerNames) {
+            allPlayers.add(Player(guestName, PlayerType.ONLINE))
+        }
+
         rootService.gameService.startGame(
-            listOf(
-                Player(hostPlayerName, PlayerType.HOTSEAT),
-                Player(guestPlayerName, PlayerType.ONLINE)
-                // in unserem Spiel könnten es noch mehr Spieler sein
-            )
+            allPlayers.toList(),
+            advancedMode = hostAdvancedMode,
+            randomOrder = false
         )
         val game = rootService.currentGame
         checkNotNull(game) { "game should not be null right after starting it." }
@@ -217,28 +227,28 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
 
         // Determine correct Hotseat/Online player assignment
-        val player1 = Player(otherPlayerName, PlayerType.ONLINE)
-        val player2 = Player(playerName, PlayerType.HOTSEAT)
-        // hier können es auch wieder mehr als zwei Spieler sein, oder nicht
+        val allPlayers = mutableListOf<Player>()
 
-        // Setup initial hands based on message
-
+        // Use the order from the message to ensure consistent player order
         for ((name, cardIndices) in message.players) {
 
-            // Determine which player object corresponds to the name
-            val player = if (name == playerName) player2 else player1
+            val type = if (name == playerName) PlayerType.HOTSEAT else PlayerType.ONLINE
+            val player = Player(name, type)
 
+
+            // Setup initial hand
             player.playerHand.clear()
 
-            // Add cards to hand
+
             for (index in cardIndices) {
                 if (index in allRegions.indices) {
                     player.playerHand.add(allRegions[index])
                 }
             }
+            allPlayers.add(player)
         }
 
-        rootService.gameService.startGame(listOf(player1, player2)) // wieder mehr Spieler möglich
+        rootService.gameService.startGame(allPlayers, advancedMode = message.isAdvanced, randomOrder = false)
         val game = checkNotNull(rootService.currentGame) { "game should not be null right after starting it." }
 
         // Setup draw piles

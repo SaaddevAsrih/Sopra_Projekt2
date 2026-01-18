@@ -63,7 +63,7 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
             { "not awaiting any guests."}
 
             otherPlayersNames // = notification.sender
-            networkService.sendInitMessage(playerName, notification.sender)
+            networkService.sendInitMessage(playerName, listOf(notification.sender))
         }
     }
 
