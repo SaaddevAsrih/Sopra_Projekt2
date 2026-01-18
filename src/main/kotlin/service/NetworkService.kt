@@ -299,7 +299,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         check(connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD ||
                 connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
         client?.sendGameActionMessage(SelectedRegionCardMessage(cardIndex))
-        client?.sendGameActionMessage(SelectedRegionCardMessage(cardIndex))
+
 
         if (opponentSelectedRegion) {
             updateConnectionState(ConnectionState.PLAYING_PHASE_TWO)
@@ -312,7 +312,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     /**
      * Sends the Phase Two selection (Region + Sanctuary) to the opponent.
      */
-    fun sendPhase2Message(regionIndex: Int, sanctuaryIndex: Int?) {
+    fun sendPhase2Message(regionIndex: Int, sanctuaryIndex: Int) {
         check(connectionState == ConnectionState.PLAYING_PHASE_TWO)
         client?.sendGameActionMessage(
             PhaseTwoMessage(
@@ -382,9 +382,14 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      */
     fun onPhase2MessageReceived(message: PhaseTwoMessage) {
 
+
+        check(connectionState == ConnectionState.PLAYING_PHASE_TWO)
+
         rootService.playerActionService.playRegionFromHand(message.selectedRegionCard)
-        if (message.selectedSanctuaryCard != null) {
-            rootService.playerActionService.chooseSanctuary(message.selectedSanctuaryCard!!)
+
+        val sanctuaryCard = message.selectedSanctuaryCard
+        if (sanctuaryCard != null) {
+            rootService.playerActionService.chooseSanctuary(sanctuaryCard)
         }
 
         val game = checkNotNull(rootService.currentGame) { "Game must be started" }
