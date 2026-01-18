@@ -27,8 +27,7 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
         val strategy = when (currentPlayer.playerType) {
             PlayerType.EASY_BOT  -> EasyBotStrategy
             PlayerType.HARD_BOT  -> HardBotStrategy
-            PlayerType.HAARD_BOT -> HaardBotStrategy
-            PlayerType.HAAARD_BOT -> HaaardBotStrategy
+
             else -> return
         }
 
