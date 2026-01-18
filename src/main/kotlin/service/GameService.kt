@@ -73,7 +73,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         onAllRefreshables { refreshAfterGameStart() }
 
         val currentPlayer = game.players[game.currentPlayer]
-        if (currentPlayer.playerType == PlayerType.EASY_BOT || currentPlayer.playerType == PlayerType.HARD_BOT) {
+        if (currentPlayer.playerType.name.contains("BOT")) {
             rootService.botService.makeBotMove()
         }
     }
@@ -113,7 +113,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 }
             }
             onAllRefreshables { refreshAfterSanctuaryDrawn() }
-            if (currentPlayer.playerType == PlayerType.EASY_BOT || currentPlayer.playerType == PlayerType.HARD_BOT) {
+            if (currentPlayer.playerType.name.contains("BOT")) {
                 rootService.botService.makeBotMove()
             }
         } else {
@@ -125,7 +125,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                     nextPlayer()
                 }
             } else {
-                if (currentPlayer.playerType == PlayerType.EASY_BOT || currentPlayer.playerType == PlayerType.HARD_BOT) {
+                if (currentPlayer.playerType.name.contains("BOT")) {
                     rootService.botService.makeBotMove()
                 }
             }
@@ -387,7 +387,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         onAllRefreshables { refreshAfterRoundStart() }
 
         val currentPlayer = game.players[game.currentPlayer]
-        if (currentPlayer.playerType == PlayerType.EASY_BOT || currentPlayer.playerType == PlayerType.HARD_BOT) {
+        if (currentPlayer.playerType.name.contains("BOT")) {
             rootService.botService.makeBotMove()
         }
     }
@@ -427,7 +427,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             this.drawSanctuary()
         } else {
             val nextPlayerObj = currentGame.players[currentGame.currentPlayer]
-            if (nextPlayerObj.playerType == PlayerType.EASY_BOT || nextPlayerObj.playerType == PlayerType.HARD_BOT) {
+            if (nextPlayerObj.playerType.name.contains("BOT")) {
                 rootService.botService.makeBotMove()
             }
         }
