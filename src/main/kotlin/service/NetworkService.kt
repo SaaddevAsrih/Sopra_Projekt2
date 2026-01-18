@@ -368,9 +368,17 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                     }
                 }
             }
+            if (connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS) {
+                if (game.players[game.currentPlayer].playerType != PlayerType.ONLINE) {
+                    updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+                } else {
+                    updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+                }
+
+
+            }
         }
     }
-
     /**
      * Handles opponent's Phase Two actions (playing region and optional sanctuary).
      * Replicates moves locally via [PlayerActionService.playRegionFromHand] and [PlayerActionService.chooseSanctuary].
