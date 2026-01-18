@@ -2,7 +2,6 @@ package gui
 
 import entity.Player
 import entity.RegionCard
-import entity.CardLoaderNew
 import entity.SanctuaryCard
 import service.Refreshable
 import service.RootService
@@ -40,20 +39,20 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
     )
 
     val seeAllTableButton = Button(
-        posX = 1550,
-        posY = 960,
+        posX = 1650,
+        posY = 1000,
         width = 250,
         height = 80,
-        text = "See All Table",
+        text = "See All Cards",
         font = Font(size = 30),
-        visual = ColorVisual.CYAN.apply { style.borderRadius = BorderRadius(18.0) }
+        visual = ColorVisual.WHITE.apply { style.borderRadius = BorderRadius(18.0) }
     )
     /**
      * Visualization of the player's region cards
      */
     val grid = GridPane<CardView>(
         posX = 960,
-        posY = 650,
+        posY = 800,
         rows = 2,
         columns = 4,
         spacing = 5
@@ -90,8 +89,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
      * The stack that contains the region cards
      */
     val regionCardsStack: CardStack<CardView> = CardStack(
-        posX = 400,
-        posY = 400,
+        posX = 200,
+        posY = 450,
         height = 200,
         width = 130,
         visual = ColorVisual(0, 0, 0, 0)
@@ -100,7 +99,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
      * The stack that contains the sanctuary cards
      */
     val sanctuaryCardsStack: CardStack<CardView> = CardStack(
-        posX = 400,
+        posX = 200,
         posY = 200,
         height = 200,
         width = 130,
@@ -111,7 +110,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
      * Region cards from where the player will choose a card
      */
     val tableCards = GridPane<CardView>(
-        posX = 960,
+        posX = 980,
         posY = 200,
         layoutFromCenter = true,
         rows = 2,
@@ -146,6 +145,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
 
 
     init {
+        background = ImageVisual("Gameback.png")
+        opacity = 1.0
         addComponents(saveButton, seeAllTableButton, playerHand, grid, sanctuaryGrid, regionCardsStack,
             sanctuaryCardsStack, tableCards, undoButton, redoButton)
     }
@@ -179,7 +180,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
             // Played cards are eventually revealed
             val col = index % 4
             val row = index / 4
-             if (row < 2) {
+            if (row < 2) {
                 grid[col, row] = cardView
             }
         }
@@ -247,10 +248,10 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
 
         if (foundCardView != null) {
             playerHand.remove(foundCardView)
-            
+
             // Show back (Face down until revealed)
             foundCardView.showBack()
-            
+
             val roundIndex = game.roundCounter - 1
             if (roundIndex in 0..7) {
                 val col = roundIndex % 4
@@ -263,20 +264,20 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
     override fun refreshAfterSanctuaryPlaced(card: SanctuaryCard, player: Player) {
         val game = rootService.currentGame
         checkNotNull(game) { "No active game found." }
-        
+
         if (player != game.players[game.currentPlayer]) return
 
         val cardView = createCardView(card)
         cardView.showFront()
-        
+
         // Find next empty spot or append
         sanctuaryGrid.add(cardView)
     }
 
     override fun refreshAfterRegionCardDrawn(card: RegionCard, player: Player) {
-         val game = rootService.currentGame
+        val game = rootService.currentGame
         checkNotNull(game) { "No active game found." }
-        
+
         if (player != game.players[game.currentPlayer]) return
 
         val cardView = createCardView(card)
@@ -285,7 +286,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
 
         val cardId = card.explorationTime - 1
         val targetVisual = cardImageLoader.getCardImage(cardId)
-        
+
         var foundInTable: CardView? = null
 
         for (r in 0..<tableCards.rows) {
