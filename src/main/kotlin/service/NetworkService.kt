@@ -133,12 +133,11 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                 networkService = this
             )
 
-        try {
-            newClient.connect()
+         if (newClient.connect()) {
             this.client = newClient
             updateConnectionState(ConnectionState.CONNECTED)
             return true
-        } catch (_: Exception) {
+        } else {
             return false
         }
 
@@ -167,7 +166,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
 
         rootService.gameService.startGame(
-            allPlayers.toList(),
+            allPlayers,
             advancedMode = hostAdvancedMode,
             randomOrder = false
         )
@@ -342,14 +341,15 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val game = rootService.currentGame
         checkNotNull(game) { "Game must be started" }
 
-
+        // Find the card from the message ID
         val cardId = message.selectedCard
         require(cardId in allRegions.indices) { "Invalid region card ID" }
         val card = allRegions[cardId]
 
+        // Check if the card is on the table
+        require(card in game.regionChoice) { "Selected region card not found on table" }
 
         val tableIndex = game.regionChoice.indexOf(card)
-        require(tableIndex != -1) { "Selected region card not found on table" }
 
         rootService.playerActionService.chooseRegionFromTable(tableIndex)
 
@@ -411,8 +411,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         require(regionId in allRegions.indices) { "Invalid region card ID" }
         val regionCard = allRegions[regionId]
 
+        // Check if card is in hand
+        require(regionCard in player.playerHand) { "Selected region card not found in player hand" }
         val handIndex = player.playerHand.indexOf(regionCard)
-        require(handIndex != -1) { "Selected region card not found in player hand" }
+
 
         rootService.playerActionService.playRegionFromHand(handIndex)
 
@@ -422,8 +424,9 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             require(sanctuaryId in allSanctuaries.indices) { "Invalid sanctuary card ID" }
             val sanctuaryCard = allSanctuaries[sanctuaryId]
 
+            // Check if sanctuary is available
+            require(sanctuaryCard in player.sanctuaryChoice) { "Selected sanctuary card not found in choice" }
             val sanctuaryIndex = player.sanctuaryChoice.indexOf(sanctuaryCard)
-            require(sanctuaryIndex != -1) { "Selected sanctuary card not found in choice" }
 
             rootService.playerActionService.chooseSanctuary(sanctuaryIndex)
         }
