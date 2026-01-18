@@ -34,7 +34,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         allSanctuaries = sanctuaries
     }
 
-
     /** Network client. Nullable for offline games. */
     var client: NetworkClient? = null
         private set
@@ -44,7 +43,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      */
     var connectionState: ConnectionState = ConnectionState.DISCONNECTED
         private set
-
 
     /**
      * Connects to server and creates a new game session.
@@ -138,7 +136,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         } catch (_: Exception) {
             return false
         }
-
+        // evtl. hier direkt den Connection State auch Connected setzen
     }
 
     /**
@@ -160,6 +158,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             listOf(
                 Player(hostPlayerName, PlayerType.HOTSEAT),
                 Player(guestPlayerName, PlayerType.ONLINE)
+                // in unserem Spiel könnten es noch mehr Spieler sein
             )
         )
         val game = rootService.currentGame
@@ -217,10 +216,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             throw IllegalStateException("not waiting for game init message. ")
         }
 
-
         // Determine correct Hotseat/Online player assignment
         val player1 = Player(otherPlayerName, PlayerType.ONLINE)
         val player2 = Player(playerName, PlayerType.HOTSEAT)
+        // hier können es auch wieder mehr als zwei Spieler sein, oder nicht
 
         // Setup initial hands based on message
 
@@ -228,7 +227,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
             // Determine which player object corresponds to the name
             val player = if (name == playerName) player2 else player1
-
 
             player.playerHand.clear()
 
@@ -240,7 +238,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             }
         }
 
-        rootService.gameService.startGame(listOf(player1, player2))
+        rootService.gameService.startGame(listOf(player1, player2)) // wieder mehr Spieler möglich
         val game = checkNotNull(rootService.currentGame) { "game should not be null right after starting it." }
 
         // Setup draw piles
@@ -369,8 +367,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                 } else {
                     updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
                 }
-
-
             }
         }
     }
@@ -381,9 +377,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * @param message [PhaseTwoMessage] with played region and optional sanctuary.
      */
     fun onPhase2MessageReceived(message: PhaseTwoMessage) {
-
-
-        check(connectionState == ConnectionState.PLAYING_PHASE_TWO)
+        check(connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
 
         rootService.playerActionService.playRegionFromHand(message.selectedRegionCard)
 
@@ -393,17 +387,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
 
         val game = checkNotNull(rootService.currentGame) { "Game must be started" }
-        if (game.players[game.currentPlayer].playerType != PlayerType.ONLINE) {
+        if (game.players[game.currentPlayer].playerType != PlayerType.ONLINE) { // Bedingung Phase 2 hinzufügen
             updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
         } else {
-            updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+            updateConnectionState(ConnectionState.PLAYING_PHASE_TWO)
         }
-
     }
 }
-
-
-
-
-
-
