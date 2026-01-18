@@ -28,6 +28,7 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
             PlayerType.EASY_BOT  -> EasyBotStrategy
             PlayerType.HARD_BOT  -> HardBotStrategy
 
+
             else -> return
         }
 
