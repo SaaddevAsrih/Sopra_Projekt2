@@ -17,13 +17,19 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
      *  Picks the next bot move depending on the flags set in [entity.Player]
      */
     fun makeBotMove() {
-        val game = checkNotNull(rootService.currentGame) { "The game should not be null" }
+        val game = rootService.currentGame ?: return
         val currentPlayer = game.players[game.currentPlayer]
 
-        val strategy : BotStrategy = when (currentPlayer.playerType){
-            PlayerType.HARD_BOT -> HardBotStrategy
-            PlayerType.EASY_BOT -> EasyBotStrategy
-            else -> error("makeBotMove called for non-bot player")
+        if (!currentPlayer.playerType.name.contains("BOT")) return
+//nur debugging kann für prod raus
+        println("BOT TURN: ${currentPlayer.name} type=${currentPlayer.playerType}")
+
+        val strategy = when (currentPlayer.playerType) {
+            PlayerType.EASY_BOT  -> EasyBotStrategy
+            PlayerType.HARD_BOT  -> HardBotStrategy
+
+
+            else -> return
         }
 
         when {
@@ -32,12 +38,12 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
                     strategy.calculateChoiceRegionFromHand(game)
                 )
 
-            !currentPlayer.chosenSanctuary ->
+            !currentPlayer.chosenSanctuary && currentPlayer.sanctuaryChoice.isNotEmpty() ->
                 playerActionService.chooseSanctuary(
                     strategy.calculateChoiceSanctuary(game)
                 )
 
-            !currentPlayer.chosenRegionCard ->
+            !currentPlayer.chosenRegionCard && game.roundCounter < 8 ->
                 playerActionService.chooseRegionFromTable(
                     strategy.calculateChoiceRegionFromTable(game)
                 )

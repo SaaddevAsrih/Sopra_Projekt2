@@ -58,11 +58,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         // create GameBoard
         rootService.currentGame = game
-        this.createBoard()
-        this.determinePlayerOrder()
-        game.currentPlayer = game.playOrder[0]
-
-
+        createBoard()
 
         // distribute hand cards
         var handSize = 3
@@ -72,26 +68,21 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         var j = 0
         while (j in 0..<handSize) {
             for (i in 0..<game.players.size) {
-                game.players[i].playerHand.add(game.regionDrawPile.removeLast())
+                if (game.regionDrawPile.isNotEmpty()) {
+                    game.players[i].playerHand.add(game.regionDrawPile.removeFirst())
+                }
             }
             j++
         }
 
-        // distribute cards to the region Pile : Wir von refillRegionTable gemacht, so wie ich das sehe
-        // var i = 0
-        //while ( i in 0..game.players.size - 1) {
-        //    game.regionChoice.add(game.regionDrawPile.removeLast())
-        //    i++
-        //}
+        this.determinePlayerOrder()
 
         onAllRefreshables { refreshAfterGameStart() }
 
-        // if the first player is a bot
-        //val currentPlayer = game.players[game.currentPlayer]
-        //if (currentPlayer.playerType == PlayerType.TEST_BOT)
-        //rootService.testBotService.calculateChoiceRegionFromHand()
-        //if (currentPlayer.playerType == PlayerType.TOURNAMENT_BOT)
-        //rootService.tournamentBotService.calculateChoiceRegionFromHand()
+        val currentPlayer = game.players[game.currentPlayer]
+        if (currentPlayer.playerType.name.contains("BOT")) {
+            rootService.botService.makeBotMove()
+        }
     }
 
     /**
@@ -129,30 +120,21 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 }
             }
             onAllRefreshables { refreshAfterSanctuaryDrawn() }
-        }
-
-        //  if the player is a bot:
-        // if sanctuary choice not empty
-        if (!currentPlayer.sanctuaryChoice.isEmpty()) {
-            //if (currentPlayer.playerType == PlayerType.EASY_BOT)
-                //rootService.testBotService.calculateChoiceSanctuary()
-            //if (currentPlayer.playerType == PlayerType.HARD_BOT)
-                //rootService.tournamentBotService.calculateChoiceSanctuary()
-        }
-        // if sanctuary choice empty and not last round
-        else if (game.roundCounter < 8) {
-            //if (currentPlayer.playerType == PlayerType.EASY_BOT)
-                //rootService.testBotService.calculateChoiceRegionFromTable()
-            //if (currentPlayer.playerType == PlayerType.HARD_BOT)
-                //rootService.tournamentBotService.calculateChoiceRegionFromTable()
-        }
-        // if the last round
-        else {
-            if (game.players.last() == currentPlayer) {
-                rootService.gameService.nextRound()
+            if (currentPlayer.playerType.name.contains("BOT")) {
+                rootService.botService.makeBotMove()
+            }
+        } else {
+            currentPlayer.chosenSanctuary = true
+            if (game.roundCounter == 8) {
+                if (game.players.last() == currentPlayer) {
+                    nextRound()
+                } else {
+                    nextPlayer()
+                }
             } else {
-                rootService.gameService.nextPlayer()
-                rootService.gameService.drawSanctuary()
+                if (currentPlayer.playerType.name.contains("BOT")) {
+                    rootService.botService.makeBotMove()
+                }
             }
         }
     }
@@ -293,24 +275,15 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         for (requiredWonder in card.requirementsWonder) {
             when (requiredWonder) {
                 Wonder.MINERAL -> {
-                    val mineralCount = player.collectionArray[TaskRequirement.MINERAL]
-                    if (mineralCount == 0) {
-                        return false
-                    }
+                    if (player.collectionArray[TaskRequirement.MINERAL] == 0) return false
                 }
 
                 Wonder.ANIMAL -> {
-                    val animalCount = player.collectionArray[TaskRequirement.ANIMAL]
-                    if (animalCount == 0) {
-                        return false
-                    }
+                    if (player.collectionArray[TaskRequirement.ANIMAL] == 0) return false
                 }
 
                 Wonder.PLANT -> {
-                    val plantCount = player.collectionArray[TaskRequirement.PLANT]
-                    if (plantCount == 0) {
-                        return false
-                    }
+                    if (player.collectionArray[TaskRequirement.PLANT] == 0) return false
                 }
 
                 Wonder.NONE -> {}
@@ -326,28 +299,11 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 Color.GREEN -> TaskRequirement.GREEN
                 else -> continue
             }
-
-            val colorCount = player.collectionArray[requirement]
-            if (colorCount == 0) {
-                return false
-            }
+            if (player.collectionArray[requirement] == 0) return false
         }
 
-        // check Night-Requirement
-        if (card.requirementsNight) {
-            val nightCount = player.collectionArray[TaskRequirement.NIGHT]
-            if (nightCount == 0) {
-                return false
-            }
-        }
-
-        // check Clue-Requirement
-        if (card.requirementsClue) {
-            val clueCount = player.collectionArray[TaskRequirement.CLUE]
-            if (clueCount == 0) {
-                return false
-            }
-        }
+        if (card.requirementsNight && player.collectionArray[TaskRequirement.NIGHT] == 0) return false
+        if (card.requirementsClue && player.collectionArray[TaskRequirement.CLUE] == 0) return false
 
         // check Quartet-Requirement
         if (card.requirementsQuartet) {
@@ -355,10 +311,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             val redCount = player.collectionArray[TaskRequirement.RED]
             val yellowCount = player.collectionArray[TaskRequirement.YELLOW]
             val greenCount = player.collectionArray[TaskRequirement.GREEN]
-
-            if (blueCount == 0 || redCount == 0 || yellowCount == 0 || greenCount == 0) {
-                return false
-            }
+            if (blueCount == 0 || redCount == 0 || yellowCount == 0 || greenCount == 0) return false
         }
         return true
     }
@@ -386,15 +339,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         require(game.roundCounter == 8) {
             "Cannot end game: Current round is ${game.roundCounter}"
         }
-        for (player in game.players) {
-            require(player.chosenSanctuary) {
-                "Cannot end game: Player ${player.name} has not chosen a Sanctuary"
-            }
-        }
+
         calculatePoints()
-        onAllRefreshables {
-            refreshAfterGameEnd(game.players)
-        }
+        onAllRefreshables {refreshAfterGameEnd(game.players)}
         rootService.currentGame = null
     }
 
@@ -419,6 +366,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      */
     fun nextRound() {
         val game = rootService.currentGame
+        if (game == null) return
         checkNotNull(game) { "The game should not be null." }
 
         if (game.roundCounter >= 8) {
@@ -431,7 +379,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         // Reset for new round
 
         for (player in game.players) {
+
             player.oldDiscoveryTime = player.playedDiscoveryTime
+
             player.chosenRegionCard = false
             player.chosenSanctuary = false
             player.playedRegionCard = false
@@ -439,9 +389,14 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         refillRegionTable()
 
-        game.currentPlayer = 0
+        game.currentPlayer = game.playOrder[0]
 
         onAllRefreshables { refreshAfterRoundStart() }
+
+        val currentPlayer = game.players[game.currentPlayer]
+        if (currentPlayer.playerType.name.contains("BOT")) {
+            rootService.botService.makeBotMove()
+        }
     }
 
     /**
@@ -460,21 +415,29 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      */
     fun nextPlayer() {
         val currentGame = rootService.currentGame
+        if (currentGame == null) return
         checkNotNull(currentGame) { "The game should not be null." }
 
         val currentPlayOrder = currentGame.playOrder
-        val currentPlayer = currentGame.currentPlayer
+        val currentPlayerId = currentGame.currentPlayer
+        val currentIndexInPlayOrder = currentPlayOrder.indexOf(currentPlayerId)
 
-        // get the index of the currentPlayer in currentPlayOrder
-        val currentIndexInPlayOrder = currentPlayOrder.indexOf(currentPlayer)
-
-        // if the currentPlayer is not in currentPlayOrder
         if (currentIndexInPlayOrder < 0) {
             throw IllegalStateException("The currentPlayer is not in currentPlayOrder")
         }
         val nextIndexInPlayOrder = (currentIndexInPlayOrder + 1) % currentPlayOrder.size
         currentGame.currentPlayer = currentPlayOrder[nextIndexInPlayOrder]
         onAllRefreshables { refreshAfterNextTurn() }
+
+        val allPlayed = currentGame.players.all { it.playedRegionCard }
+        if (allPlayed) {
+            this.drawSanctuary()
+        } else {
+            val nextPlayerObj = currentGame.players[currentGame.currentPlayer]
+            if (nextPlayerObj.playerType.name.contains("BOT")) {
+                rootService.botService.makeBotMove()
+            }
+        }
     }
 
     /**
@@ -508,13 +471,11 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val playOrder = currentGame.playOrder
         playOrder.clear()
 
-        if (currentGame.roundCounter > 1) {
-            val allPlayedRegion = currentGame.players.all { it.playedRegionCard }
-            require(allPlayedRegion) { "Not all players have yet played a regionCard" }
+        if (currentGame.roundCounter > 1 || currentGame.players.all { it.playedRegionCard }) {
 
             playOrder.addAll(
                 currentGame.players.withIndex()
-                    .sortedByDescending { it.value.playedDiscoveryTime }
+                    .sortedBy { it.value.playedDiscoveryTime }
                     .map { it.index }
             )
         } else {
@@ -550,7 +511,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                     game.regionChoice.add(card)
                 }
             }
-            //refresh oder macht, dass der runden wechsel automatisch?
         }
     }
 
@@ -566,12 +526,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      *  regionChoice is filled according to player count
      */
     private fun createBoard() {
-
         val game = checkNotNull(rootService.currentGame) { "No game running" }
-
-        // loads all card which are seperated into two lists
         val loadedCards = CardLoaderNew.loadAllCards()
-
         val regions = loadedCards.first
         val sanctuaries = loadedCards.second
 
@@ -603,15 +559,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * @throws IllegalStateException wenn das Spiel nicht im Hotseat-Modus ist.
      */
     fun saveUndo() {
-        val game = checkNotNull(rootService.currentGame) {
-            "Cannot save undo: No game is running"
-        }
+        val game = checkNotNull(rootService.currentGame) { "Cannot save undo: No game is running" }
+        require(game.hotSeat) { "Cannot save undo: Undo is only available in Hotseat mode" }
 
-        require(game.hotSeat) {
-            "Cannot save undo: Undo is only available in Hotseat mode"
-        }
-
-        // Erstelle Deep-Copy der Spieler
         val playersCopy = mutableListOf<Player>()
         for (player in game.players) {
             val playerCopy = Player(player.name, player.playerType)
@@ -623,29 +573,15 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             playerCopy.chosenSanctuary = player.chosenSanctuary
             playerCopy.chosenRegionCard = player.chosenRegionCard
 
-            // Kopiere Listen
-            for (sanctuary in player.sanctuaryPile) {
-                playerCopy.sanctuaryPile.add(sanctuary)
-            }
-            for (sanctuary in player.sanctuaryChoice) {
-                playerCopy.sanctuaryChoice.add(sanctuary)
-            }
-            for (region in player.regionPile) {
-                playerCopy.regionPile.add(region)
-            }
-            for (card in player.playerHand) {
-                playerCopy.playerHand.add(card)
-            }
-
-            // Kopiere collectionArray
-            for ((key, value) in player.collectionArray) {
-                playerCopy.collectionArray[key] = value
-            }
+            for (sanctuary in player.sanctuaryPile) playerCopy.sanctuaryPile.add(sanctuary)
+            for (sanctuary in player.sanctuaryChoice) playerCopy.sanctuaryChoice.add(sanctuary)
+            for (region in player.regionPile) playerCopy.regionPile.add(region)
+            for (card in player.playerHand) playerCopy.playerHand.add(card)
+            for ((key, value) in player.collectionArray) playerCopy.collectionArray[key] = value
 
             playersCopy.add(playerCopy)
         }
 
-        // Erstelle Snapshot
         val snapshot = Game(
             players = playersCopy,
             hotSeat = game.hotSeat,
@@ -653,28 +589,15 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             randomOrder = game.randomOrder
         )
 
-        // Kopiere Snapshot-Properties
         snapshot.currentPlayer = game.currentPlayer
         snapshot.roundCounter = game.roundCounter
 
-        for (index in game.playOrder) {
-            snapshot.playOrder.add(index)
-        }
-        for (region in game.regionDrawPile) {
-            snapshot.regionDrawPile.add(region)
-        }
-        for (sanctuary in game.sanctuaryDrawPile) {
-            snapshot.sanctuaryDrawPile.add(sanctuary)
-        }
-        for (region in game.regionChoice) {
-            snapshot.regionChoice.add(region)
-        }
+        for (index in game.playOrder) snapshot.playOrder.add(index)
+        for (region in game.regionDrawPile) snapshot.regionDrawPile.add(region)
+        for (sanctuary in game.sanctuaryDrawPile) snapshot.sanctuaryDrawPile.add(sanctuary)
+        for (region in game.regionChoice) snapshot.regionChoice.add(region)
 
-        // Füge Snapshot zum Undo-Stack hinzu
         game.undoStack.add(snapshot)
-
-        // Lösche Redo-Stack
         game.redoStack.clear()
     }
-
 }

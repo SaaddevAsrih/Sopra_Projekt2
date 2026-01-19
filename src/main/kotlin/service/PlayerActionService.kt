@@ -10,6 +10,7 @@ import entity.*
 /**
  * @property module so that [SnapshotOfGame] is being serialized as [Game] and [SanctuaryCard] as [RegionCard].
  * @property format connects the [module] to the Json operations.
+ * @param rootService the current RootService
  */
 class PlayerActionService(private val rootService: RootService): AbstractRefreshingService() {
 
@@ -65,20 +66,17 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         onAllRefreshables { refreshAfterSanctuaryPlaced(cardToPlay,currentPlayer) }
 
         if(currentGame.roundCounter < 8) {
-            //  if the player is a bot:
-            //if (currentPlayer.playerType == PlayerType.TEST_BOT)
-                //rootService.testBotService.calculateChoiceRegionFromTable()
-           // if (currentPlayer.playerType == PlayerType.TOURNAMENT_BOT)
-               // rootService.tournamentBotService.calculateChoiceRegionFromTable()
+            if (currentPlayer.playerType != PlayerType.HOTSEAT && currentPlayer.playerType != PlayerType.ONLINE) {
+                rootService.botService.makeBotMove()
+            }
         }
         // transition in case it is the last round
         else {
-            if(currentGame.playOrder.last() == currentGame.currentPlayer){
+            if(currentPlayer == currentGame.players.last()){
                 rootService.gameService.nextRound()
             }
             else {
                 rootService.gameService.nextPlayer()
-                rootService.gameService.drawSanctuary()
             }
         }
     }
@@ -121,14 +119,14 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
 
         onAllRefreshables { refreshAfterRegionCardDrawn(cardToChoose,currentPlayer) }
 
-        // if it is the last player
-        if (currentGame.playOrder.last() == currentGame.currentPlayer) {
+        val currentOrderIdx = currentGame.playOrder.indexOf(currentGame.currentPlayer)
+        if (currentOrderIdx == currentGame.playOrder.size - 1) {
+            // Letzter Spieler war dran -> Neue Runde
             rootService.gameService.nextRound()
         }
 
         else {
             rootService.gameService.nextPlayer()
-            rootService.gameService.drawSanctuary()
         }
     }
 
@@ -174,38 +172,18 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         currentPlayer.playedRegionCard = true
         currentPlayer.playedDiscoveryTime = cardToPlay.explorationTime
 
-        // determine if every player has already played
-        var everyPlayerPlayed = true
-        for (player in currentGame.players) {
-            if (!player.playedRegionCard) {
-                everyPlayerPlayed = false
-            }
-        }
-
-        onAllRefreshables { refreshAfterRegionCardPlayed(cardToPlay, currentPlayer) }
+        val everyPlayerPlayed = currentGame.players.all { it.playedRegionCard }
 
         if (everyPlayerPlayed) {
             onAllRefreshables { refreshAfterRegionCardRevealed() }
-
             rootService.gameService.determinePlayerOrder()
-            
-            // Set the first player in the new order as current
-            val game = rootService.currentGame!!
-             game.currentPlayer = game.playOrder[0]
-             onAllRefreshables { refreshAfterNextTurn() }
-
+            currentGame.currentPlayer = currentGame.playOrder[0]
             rootService.gameService.drawSanctuary()
         }
         else{
             rootService.gameService.nextPlayer()
-
-            //val newCurrentPlayerPlayerType = currentGame.players[currentGame.currentPlayer].playerType
-            // if the next player is bot
-           // if (newCurrentPlayerPlayerType == PlayerType.TEST_BOT)
-               // rootService.testBotService.calculateChoiceRegionFromHand()
-            //if (newCurrentPlayerPlayerType == PlayerType.TOURNAMENT_BOT)
-               // rootService.tournamentBotService.calculateChoiceRegionFromHand()
-         }
+            onAllRefreshables { refreshAfterRegionCardPlayed(cardToPlay,currentPlayer) }
+        }
     }
 
     /**
