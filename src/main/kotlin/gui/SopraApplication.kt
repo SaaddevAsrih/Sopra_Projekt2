@@ -59,6 +59,7 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
     private val cardsScene = CardsScene(rootService).apply {
         backButton.onMouseClicked={
             this@SopraApplication.showGameScene(gameScene)
+            gameScene.instructionLabel.opacity = 1.0
         }
     }
 

@@ -172,7 +172,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         font = Font(size = 40, color = Color(0x000000), fontWeight = Font.FontWeight.BOLD)
     )
 
-    private val instructionLabel = Label(
+     val instructionLabel = Label(
         posX = 660,
         posY = 440,
         width = 700,
@@ -181,6 +181,9 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         font = Font(size = 40, color = Color(0xc70212), fontWeight = Font.FontWeight.BOLD), // Red
         alignment = Alignment.CENTER
     )
+
+    private val regionCardViews = mutableMapOf<RegionCard, CardView>()
+    private val sanctuaryCardViews = mutableMapOf<SanctuaryCard, CardView>()
 
     private val cardImageLoader = CardImageLoader()
 
@@ -214,10 +217,23 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         grid.onDragDropped = { dragEvent ->
             val draggedCard = dragEvent.draggedComponent as CardView
             val index = playerHand.components.indexOf(draggedCard)
-            
+
             if (index != -1) {
                 rootService.playerActionService.playRegionFromHand(index)
             }
+        }
+    }
+
+    private fun checkAndTriggerBotMove() {
+        val game = rootService.currentGame ?: return
+        val currentPlayer = game.players[game.currentPlayer]
+        
+        if (currentPlayer.playerType.name.contains("BOT")) {
+            val delay = DelayAnimation(duration = 1500)
+            delay.onFinished = {
+                rootService.botService.makeBotMove()
+            }
+            playAnimation(delay)
         }
     }
 
@@ -233,9 +249,11 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         currentPlayerLabel.text = "Current Player: ${player.name}"
 
         roundLabel.text = "Round: ${game.roundCounter}"
-        
+
         // Update Instructions
         updateInstructionLabel(player)
+        
+        checkAndTriggerBotMove()
 
         // Clear all components
         playerHand.clear()
@@ -245,6 +263,9 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         clearGrid(tableCards)
         regionCardsStack.clear()
         sanctuaryCardsStack.clear()
+        
+        regionCardViews.clear()
+        sanctuaryCardViews.clear()
 
         // Populate Player Hand
         player.playerHand.forEach { card ->
@@ -267,7 +288,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
             // Played cards are eventually revealed
             val col = index % 4
             val row = index / 4
-             if (row < 2) {
+            if (row < 2) {
                 grid[col, row] = cardView
             }
         }
@@ -301,7 +322,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
             val col = index % 4
             val row = index / 4
             tableCards[col, row] = cardView
-            
+
             // Add click listener for drafting
             cardView.onMouseClicked = {
                 rootService.playerActionService.chooseRegionFromTable(index)
@@ -336,7 +357,16 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
 
 
     override fun refreshAfterRoundStart() {
-        refreshAfterGameStart()
+        if (botActionVisualDelayPending) {
+            botActionVisualDelayPending = false
+            val delay = DelayAnimation(duration = 3000)
+            delay.onFinished = {
+                refreshAfterGameStart()
+            }
+            playAnimation(delay)
+        } else {
+            refreshAfterGameStart()
+        }
     }
 
     override fun refreshAfterSanctuaryDrawn() {
@@ -353,14 +383,24 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
             cardView.onMouseClicked = {
                 rootService.playerActionService.chooseSanctuary(index)
             }
+            cardView.removeFromParent()
             sanctuaryChoice.add(cardView)
         }
         updateInstructionLabel(player)
+        checkAndTriggerBotMove()
     }
 
     override fun refreshAfterNextTurn() {
-
-        refreshAfterGameStart()
+        if (botActionVisualDelayPending) {
+             botActionVisualDelayPending = false
+             val delay = DelayAnimation(duration = 3000)
+             delay.onFinished = {
+                 refreshAfterGameStart()
+             }
+             playAnimation(delay)
+        } else {
+             refreshAfterGameStart()
+        }
     }
 
     override fun refreshAfterRegionCardPlayed(card: RegionCard, player: Player) {
@@ -370,56 +410,57 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         // Only update if it is the current player's turn/view
         if (player != game.players[game.currentPlayer]) return
 
-        val cardId = card.explorationTime - 1
-        val targetFrontVisual = cardImageLoader.getCardImage(cardId)
-
-        // Find existing card view in hand
-        var foundCardView: CardView? = null
-        for (component in playerHand.components) {
-            if (component.frontVisual == targetFrontVisual) {
-                foundCardView = component
-                break
-            }
+        val cardView = regionCardViews[card] ?: createCardView(card)
+        
+        if (playerHand.components.contains(cardView)) {
+             playerHand.remove(cardView)
         }
+        
+        // Show back (Face down until revealed)
+        cardView.showBack()
 
-        if (foundCardView != null) {
-            playerHand.remove(foundCardView)
-            
-            // Show back (Face down until revealed)
-            foundCardView.showBack()
-            
-            val roundIndex = game.roundCounter - 1
-            if (roundIndex in 0..7) {
-                val col = roundIndex % 4
-                val row = roundIndex / 4
-                grid[col, row] = foundCardView
-            }
+        val roundIndex = game.roundCounter - 1
+        if (roundIndex in 0..7) {
+            val col = roundIndex % 4
+            val row = roundIndex / 4
+            grid[col, row] = cardView
         }
         updateInstructionLabel(player)
+        
+        if (player.playerType.name.contains("BOT")) {
+            botActionVisualDelayPending = true
+        }
     }
 
     override fun refreshAfterSanctuaryPlaced(card: SanctuaryCard, player: Player) {
         val game = rootService.currentGame
         checkNotNull(game) { "No active game found." }
-        
+
         if (player != game.players[game.currentPlayer]) return
 
-        val cardView = createCardView(card)
+        val cardView = sanctuaryCardViews[card] ?: createCardView(card)
         cardView.showFront()
-        
+
+        cardView.removeFromParent()
+
         // Find next empty spot or append
         sanctuaryCards.add(cardView)
 
         // Clear the choice view
         sanctuaryChoice.clear()
-        
+
         updateInstructionLabel(player)
+        checkAndTriggerBotMove()
+
+        if (player.playerType.name.contains("BOT")) {
+            botActionVisualDelayPending = true
+        }
     }
 
     override fun refreshAfterRegionCardDrawn(card: RegionCard, player: Player) {
-         val game = rootService.currentGame
+        val game = rootService.currentGame
         checkNotNull(game) { "No active game found." }
-        
+
         if (player != game.players[game.currentPlayer]) return
 
         val cardView = createCardView(card)
@@ -430,23 +471,17 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
                 cardView.isDraggable = false
             }
         }
+        
+        // Remove from its previous location (table or stack) logic
+        cardView.removeFromParent()
+        
         playerHand.add(cardView)
 
-        val cardId = card.explorationTime - 1
-        val targetVisual = cardImageLoader.getCardImage(cardId)
-        
-        var foundInTable: CardView? = null
-
-        for (r in 0..<tableCards.rows) {
-            for (c in 0..<tableCards.columns) {
-                if (tableCards[c, r]?.frontVisual == targetVisual) {
-                    foundInTable = tableCards[c, r]
-                }
-            }
-        }
-        foundInTable?.removeFromParent()
-        
         updateInstructionLabel(player)
+
+        if (player.playerType.name.contains("BOT")) {
+            botActionVisualDelayPending = true
+        }
     }
 
     override fun refreshAfterRegionCardRevealed() {
@@ -477,19 +512,23 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
 
 
     private fun createCardView(card: SanctuaryCard): CardView {
-        val id = card.id
-        val front = cardImageLoader.getCardImage(id)
-        val isSanctuary = cardImageLoader.isSanctuary(id)
-        val back = cardImageLoader.getBackside(isSanctuary)
-        return CardView(height = 145, width = 95, front = front, back = back)
+        return sanctuaryCardViews.getOrPut(card) {
+            val id = card.id
+            val front = cardImageLoader.getCardImage(id)
+            val isSanctuary = cardImageLoader.isSanctuary(id)
+            val back = cardImageLoader.getBackside(isSanctuary)
+            CardView(height = 145, width = 95, front = front, back = back)
+        }
     }
 
     private fun createCardView(card: RegionCard): CardView {
-        val id = card.explorationTime - 1
-        val front = cardImageLoader.getCardImage(id)
-        val isSanctuary = cardImageLoader.isSanctuary(id)
-        val back = cardImageLoader.getBackside(isSanctuary)
-        return CardView(height = 150, width = 150, front = front, back = back)
+        return regionCardViews.getOrPut(card) {
+            val id = card.explorationTime - 1
+            val front = cardImageLoader.getCardImage(id)
+            val isSanctuary = cardImageLoader.isSanctuary(id)
+            val back = cardImageLoader.getBackside(isSanctuary)
+            CardView(height = 150, width = 150, front = front, back = back)
+        }
     }
 
     private fun createPlaceholderCardView(): CardView {
@@ -500,26 +539,34 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         )
     }
 
-    private var animationRunning = false
+    private var botActionVisualDelayPending = false
+
+    private var blinkingLoopId = 0
 
     private fun playBlinkAnimation() {
-        if (animationRunning) return
-        animationRunning = true
+        // Increment ID to invalidate any previous loops
+        blinkingLoopId++
+        val currentId = blinkingLoopId
         
-        // Start recursion
-        runBlinkLoop()
+        // Start recursion with current ID
+        runBlinkLoop(currentId)
     }
 
-    private fun runBlinkLoop() {
+    private fun runBlinkLoop(loopId: Int) {
+        // Stop if this loop is outdated
+        if (loopId != blinkingLoopId) return
+
         val delay = DelayAnimation(duration = 1000)
         delay.onFinished = {
-            // Toggle opacity
-            if (instructionLabel.opacity == 1.0) {
-                instructionLabel.opacity = 0.0
-            } else {
-                instructionLabel.opacity = 1.0
+            // Check again before toggling
+            if (loopId == blinkingLoopId) {
+                if (instructionLabel.opacity == 1.0) {
+                    instructionLabel.opacity = 0.0
+                } else {
+                    instructionLabel.opacity = 1.0
+                }
+                runBlinkLoop(loopId)
             }
-            runBlinkLoop()
         }
         playAnimation(delay)
     }

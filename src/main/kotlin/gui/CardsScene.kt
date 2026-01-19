@@ -10,6 +10,7 @@ import tools.aqua.bgw.components.uicomponents.Button
 import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.core.Alignment
 import tools.aqua.bgw.core.BoardGameScene
+import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
@@ -20,8 +21,9 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         posX = 1880, posY = 0,
         width = 40, height = 40,
         text = "X",
-        font = Font(size = 30)
-    )
+        font = Font(size = 40)
+    ).apply {
+        visual = ColorVisual.WHITE.apply { transparency = 0.0 }}
 
     // Region Card Stacks
     val regionCardsStack1 = LinearLayout<CardView>(
