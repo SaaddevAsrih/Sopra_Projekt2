@@ -41,8 +41,8 @@ class CardImageLoader {
         return backSideCache.getOrPut(fileName) {
 
             if (isSanctuary) ImageVisual(fileName,
-                189,
-                291).apply { style.borderRadius= BorderRadius(10.5) } else ImageVisual(fileName, 300, 300).apply { style.borderRadius= BorderRadius(10.5) }}}
+                713,
+                1103).apply { style.borderRadius= BorderRadius(10.5) } else ImageVisual(fileName, 1139, 1139).apply { style.borderRadius= BorderRadius(10.5) }}}
 
 
     /**

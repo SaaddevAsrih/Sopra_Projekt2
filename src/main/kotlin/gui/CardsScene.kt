@@ -321,14 +321,16 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
     private fun createCardView(card: entity.SanctuaryCard): CardView {
         val id = card.id
         val front = cardImageLoader.getCardImage(id)
-        val back = ImageVisual("sanctuary-back.jpg", 95, 145)
+        val isSanctuary = cardImageLoader.isSanctuary(id)
+        val back = cardImageLoader.getBackside(isSanctuary)
         return CardView(height = 145, width = 95, front = front, back = back)
     }
 
     private fun createCardView(card: RegionCard): CardView {
         val id = card.explorationTime - 1
         val front = cardImageLoader.getCardImage(id)
-        val back = ImageVisual("region-back.jpg", 1139, 1139)
+        val isSanctuary = cardImageLoader.isSanctuary(id)
+        val back = cardImageLoader.getBackside(isSanctuary)
         return CardView(height = 130, width = 130, front = front, back = back)
     }
 

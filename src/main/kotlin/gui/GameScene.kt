@@ -14,7 +14,7 @@ import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.core.Alignment
 import tools.aqua.bgw.core.BoardGameScene
 import tools.aqua.bgw.core.Color
-import tools.aqua.bgw.animation.FadeAnimation
+import tools.aqua.bgw.animation.DelayAnimation
 import tools.aqua.bgw.style.BorderRadius
 import tools.aqua.bgw.style.Cursor
 import tools.aqua.bgw.util.Font
@@ -68,7 +68,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
      * Visualization of the player's sanctuary cards
      */
     val sanctuaryCards = LinearLayout<CardView>(
-        posX = 300,
+        posX = 30,
         posY = 720,
         height = 145,
         width = 400,
@@ -156,21 +156,29 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
     )
 
     private val currentPlayerLabel = Label(
-        posX = 30,
+        posX = 10,
         posY = 110,
         width = 500,
         height = 60,
         text = "",
         font = Font(size = 40, color = Color(0x000000), fontWeight = Font.FontWeight.BOLD)
     )
+    private val roundLabel = Label(
+        posX = 1500,
+        posY = 110,
+        width = 500,
+        height = 60,
+        text = "Round: 1",
+        font = Font(size = 40, color = Color(0x000000), fontWeight = Font.FontWeight.BOLD)
+    )
 
     private val instructionLabel = Label(
-        posX = 760,
+        posX = 660,
         posY = 440,
-        width = 500,
+        width = 700,
         height = 50,
         text = "",
-        font = Font(size = 30, color = Color(0x80030d), fontWeight = Font.FontWeight.BOLD), // Red
+        font = Font(size = 40, color = Color(0xc70212), fontWeight = Font.FontWeight.BOLD), // Red
         alignment = Alignment.CENTER
     )
 
@@ -183,7 +191,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         background = ImageVisual("Gameback.png")
         opacity = 1.0
         addComponents(saveButton, seeAllCardsButton, playerHand, grid, sanctuaryCards, regionCardsStack,
-            sanctuaryCardsStack, tableCards, undoButton, redoButton, sanctuaryChoice, currentPlayerLabel, instructionLabel)
+            sanctuaryCardsStack, tableCards, undoButton, redoButton, sanctuaryChoice, currentPlayerLabel, instructionLabel, roundLabel)
 
 
 
@@ -223,6 +231,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
 
         // Update Label
         currentPlayerLabel.text = "Current Player: ${player.name}"
+
+        roundLabel.text = "Round: ${game.roundCounter}"
         
         // Update Instructions
         updateInstructionLabel(player)
@@ -496,18 +506,22 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         if (animationRunning) return
         animationRunning = true
         
-        val fadeOut = FadeAnimation(instructionLabel, fromOpacity = 1.0, toOpacity = 0.0, duration = 5000)
-        val fadeIn = FadeAnimation(instructionLabel, fromOpacity = 0.0, toOpacity = 1.0, duration = 1000)
+        // Start recursion
+        runBlinkLoop()
+    }
 
-        playAnimation(fadeOut)
-
-        fadeOut.onFinished = {
-            playAnimation(fadeIn)
+    private fun runBlinkLoop() {
+        val delay = DelayAnimation(duration = 1000)
+        delay.onFinished = {
+            // Toggle opacity
+            if (instructionLabel.opacity == 1.0) {
+                instructionLabel.opacity = 0.0
+            } else {
+                instructionLabel.opacity = 1.0
+            }
+            runBlinkLoop()
         }
-
-        fadeIn.onFinished = {
-            playAnimation(fadeOut)
-        }
+        playAnimation(delay)
     }
 
     private fun clearGrid(grid: GridPane<CardView>, fill: Boolean = false) {
