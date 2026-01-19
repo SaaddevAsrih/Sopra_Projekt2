@@ -27,43 +27,38 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
 
     /**  */
     override fun onCreateGameResponse(response: CreateGameResponse) {
-        BoardGameApplication.runOnGUIThread {
-            check(networkService.connectionState == ConnectionState.WAITING_FOR_HOST_CONFIRMATION)
-            { "unexpected CreateGameResponse" }
+        check(networkService.connectionState == ConnectionState.WAITING_FOR_HOST_CONFIRMATION)
+        { "unexpected CreateGameResponse" }
 
-            when (response.status) {
-                CreateGameResponseStatus.SUCCESS -> {
-                    networkService.updateConnectionState(ConnectionState.WAITING_FOR_GUEST)
-                    sessionID = response.sessionID
-                }
-                else -> disconnectAndError(response.status)
+        when (response.status) {
+            CreateGameResponseStatus.SUCCESS -> {
+                networkService.updateConnectionState(ConnectionState.WAITING_FOR_GUEST)
+                sessionID = response.sessionID
             }
+            else -> disconnectAndError(response.status)
         }
     }
 
     override fun onJoinGameResponse(response: JoinGameResponse) {
-        BoardGameApplication.runOnGUIThread {
-            check(networkService.connectionState == ConnectionState.WAITING_FOR_JOIN_CONFIRMATION)
-            { "unexpected JoinGameResponse" }
 
-            when (response.status) {
-                JoinGameResponseStatus.SUCCESS -> {
-                    // Namen übergeben
-                    sessionID = response.sessionID
-                    networkService.updateConnectionState(ConnectionState.WAITING_FOR_INIT)
-                }
-                else -> disconnectAndError(response.status)
+        check(networkService.connectionState == ConnectionState.WAITING_FOR_JOIN_CONFIRMATION)
+        { "unexpected JoinGameResponse" }
+
+        when (response.status) {
+            JoinGameResponseStatus.SUCCESS -> {
+                otherPlayersNames = response.opponents as MutableList<String>?
+                sessionID = response.sessionID
+                networkService.updateConnectionState(ConnectionState.WAITING_FOR_INIT)
             }
+            else -> disconnectAndError(response.status)
         }
     }
 
     override fun onPlayerJoined(notification: PlayerJoinedNotification) {
-        BoardGameApplication.runOnGUIThread {
-            check(networkService.connectionState == ConnectionState.WAITING_FOR_GUEST )
-            { "not awaiting any guests."}
+        check(networkService.connectionState == ConnectionState.WAITING_FOR_GUEST )
+        { "not awaiting any guests."}
 
-            otherPlayersNames?.add(notification.sender)
-        }
+        otherPlayersNames?.add(notification.sender)
     }
 
     /**
@@ -72,18 +67,20 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
      * @throws IllegalStateException if the game is no network game
      */
     override fun onGameActionResponse(response: GameActionResponse) {
-        BoardGameApplication.runOnGUIThread {
-            check(networkService.connectionState != ConnectionState.DISCONNECTED &&
+
+        check(
+            networkService.connectionState != ConnectionState.DISCONNECTED &&
                     networkService.connectionState != ConnectionState.WAITING_FOR_HOST_CONFIRMATION &&
                     networkService.connectionState != ConnectionState.WAITING_FOR_JOIN_CONFIRMATION &&
                     networkService.connectionState != ConnectionState.WAITING_FOR_GUEST &&
-                    networkService.connectionState != ConnectionState.WAITING_FOR_INIT)
-            { "not currently playing in a network game."}
+                    networkService.connectionState != ConnectionState.WAITING_FOR_INIT
+        ) { "not currently playing in a network game." }
 
-            when (response.status) {
-                GameActionResponseStatus.SUCCESS -> {} // do nothing in this case
-                else -> disconnectAndError(response.status)
+        when (response.status) {
+            GameActionResponseStatus.SUCCESS -> {
+                // nichts tun
             }
+            else -> disconnectAndError(response.status)
         }
     }
 
@@ -93,13 +90,13 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
     fun onInitReceived(message: InitMessage, sender: String) {
-        BoardGameApplication.runOnGUIThread {
-            networkService.onInitReceived(
-                message = message,
-                playerName = playerName,
-                otherPlayerName = (otherPlayersNames ?: "unknown") as String,
-            )
-        }
+
+        networkService.onInitReceived(
+            message = message,
+            playerName = playerName,
+            otherPlayerName = (otherPlayersNames ?: "unknown") as String
+        )
+
     }
 
     /**
@@ -108,9 +105,7 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
     fun onRegionMessage(message: SelectedRegionCardMessage, sender: String) {
-        BoardGameApplication.runOnGUIThread {
-            networkService.onSelectedRegionCardMessageReceived(message)
-        }
+        networkService.onSelectedRegionCardMessageReceived(message)
     }
 
     /**
@@ -119,17 +114,13 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
     fun onHandMessage(message: SelectedStartingHandMessage, sender: String) {
-        BoardGameApplication.runOnGUIThread {
-            networkService.onSelectedStartingHandMessageReceived(message)
-        }
+        networkService.onSelectedStartingHandMessageReceived(message)
     }
 
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
     fun onPhaseTwoSelected(message: PhaseTwoMessage, sender: String) {
-        BoardGameApplication.runOnGUIThread {
-            networkService.onPhase2MessageReceived(message)
-        }
+        networkService.onPhase2MessageReceived(message)
     }
 
     private fun disconnectAndError(message: Any) {
