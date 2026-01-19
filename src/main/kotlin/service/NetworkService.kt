@@ -150,7 +150,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * arrived. See [NetworkClient.onPlayerJoined].
      *
      * @param hostPlayerName player name of the host player
-     * @param guestPlayerName player name of the guest player
+     * @param guestPlayerNames player name of the guest player
      *
      * @throws IllegalStateException if [connectionState] != [ConnectionState.WAITING_FOR_GUEST]
      */
