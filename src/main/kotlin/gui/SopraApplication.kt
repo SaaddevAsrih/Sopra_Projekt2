@@ -23,14 +23,7 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
     } }
     private val startGameScene: StartGameScene= StartGameScene(rootService).apply {
     }
-    private val loadGameScene: LoadGameScene= LoadGameScene(rootService).apply {
-        closeButton.onMouseClicked={
-            exit()
-        }
-        backToMenuSceneButton.onMouseClicked={
-            this@SopraApplication.showMenuScene(startGameScene)
-        }
-    }
+
     private val endGameScene= EndGameScene(rootService).apply {
         closeButton.onMouseClicked={
             exit()
@@ -67,7 +60,7 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
      * Initializes the application by displaying the [HelloScene].
      */
     init {
-        rootService.addRefreshables(gameScene, cardsScene, this)
+        rootService.addRefreshables(gameScene, cardsScene, endGameScene, startGameScene, this)
         this.showMenuScene(startGameScene)
     }
 
@@ -89,6 +82,10 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
             nextRoundScene.updateRound(game.roundCounter)
             this.showMenuScene(nextRoundScene)
         }
+    }
+
+    override fun refreshAfterGameEnd(playerList: List<entity.Player>) {
+        this.showMenuScene(endGameScene)
     }
 
 }
