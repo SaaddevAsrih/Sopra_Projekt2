@@ -10,6 +10,7 @@ import entity.*
 /**
  * @property module so that [SnapshotOfGame] is being serialized as [Game] and [SanctuaryCard] as [RegionCard].
  * @property format connects the [module] to the Json operations.
+ * @param rootService the current RootService
  */
 class PlayerActionService(private val rootService: RootService): AbstractRefreshingService() {
 
@@ -65,11 +66,9 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         onAllRefreshables { refreshAfterSanctuaryPlaced(cardToPlay,currentPlayer) }
 
         if(currentGame.roundCounter < 8) {
-            //  if the player is a bot:
-            //if (currentPlayer.playerType == PlayerType.TEST_BOT)
-                //rootService.testBotService.calculateChoiceRegionFromTable()
-           // if (currentPlayer.playerType == PlayerType.TOURNAMENT_BOT)
-               // rootService.tournamentBotService.calculateChoiceRegionFromTable()
+            if (currentPlayer.playerType != PlayerType.HOTSEAT && currentPlayer.playerType != PlayerType.ONLINE) {
+                rootService.botService.makeBotMove()
+            }
         }
         // transition in case it is the last round
         else {
@@ -78,7 +77,6 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
             }
             else {
                 rootService.gameService.nextPlayer()
-                rootService.gameService.drawSanctuary()
             }
         }
     }
@@ -111,7 +109,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         val currentPlayer = currentGame.players[currentGame.currentPlayer]
         require(indexRegion in currentGame.regionChoice.indices){"The indexRegion $indexRegion is out of bounds"}
 
-        if(currentGame.hotSeat == true) {
+        if(currentGame.hotSeat) {
             rootService.gameService.saveUndo()
         }
 
@@ -121,14 +119,14 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
 
         onAllRefreshables { refreshAfterRegionCardDrawn(cardToChoose,currentPlayer) }
 
-        // if it is the last player
-        if (currentGame.players.last() == currentPlayer) {
+        val currentOrderIdx = currentGame.playOrder.indexOf(currentGame.currentPlayer)
+        if (currentOrderIdx == currentGame.playOrder.size - 1) {
+            // Letzter Spieler war dran -> Neue Runde
             rootService.gameService.nextRound()
         }
 
         else {
             rootService.gameService.nextPlayer()
-            rootService.gameService.drawSanctuary()
         }
     }
 
@@ -163,7 +161,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         val currentPlayer = currentGame.players[currentGame.currentPlayer]
         require(indexRegion in currentPlayer.playerHand.indices) { "The indexRegion $indexRegion is out of bounds" }
 
-        if (currentGame.hotSeat == true) {
+        if (currentGame.hotSeat) {
             rootService.gameService.saveUndo()
         }
 
@@ -174,31 +172,18 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         currentPlayer.playedRegionCard = true
         currentPlayer.playedDiscoveryTime = cardToPlay.explorationTime
 
-        // determine if every player has already played
-        var everyPlayerPlayed = true
-        for (player in currentGame.players) {
-            if (player.playedRegionCard == false) {
-                everyPlayerPlayed = false
-            }
-        }
+        val everyPlayerPlayed = currentGame.players.all { it.playedRegionCard }
 
         if (everyPlayerPlayed) {
-            rootService.gameService.determinePlayerOrder()
-            rootService.gameService.nextPlayer()
-            rootService.gameService.drawSanctuary()
             onAllRefreshables { refreshAfterRegionCardRevealed() }
+            rootService.gameService.determinePlayerOrder()
+            currentGame.currentPlayer = currentGame.playOrder[0]
+            rootService.gameService.drawSanctuary()
         }
         else{
             rootService.gameService.nextPlayer()
             onAllRefreshables { refreshAfterRegionCardPlayed(cardToPlay,currentPlayer) }
-
-            val newCurrentPlayerPlayerType = currentGame.players[currentGame.currentPlayer].playerType
-            // if the next player is bot
-           // if (newCurrentPlayerPlayerType == PlayerType.TEST_BOT)
-               // rootService.testBotService.calculateChoiceRegionFromHand()
-            //if (newCurrentPlayerPlayerType == PlayerType.TOURNAMENT_BOT)
-               // rootService.tournamentBotService.calculateChoiceRegionFromHand()
-         }
+        }
     }
 
     /**
@@ -211,8 +196,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         val game = rootService.currentGame
         checkNotNull(game){"Game not started yet."}
 
-        val data = game
-        val toSave = format.encodeToString(Game.serializer(), data)
+        val toSave = format.encodeToString(Game.serializer(), game)
         val savedGame = File("savedGame.json")
         savedGame.writeText(toSave)
 
@@ -250,13 +234,23 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
      * @returns This method has no return value (`Unit`).
      */
     fun undo() {
-        var game: Game = rootService.currentGame ?: throw IllegalStateException("No aktiv game found.")
-        if (game.undoStack.isEmpty()) return // throw IllegalStateException ("No move to undo.")
+        val game: Game = rootService.currentGame ?: throw IllegalStateException("No active game found.")
         if (!game.hotSeat) throw IllegalStateException("In network games undo is forbidden.")
-        rootService.currentGame = game.undoStack.last() as Game? // prüfen
-        game = rootService.currentGame!!
-        val state = game.undoStack.removeLast()
-        game.redoStack.add(state)
+        if (game.undoStack.isEmpty()) throw IllegalStateException("No move to undo.")
+
+        val snapshot = game.undoStack.removeLast()
+        game.redoStack.add(snapshot)
+
+        // Stacks übernehmen, da kein Teil des Snapshots
+        if (snapshot is Game) {
+            snapshot.undoStack.clear()
+            snapshot.undoStack.addAll(game.undoStack)
+
+            snapshot.redoStack.clear()
+            snapshot.redoStack.addAll(game.redoStack)
+        }
+
+        rootService.currentGame = snapshot as Game
 
         onAllRefreshables { refreshAfterUndo() }
     }
@@ -276,13 +270,23 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
      * @returns This method has no return value (`Unit`).
      */
     fun redo() {
-        var game: Game = rootService.currentGame ?: throw IllegalStateException("No aktiv game found.")
-        if (game.redoStack.isEmpty()) return // throw IllegalStateException ("No move to redo.")
+        val game: Game = rootService.currentGame ?: throw IllegalStateException("No active game found.")
         if (!game.hotSeat) throw IllegalStateException("In network games redo is forbidden.")
-        rootService.currentGame = game.undoStack.last() as Game?
-        game = rootService.currentGame!!
-        val state = game.redoStack.removeLast()
-        game.undoStack.add(state)
+        if (game.redoStack.isEmpty()) throw IllegalStateException("No move to redo.")
+
+        val snapshot = game.redoStack.removeLast()
+        game.undoStack.add(snapshot)
+
+        // Stacks übernehmen, da kein Teil des Snapshots
+        if (snapshot is Game) {
+            snapshot.undoStack.clear()
+            snapshot.undoStack.addAll(game.undoStack)
+
+            snapshot.redoStack.clear()
+            snapshot.redoStack.addAll(game.redoStack)
+        }
+
+        rootService.currentGame = snapshot as Game
 
         onAllRefreshables { refreshAfterRedo() }
     }

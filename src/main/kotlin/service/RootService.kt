@@ -9,13 +9,12 @@ import service.bot.BotService
  * The root service has the following current services:
  * @property gameService
  * @property playerActionService
- * @property testBotService
+ * @property BotService
  */
 class RootService {
     val gameService = GameService(this)
     val playerActionService = PlayerActionService(this)
-    val testBotService = BotService(this)
-    val tournamentBotService = TournamentBotService(this)
+    val botService = BotService(this)
 
     /**
      * The current game can be null, if no game ist aktiv.
@@ -29,8 +28,7 @@ class RootService {
     fun addRefreshable(newRefreshable: Refreshable) {
         gameService.addRefreshable(newRefreshable)
         playerActionService.addRefreshable(newRefreshable)
-        testBotService.addRefreshable(newRefreshable)
-        tournamentBotService.addRefreshable(newRefreshable)
+        botService.addRefreshable(newRefreshable)
     }
 
     /**

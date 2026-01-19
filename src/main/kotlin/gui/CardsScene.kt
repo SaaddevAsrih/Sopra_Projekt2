@@ -14,7 +14,15 @@ import tools.aqua.bgw.core.BoardGameScene
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 
+/**
+ * Scene to show the cards
+ * @param rootService represents the current RootService
+ */
 class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 1080), Refreshable {
+
+    private val cardImageLoader = CardImageLoader()
+
+    private val cardMap: Map<Any, Int> = initializeCardMap()
 
     val backButton = Button(
         posX = 1600, posY = 20,
@@ -27,37 +35,27 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
 
     // Region Card Stacks
     val regionCardsStack1 = LinearLayout<CardView>(
-        posX = 1400, posY = 150, width = 120, height = 180,
-        visual = ColorVisual.TRANSPARENT, alignment = Alignment.CENTER
-    )
-    val regionCardsStack2 = LinearLayout<CardView>(
-        posX = 1400, posY = 340, width = 120, height = 180,
-        visual = ColorVisual.TRANSPARENT, alignment = Alignment.CENTER
-    )
-    val regionCardsStack3 = LinearLayout<CardView>(
-        posX = 1400, posY = 530, width = 120, height = 180,
+        posX = 1200, posY = 150, width = 700, height = 150,
         visual = ColorVisual.TRANSPARENT, alignment = Alignment.CENTER
     )
     val regionCardsStackLabel = Label(
-        posX = 1360, posY = 720, width = 200, height = 30,
+        posX = 1450, posY = 310, width = 200, height = 30,
         text = "RegionCardsStack",
         visual = ColorVisual.TRANSPARENT, alignment = Alignment.CENTER
     )
 
+
     // Sanctuary Card Stacks
-    val sanctuaryCards1 = LinearLayout<CardView>(
-        posX = 1600, posY = 250, width = 120, height = 180,
-        visual = ColorVisual.TRANSPARENT, alignment = Alignment.CENTER
-    )
     val sanctuaryCards2 = LinearLayout<CardView>(
-        posX = 1600, posY = 440, width = 120, height = 180,
+        posX = 1200, posY = 450, width = 700, height = 150,
         visual = ColorVisual.TRANSPARENT, alignment = Alignment.CENTER
     )
     val sanctuaryCardsStackLabel = Label(
-        posX = 1560, posY = 630, width = 200, height = 30,
+        posX = 1450, posY = 610, width = 200, height = 30,
         text = "SanctuaryCardsStack",
         visual = ColorVisual.TRANSPARENT, alignment = Alignment.CENTER
     )
+
 
 
     // Player 1
@@ -199,29 +197,33 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
             }
         }
 
-        // Setup Region Draw Pile (split into 3 stacks)
-        val regionStacks = listOf(regionCardsStack1, regionCardsStack2, regionCardsStack3)
-        regionStacks.forEach { it.clear() }
+        // Setup Region Draw Pile (show last 5 cards)
+        regionCardsStack1.clear()
+
+        val rPileSize = game.regionDrawPile.size
+        for (i in (rPileSize - 5) until rPileSize) {
+            if (i >= 0) {
+                val card = game.regionDrawPile[i]
+                val cardView = createCardView(card)
+                cardView.showFront() // Required to be face up
+                regionCardsStack1.add(cardView)
+            }
+        }
+
+
+        // Setup Sanctuary Draw Pile (show bottom 5 cards)
+        sanctuaryCards2.clear()
         
-        var stackIndex = 0
-        for (card in game.regionDrawPile) {
-            val cardView = createCardView(card)
-            cardView.showFront() // Required to be face up
-            regionStacks[stackIndex % regionStacks.size].add(cardView)
-            stackIndex++
+        val pileSize = game.sanctuaryDrawPile.size
+        for (i in (pileSize - 5) until pileSize) {
+            if (i >= 0) {
+                val card = game.sanctuaryDrawPile[i]
+                val cardView = createCardView(card)
+                cardView.showFront()
+                sanctuaryCards2.add(cardView)
+            }
         }
 
-        // Setup Sanctuary Draw Pile (split into 2 stacks)
-        val sanctuaryStacks = listOf(sanctuaryCards1, sanctuaryCards2)
-        sanctuaryStacks.forEach { it.clear() }
-
-        stackIndex = 0
-        for (card in game.sanctuaryDrawPile) {
-            val cardView = createCardView(card)
-            cardView.showFront()
-            sanctuaryStacks[stackIndex % sanctuaryStacks.size].add(cardView)
-            stackIndex++
-        }
     }
     
     override fun refreshAfterRegionCardPlayed(card: RegionCard, player: Player) {
@@ -331,10 +333,6 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         }
     }
 
-    private val cardImageLoader = CardImageLoader()
-
-    private val cardMap: Map<Any, Int> = initializeCardMap()
-
     private fun initializeCardMap(): Map<Any, Int> {
         val map = mutableMapOf<Any, Int>()
         val loaded = entity.CardLoaderNew.loadAllCards() 
@@ -349,7 +347,7 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         val front = cardImageLoader.getCardImage(id)
         val isSanctuary = cardImageLoader.isSanctuary(id)
         val back = cardImageLoader.getBackside(isSanctuary)
-        return CardView(height = 200, width = 130, front = front, back = back)
+        return CardView(height = 130, width = 130, front = front, back = back)
     }
 
     private fun createCardView(card: RegionCard): CardView {
@@ -364,8 +362,9 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         background = ColorVisual(255, 255, 255)
         addComponents(
             backButton,
-            regionCardsStack1, regionCardsStack2, regionCardsStack3, regionCardsStackLabel,
-            sanctuaryCards1, sanctuaryCards2, sanctuaryCardsStackLabel,
+            regionCardsStack1, regionCardsStackLabel,
+            sanctuaryCards2, sanctuaryCardsStackLabel,
+
             p1CollectedCards, p1PlayedCards, p1HandLayout, p1NameLabel,
             p2CollectedCards, p2PlayedCards, p2HandLayout, p2NameLabel,
             p3CollectedCards, p3PlayedCards, p3HandLayout, p3NameLabel,

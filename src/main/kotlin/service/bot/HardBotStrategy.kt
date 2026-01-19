@@ -1,8 +1,10 @@
 package service.bot
 
-import BotStrategy
 import entity.Game
 
+/**
+ * object for the bot with good choices
+ */
 object HardBotStrategy : BotStrategy {
 
     /**

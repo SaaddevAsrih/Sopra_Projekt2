@@ -12,4 +12,5 @@ enum class PlayerType {
     ONLINE,
     EASY_BOT,
     HARD_BOT
+   
 }
