@@ -24,7 +24,7 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
     /** the name of the opponent player; can be null if no message from the opponent received yet */
     var otherPlayersNames: MutableList<String>? = null
 
-    /**  */
+    /** function to make creating a game possible */
     override fun onCreateGameResponse(response: CreateGameResponse) {
         check(networkService.connectionState == ConnectionState.WAITING_FOR_HOST_CONFIRMATION)
         { "unexpected CreateGameResponse" }
@@ -38,6 +38,7 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
         }
     }
 
+    /** function to make joining a game possible */
     override fun onJoinGameResponse(response: JoinGameResponse) {
 
         check(networkService.connectionState == ConnectionState.WAITING_FOR_JOIN_CONFIRMATION)
@@ -52,7 +53,7 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
             else -> disconnectAndError(response.status)
         }
     }
-
+    /** function to notify other player when someone joined */
     override fun onPlayerJoined(notification: PlayerJoinedNotification) {
         check(networkService.connectionState == ConnectionState.WAITING_FOR_GUEST )
         { "not awaiting any guests."}
