@@ -26,14 +26,14 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
 
     // Region Card Stacks
     val regionCardsStack1 = LinearLayout<CardView>(
-        posX = 1200, posY = 250, width = 700, height = 150,
+        posX = 1200, posY = 250, width = 700, height = 150, spacing = -15.0,
         visual = ColorVisual.TRANSPARENT, alignment = Alignment.CENTER
     )
 
 
     // Sanctuary Card Stacks
     val sanctuaryCards2 = LinearLayout<CardView>(
-        posX = 1200, posY = 700, width = 700, height = 150,
+        posX = 1200, posY = 700, width = 700, height = 150, spacing = -15.0,
         visual = ColorVisual.TRANSPARENT, alignment = Alignment.CENTER
     )
 
@@ -178,31 +178,29 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
             }
         }
 
-        // Setup Region Draw Pile (show last 5 cards)
+        // Setup Region Draw Pile (show top 5 cards)
         regionCardsStack1.clear()
 
         val rPileSize = game.regionDrawPile.size
-        for (i in (rPileSize - 5) until rPileSize) {
-            if (i >= 0) {
-                val card = game.regionDrawPile[i]
-                val cardView = createCardView(card)
-                cardView.showFront() // Required to be face up
-                regionCardsStack1.add(cardView)
-            }
+        val rLimit = if (rPileSize < 5) rPileSize else 5
+        for (i in 0 until rLimit) {
+            val card = game.regionDrawPile[i]
+            val cardView = createCardView(card)
+            cardView.showFront() // Required to be face up
+            regionCardsStack1.add(cardView)
         }
 
 
-        // Setup Sanctuary Draw Pile (show bottom 5 cards)
+        // Setup Sanctuary Draw Pile (show top 5 cards)
         sanctuaryCards2.clear()
         
-        val pileSize = game.sanctuaryDrawPile.size
-        for (i in (pileSize - 5) until pileSize) {
-            if (i >= 0) {
-                val card = game.sanctuaryDrawPile[i]
-                val cardView = createCardView(card)
-                cardView.showFront()
-                sanctuaryCards2.add(cardView)
-            }
+        val sPileSize = game.sanctuaryDrawPile.size
+        val sLimit = if (sPileSize < 5) sPileSize else 5
+        for (i in 0 until sLimit) {
+            val card = game.sanctuaryDrawPile[i]
+            val cardView = createCardView(card)
+            cardView.showFront()
+            sanctuaryCards2.add(cardView)
         }
 
     }

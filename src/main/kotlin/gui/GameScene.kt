@@ -10,8 +10,11 @@ import tools.aqua.bgw.components.container.LinearLayout
 import tools.aqua.bgw.components.gamecomponentviews.CardView
 import tools.aqua.bgw.components.layoutviews.GridPane
 import tools.aqua.bgw.components.uicomponents.Button
+import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.core.Alignment
 import tools.aqua.bgw.core.BoardGameScene
+import tools.aqua.bgw.core.Color
+import tools.aqua.bgw.animation.FadeAnimation
 import tools.aqua.bgw.style.BorderRadius
 import tools.aqua.bgw.style.Cursor
 import tools.aqua.bgw.util.Font
@@ -65,8 +68,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
      * Visualization of the player's sanctuary cards
      */
     val sanctuaryCards = LinearLayout<CardView>(
-        posX = 400,
-        posY = 650,
+        posX = 300,
+        posY = 720,
         height = 145,
         width = 400,
         spacing = 5,
@@ -89,7 +92,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
      */
     var playerHand: LinearLayout<CardView> = LinearLayout(
         posX = 685,
-        posY = 930,
+        posY = 900,
         height = 140,
         width = 550,
         spacing = 5,
@@ -138,7 +141,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         posY = 20,
         width = 50,
         height = 40,
-        visual = ImageVisual("leftArrow.jpg", 241, 182).apply { style.cursor = Cursor.POINTER }
+        visual = ImageVisual("leftArrow.png", 241, 182).apply { style.cursor = Cursor.POINTER }
     )
 
     /**
@@ -149,7 +152,26 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         posY = 20,
         width = 50,
         height = 40,
-        visual = ImageVisual("rightArrow.jpg", 241, 184).apply { style.cursor = Cursor.POINTER }
+        visual = ImageVisual("rightArrow.png", 241, 184).apply { style.cursor = Cursor.POINTER }
+    )
+
+    private val currentPlayerLabel = Label(
+        posX = 30,
+        posY = 110,
+        width = 500,
+        height = 60,
+        text = "",
+        font = Font(size = 40, color = Color(0x000000), fontWeight = Font.FontWeight.BOLD)
+    )
+
+    private val instructionLabel = Label(
+        posX = 760,
+        posY = 440,
+        width = 500,
+        height = 50,
+        text = "",
+        font = Font(size = 30, color = Color(0x80030d), fontWeight = Font.FontWeight.BOLD), // Red
+        alignment = Alignment.CENTER
     )
 
     private val cardImageLoader = CardImageLoader()
@@ -161,7 +183,9 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         background = ImageVisual("Gameback.png")
         opacity = 1.0
         addComponents(saveButton, seeAllCardsButton, playerHand, grid, sanctuaryCards, regionCardsStack,
-            sanctuaryCardsStack, tableCards, undoButton, redoButton, sanctuaryChoice)
+            sanctuaryCardsStack, tableCards, undoButton, redoButton, sanctuaryChoice, currentPlayerLabel, instructionLabel)
+
+
 
         saveButton.onMouseClicked = {
             rootService.playerActionService.save()
@@ -169,6 +193,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         undoButton.onMouseClicked = {
             rootService.playerActionService.undo()
         }
+
         redoButton.onMouseClicked = {
             rootService.playerActionService.redo()
         }
@@ -192,7 +217,15 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         val game = rootService.currentGame
         checkNotNull(game) { "No active game found." }
 
+        playBlinkAnimation()
+
         val player = game.players[game.currentPlayer]
+
+        // Update Label
+        currentPlayerLabel.text = "Current Player: ${player.name}"
+        
+        // Update Instructions
+        updateInstructionLabel(player)
 
         // Clear all components
         playerHand.clear()
@@ -237,14 +270,14 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         }
 
         // Populate Draw Stacks
-        game.regionDrawPile.forEach { card ->
+        game.regionDrawPile.reversed().forEach { card ->
             val cardView = createCardView(card)
             cardView.showFront()
 
             regionCardsStack.add(cardView)
         }
 
-        game.sanctuaryDrawPile.forEach { card ->
+        game.sanctuaryDrawPile.reversed().forEach { card ->
             val cardView = createCardView(card)
             cardView.showFront()
             sanctuaryCardsStack.add(cardView)
@@ -278,6 +311,18 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         }
     }
 
+    private fun updateInstructionLabel(player: Player) {
+        if (player.sanctuaryChoice.isNotEmpty()) {
+            instructionLabel.text = "Choose a Sanctuary Card!"
+        } else if (!player.playedRegionCard) {
+            instructionLabel.text = "Play a card from your hand!"
+        } else if (!player.chosenRegionCard) {
+            instructionLabel.text = "Choose a card from the table!"
+        } else {
+            instructionLabel.text = ""
+        }
+    }
+
 
 
     override fun refreshAfterRoundStart() {
@@ -300,6 +345,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
             }
             sanctuaryChoice.add(cardView)
         }
+        updateInstructionLabel(player)
     }
 
     override fun refreshAfterNextTurn() {
@@ -339,6 +385,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
                 grid[col, row] = foundCardView
             }
         }
+        updateInstructionLabel(player)
     }
 
     override fun refreshAfterSanctuaryPlaced(card: SanctuaryCard, player: Player) {
@@ -355,6 +402,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
 
         // Clear the choice view
         sanctuaryChoice.clear()
+        
+        updateInstructionLabel(player)
     }
 
     override fun refreshAfterRegionCardDrawn(card: RegionCard, player: Player) {
@@ -386,6 +435,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
             }
         }
         foundInTable?.removeFromParent()
+        
+        updateInstructionLabel(player)
     }
 
     override fun refreshAfterRegionCardRevealed() {
@@ -437,6 +488,26 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
             front = ColorVisual.TRANSPARENT,
             back = ColorVisual.TRANSPARENT
         )
+    }
+
+    private var animationRunning = false
+
+    private fun playBlinkAnimation() {
+        if (animationRunning) return
+        animationRunning = true
+        
+        val fadeOut = FadeAnimation(instructionLabel, fromOpacity = 1.0, toOpacity = 0.0, duration = 5000)
+        val fadeIn = FadeAnimation(instructionLabel, fromOpacity = 0.0, toOpacity = 1.0, duration = 1000)
+
+        playAnimation(fadeOut)
+
+        fadeOut.onFinished = {
+            playAnimation(fadeIn)
+        }
+
+        fadeIn.onFinished = {
+            playAnimation(fadeOut)
+        }
     }
 
     private fun clearGrid(grid: GridPane<CardView>, fill: Boolean = false) {

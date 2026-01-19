@@ -22,9 +22,6 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
         this@SopraApplication.showGameScene(cardsScene)
     } }
     private val startGameScene: StartGameScene= StartGameScene(rootService).apply {
-        loadButton.onMouseClicked={
-            this@SopraApplication.showMenuScene(loadGameScene)
-        }
     }
     private val loadGameScene: LoadGameScene= LoadGameScene(rootService).apply {
         closeButton.onMouseClicked={
@@ -40,6 +37,12 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
         }
         backToStartGameButton.onMouseClicked={
             this@SopraApplication.showMenuScene(startGameScene)
+        }
+    }
+    private val nextRoundScene = NextRoundScene(rootService).apply {
+        promptButton.onMouseClicked={
+            this@SopraApplication.hideMenuScene()
+            this@SopraApplication.showGameScene(gameScene)
         }
     }
     private val networkMenuScene= NetworkMenuScene(rootService).apply {
@@ -70,6 +73,21 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
     override fun refreshAfterGameStart() {
         this.hideMenuScene()
         this.showGameScene(gameScene)
+    }
+
+    override fun refreshAfterGameLoad() {
+        this.hideMenuScene()
+        this.showGameScene(gameScene)
+    }
+
+    override fun refreshAfterRoundStart() {
+        val game = rootService.currentGame
+        checkNotNull(game) { "No active game found." }
+
+        if (game.roundCounter > 1) {
+            nextRoundScene.updateRound(game.roundCounter)
+            this.showMenuScene(nextRoundScene)
+        }
     }
 
 }

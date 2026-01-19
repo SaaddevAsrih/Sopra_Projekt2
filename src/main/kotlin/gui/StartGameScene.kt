@@ -11,6 +11,7 @@ import tools.aqua.bgw.components.uicomponents.ToggleButton
 import tools.aqua.bgw.core.Alignment
 import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.core.MenuScene
+import tools.aqua.bgw.style.BorderRadius
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
@@ -55,29 +56,26 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
         posX = 860, posY = 315,
         width = 200, height = 50,
         text = "+ Add player",
-        font = buttonFont
-    ).apply {
-        visual = ColorVisual.TRANSPARENT
-    }
+        font = buttonFont,
+        visual = ColorVisual.TRANSPARENT.apply { style.borderRadius= BorderRadius(18.0) }
+    )
 
 
     val startButton = Button(
         posX = 810, posY = 800,
         width = 300, height = 80,
         text = "Start Game",
-        font = Font(size = 30)
-    ).apply {
-        visual = ColorVisual.WHITE
-    }
+        font = Font(size = 30),
+        visual = ColorVisual.WHITE.apply { style.borderRadius= BorderRadius(18.0) }
+    )
 
     val loadButton = Button(
         posX = 810, posY = 900,
         width = 300, height = 80,
         text = "Load Game",
-        font = Font(size = 30)
-    ).apply {
-        visual = ColorVisual.WHITE
-    }
+        font = Font(size = 30),
+        visual = ColorVisual.WHITE.apply { style.borderRadius= BorderRadius(18.0) }
+    )
 
 
     val networkLabel = Label(
@@ -190,6 +188,10 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
             )
 
 
+        }
+
+        loadButton.onMouseClicked = {
+            rootService.playerActionService.load()
         }
 
     }
