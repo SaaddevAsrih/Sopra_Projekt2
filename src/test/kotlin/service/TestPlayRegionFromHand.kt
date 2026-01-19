@@ -23,11 +23,11 @@ class TestPlayRegionFromHand {
     private lateinit var rootServiceGame: RootService
 
     private val cardToPlay = RegionCard(
-        false,
-        1,
-        false,
-        Color.RED,
-        Wonder.NONE,
+        night = false,
+        questScore = 1,
+        clue = false,
+        color = Color.RED,
+        wonder = Wonder.NONE,
         requirementsNight = false,
         requirementsClue = false,
         requirementsQuartet = false,
