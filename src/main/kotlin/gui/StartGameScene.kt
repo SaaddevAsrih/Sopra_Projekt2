@@ -140,11 +140,21 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
 
         playerInputs.add(Triple(p1Input, botToggle, hardToggle))
 
-        botToggle.onMouseClicked = {
-            if (botToggle.isSelected) hardToggle.isSelected = false
+        botToggle.onSelectionChanged = { isSelected ->
+            if (isSelected) {
+                hardToggle.isSelected = false
+                hardToggle.isDisabled = true
+            } else {
+                hardToggle.isDisabled = false
+            }
         }
-        hardToggle.onMouseClicked = {
-            if (hardToggle.isSelected) botToggle.isSelected = false
+        hardToggle.onSelectionChanged = { isSelected ->
+            if (isSelected) {
+                botToggle.isSelected = false
+                botToggle.isDisabled = true
+            } else {
+                botToggle.isDisabled = false
+            }
         }
 
         addComponents(
@@ -217,11 +227,21 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
             width = 80, height = 50
         )
 
-        botToggle.onMouseClicked = {
-            if (botToggle.isSelected) hardToggle.isSelected = false
+        botToggle.onSelectionChanged = { isSelected ->
+            if (isSelected) {
+                hardToggle.isSelected = false
+                hardToggle.isDisabled = true
+            } else {
+                hardToggle.isDisabled = false
+            }
         }
-        hardToggle.onMouseClicked = {
-            if (hardToggle.isSelected) botToggle.isSelected = false
+        hardToggle.onSelectionChanged = { isSelected ->
+            if (isSelected) {
+                botToggle.isSelected = false
+                botToggle.isDisabled = true
+            } else {
+                botToggle.isDisabled = false
+            }
         }
 
         addComponents(nameInput, botToggle, hardToggle)

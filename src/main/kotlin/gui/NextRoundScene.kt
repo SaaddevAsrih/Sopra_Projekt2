@@ -3,7 +3,6 @@ package gui
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.components.uicomponents.*
-import tools.aqua.bgw.core.BoardGameScene
 import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.core.MenuScene
 import tools.aqua.bgw.util.*
