@@ -11,6 +11,7 @@ import tools.aqua.bgw.components.uicomponents.ToggleButton
 import tools.aqua.bgw.core.Alignment
 import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.core.MenuScene
+import tools.aqua.bgw.style.BlurFilter
 import tools.aqua.bgw.style.BorderRadius
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
@@ -37,15 +38,18 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
         posX = 1150, posY = 250,
         width = 80, height = 50
     )
+
     val hardToggle = ToggleButton(
         posX = 1250, posY = 250,
         width = 80, height = 50
     )
+
     val easyLabel = Label(
         posX = 1130, posY = 190,
         width = 80, height = 50,
         visual = ImageVisual("easy.png")
     )
+
     val hardLabel = Label(
         posX = 1230, posY = 190,
         width = 80, height = 50,
@@ -118,14 +122,13 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
 
 
     val closeButton = Button(
-        posX = 1800, posY = 50,
+        posX = 1850, posY = 20,
         width = 60, height = 60,
         text = "X",
-        font = Font(size = 30)
+        font = Font(size = 40, Color.WHITE)
     ).apply {
-        visual = ColorVisual.WHITE
+        visual = ColorVisual.WHITE.apply { transparency = 0.0 }
     }
-
 
 
     private val playerInputs = mutableListOf<Triple<TextField, ToggleButton, ToggleButton>>()
@@ -134,7 +137,7 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
     private val inputYOffset = 65
 
     init {
-        background = ImageVisual("GameBackground.png")
+        background = ImageVisual("GameBackground.png").apply { filters.blur = BlurFilter(5.0) }
         opacity = 1.0
 
 
