@@ -211,15 +211,25 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
 
         // Drag and Drop Logic
         grid.dropAcceptor = { dragEvent ->
-            dragEvent.draggedComponent is CardView
+            val game = rootService.currentGame
+            if (game != null) {
+                val player = game.players[game.currentPlayer]
+                !player.playerType.name.contains("BOT") && dragEvent.draggedComponent is CardView
+            } else {
+                false
+            }
         }
 
         grid.onDragDropped = { dragEvent ->
             val draggedCard = dragEvent.draggedComponent as CardView
             val index = playerHand.components.indexOf(draggedCard)
+            val game = rootService.currentGame
 
-            if (index != -1) {
-                rootService.playerActionService.playRegionFromHand(index)
+            if (index != -1 && game != null) {
+                val player = game.players[game.currentPlayer]
+                if (!player.playerType.name.contains("BOT") && player.sanctuaryChoice.isEmpty() && !player.playedRegionCard) {
+                    rootService.playerActionService.playRegionFromHand(index)
+                }
             }
         }
     }
@@ -241,8 +251,6 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         val game = rootService.currentGame
         checkNotNull(game) { "No active game found." }
 
-        playBlinkAnimation()
-
         val player = game.players[game.currentPlayer]
 
         // Update Label
@@ -252,8 +260,6 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
 
         // Update Instructions
         updateInstructionLabel(player)
-        
-        checkAndTriggerBotMove()
 
         // Clear all components
         playerHand.clear()
@@ -325,8 +331,12 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
 
             // Add click listener for drafting
             cardView.onMouseClicked = {
-                rootService.playerActionService.chooseRegionFromTable(index)
+                val currentPlayer = game.players[game.currentPlayer]
+                if (!currentPlayer.playerType.name.contains("BOT") && currentPlayer.sanctuaryChoice.isEmpty() && currentPlayer.playedRegionCard && !currentPlayer.chosenRegionCard) {
+                    rootService.playerActionService.chooseRegionFromTable(index)
+                }
             }
+            checkAndTriggerBotMove()
         }
 
         // Repopulate Sanctuary Choice if pending
@@ -335,7 +345,9 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
                 val cardView = createCardView(card)
                 cardView.showFront()
                 cardView.onMouseClicked = {
-                    rootService.playerActionService.chooseSanctuary(index)
+                    if (!player.playerType.name.contains("BOT") && player.sanctuaryChoice.isNotEmpty()) {
+                        rootService.playerActionService.chooseSanctuary(index)
+                    }
                 }
                 sanctuaryChoice.add(cardView)
             }
@@ -381,7 +393,9 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
             val cardView = createCardView(card)
             cardView.showFront()
             cardView.onMouseClicked = {
-                rootService.playerActionService.chooseSanctuary(index)
+                if (!player.playerType.name.contains("BOT") && player.sanctuaryChoice.isNotEmpty()) {
+                    rootService.playerActionService.chooseSanctuary(index)
+                }
             }
             cardView.removeFromParent()
             sanctuaryChoice.add(cardView)
@@ -406,9 +420,6 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
     override fun refreshAfterRegionCardPlayed(card: RegionCard, player: Player) {
         val game = rootService.currentGame
         checkNotNull(game) { "No active game found." }
-
-        // Only update if it is the current player's turn/view
-        if (player != game.players[game.currentPlayer]) return
 
         val cardView = regionCardViews[card] ?: createCardView(card)
         
@@ -541,35 +552,6 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
 
     private var botActionVisualDelayPending = false
 
-    private var blinkingLoopId = 0
-
-    private fun playBlinkAnimation() {
-        // Increment ID to invalidate any previous loops
-        blinkingLoopId++
-        val currentId = blinkingLoopId
-        
-        // Start recursion with current ID
-        runBlinkLoop(currentId)
-    }
-
-    private fun runBlinkLoop(loopId: Int) {
-        // Stop if this loop is outdated
-        if (loopId != blinkingLoopId) return
-
-        val delay = DelayAnimation(duration = 1000)
-        delay.onFinished = {
-            // Check again before toggling
-            if (loopId == blinkingLoopId) {
-                if (instructionLabel.opacity == 1.0) {
-                    instructionLabel.opacity = 0.0
-                } else {
-                    instructionLabel.opacity = 1.0
-                }
-                runBlinkLoop(loopId)
-            }
-        }
-        playAnimation(delay)
-    }
 
     private fun clearGrid(grid: GridPane<CardView>, fill: Boolean = false) {
         for (col in 0 until grid.columns) {

@@ -162,19 +162,44 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         val playerNameLabels = listOf(
             p1NameLabel, p2NameLabel, p3NameLabel, p4NameLabel, p5NameLabel, p6NameLabel
         )
+        
+        val playerPlayedGrids = listOf(
+            p1PlayedCards, p2PlayedCards, p3PlayedCards, p4PlayedCards, p5PlayedCards, p6PlayedCards
+        )
+        
+        val playerCollectedCards = listOf(
+            p1CollectedCards, p2CollectedCards, p3CollectedCards, p4CollectedCards, p5CollectedCards, p6CollectedCards
+        )
 
         // Clear previous state
         playerHandLayouts.forEach { it.clear() }
         playerNameLabels.forEach { it.text = "" }
+        playerPlayedGrids.forEach { it.clear() }
+        playerCollectedCards.forEach { it.clear() }
 
         players.forEachIndexed { index, player ->
             if (index < playerNameLabels.size) {
                 playerNameLabels[index].text = player.name
                 
+                // Repopulate Hand
                 for (card in player.playerHand) {
                     val cardView = createCardView(card)
                     cardView.showFront()
                     playerHandLayouts[index].add(cardView)
+                }
+
+                // Repopulate Played Cards (RegionPile)
+                for (card in player.regionPile) {
+                    val cardView = createSmallCardView(card)
+                    cardView.showFront()
+                    playerPlayedGrids[index].add(cardView)
+                }
+
+                // Repopulate Collected Sanctuaries
+                for (card in player.sanctuaryPile) {
+                    val cardView = createSmallSanctuaryCardView(card)
+                    cardView.showFront()
+                    playerCollectedCards[index].add(cardView)
                 }
             }
         }
@@ -274,6 +299,23 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         }
     }
 
+    override fun refreshAfterSanctuaryDrawn() {
+
+        val game = rootService.currentGame
+        checkNotNull(game) { "No active game found." }
+
+        sanctuaryCards2.clear()
+
+        val sPileSize = game.sanctuaryDrawPile.size
+        val sLimit = if (sPileSize < 5) sPileSize else 5
+        for (i in 0 until sLimit) {
+            val card = game.sanctuaryDrawPile[i]
+            val cardView = createCardView(card)
+            cardView.showFront()
+            sanctuaryCards2.add(cardView)
+        }
+    }
+
     override fun refreshAfterRegionCardRevealed() {
         val game = rootService.currentGame
         checkNotNull(game) { "No active game found." }
@@ -293,6 +335,22 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
                     cardView.showFront()
                 }
             }
+        }
+    }
+
+    override fun refreshAfterRoundStart() {
+        val game = rootService.currentGame
+        checkNotNull(game) { "No active game found." }
+
+        regionCardsStack1.clear()
+
+        val rPileSize = game.regionDrawPile.size
+        val rLimit = if (rPileSize < 5) rPileSize else 5
+        for (i in 0 until rLimit) {
+            val card = game.regionDrawPile[i]
+            val cardView = createCardView(card)
+            cardView.showFront() // Required to be face up
+            regionCardsStack1.add(cardView)
         }
     }
 

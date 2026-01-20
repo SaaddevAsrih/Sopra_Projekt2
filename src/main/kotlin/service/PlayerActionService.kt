@@ -65,13 +65,8 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         currentPlayer.chosenSanctuary = true
         onAllRefreshables { refreshAfterSanctuaryPlaced(cardToPlay,currentPlayer) }
 
-        if(currentGame.roundCounter < 8) {
-            if (currentPlayer.playerType != PlayerType.HOTSEAT && currentPlayer.playerType != PlayerType.ONLINE) {
-                rootService.botService.makeBotMove()
-            }
-        }
         // transition in case it is the last round
-        else {
+        if (currentGame.roundCounter == 8) {
             if(currentGame.playOrder.last() == currentGame.currentPlayer){
                 rootService.gameService.nextRound()
             }
