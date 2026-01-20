@@ -1,5 +1,6 @@
 package gui
 
+import tools.aqua.bgw.style.BorderRadius
 import tools.aqua.bgw.visual.ImageVisual
 
 /**
@@ -24,8 +25,8 @@ class CardImageLoader {
 
             val fileName = if (cardId in 0..67) "region%03d.jpg".format(cardId+1)
             else "sanctuary%03d.jpg".format(cardId-67)
-            if (cardId in 0..67) ImageVisual(fileName, 300, 300)
-            else ImageVisual(fileName, 189, 291)
+            if (cardId in 0..67) ImageVisual(fileName, 300, 300).apply { style.borderRadius= BorderRadius(10.5) }
+            else ImageVisual(fileName, 189, 291).apply { style.borderRadius= BorderRadius(10.5) }
         }
     }
 
@@ -40,8 +41,8 @@ class CardImageLoader {
         return backSideCache.getOrPut(fileName) {
 
             if (isSanctuary) ImageVisual(fileName,
-                189,
-                291) else ImageVisual(fileName, 300, 300)}}
+                713,
+                1103).apply { style.borderRadius= BorderRadius(10.5) } else ImageVisual(fileName, 1139, 1139).apply { style.borderRadius= BorderRadius(10.5) }}}
 
 
     /**

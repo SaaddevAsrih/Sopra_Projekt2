@@ -72,7 +72,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         }
         // transition in case it is the last round
         else {
-            if(currentPlayer == currentGame.players.last()){
+            if(currentGame.playOrder.last() == currentGame.currentPlayer){
                 rootService.gameService.nextRound()
             }
             else {
@@ -174,15 +174,21 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
 
         val everyPlayerPlayed = currentGame.players.all { it.playedRegionCard }
 
+        onAllRefreshables { refreshAfterRegionCardPlayed(cardToPlay,currentPlayer) }
+
         if (everyPlayerPlayed) {
             onAllRefreshables { refreshAfterRegionCardRevealed() }
+
             rootService.gameService.determinePlayerOrder()
+
+            // Set the first player in the new order as current
             currentGame.currentPlayer = currentGame.playOrder[0]
+            onAllRefreshables { refreshAfterNextTurn() }
+
             rootService.gameService.drawSanctuary()
         }
         else{
             rootService.gameService.nextPlayer()
-            onAllRefreshables { refreshAfterRegionCardPlayed(cardToPlay,currentPlayer) }
         }
     }
 
