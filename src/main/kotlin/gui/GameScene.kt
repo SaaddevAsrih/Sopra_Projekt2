@@ -217,9 +217,13 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         grid.onDragDropped = { dragEvent ->
             val draggedCard = dragEvent.draggedComponent as CardView
             val index = playerHand.components.indexOf(draggedCard)
+            val game = rootService.currentGame
 
-            if (index != -1) {
-                rootService.playerActionService.playRegionFromHand(index)
+            if (index != -1 && game != null) {
+                val player = game.players[game.currentPlayer]
+                if (player.sanctuaryChoice.isEmpty() && !player.playedRegionCard) {
+                    rootService.playerActionService.playRegionFromHand(index)
+                }
             }
         }
     }
@@ -241,7 +245,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         val game = rootService.currentGame
         checkNotNull(game) { "No active game found." }
 
-        playBlinkAnimation()
+
 
         val player = game.players[game.currentPlayer]
 
@@ -325,7 +329,10 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
 
             // Add click listener for drafting
             cardView.onMouseClicked = {
-                rootService.playerActionService.chooseRegionFromTable(index)
+                val currentPlayer = game.players[game.currentPlayer]
+                if (currentPlayer.sanctuaryChoice.isEmpty() && currentPlayer.playedRegionCard && !currentPlayer.chosenRegionCard) {
+                    rootService.playerActionService.chooseRegionFromTable(index)
+                }
             }
         }
 
@@ -335,7 +342,9 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
                 val cardView = createCardView(card)
                 cardView.showFront()
                 cardView.onMouseClicked = {
-                    rootService.playerActionService.chooseSanctuary(index)
+                    if (player.sanctuaryChoice.isNotEmpty()) {
+                        rootService.playerActionService.chooseSanctuary(index)
+                    }
                 }
                 sanctuaryChoice.add(cardView)
             }
@@ -381,7 +390,9 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
             val cardView = createCardView(card)
             cardView.showFront()
             cardView.onMouseClicked = {
-                rootService.playerActionService.chooseSanctuary(index)
+                if (player.sanctuaryChoice.isNotEmpty()) {
+                    rootService.playerActionService.chooseSanctuary(index)
+                }
             }
             cardView.removeFromParent()
             sanctuaryChoice.add(cardView)
@@ -541,35 +552,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
 
     private var botActionVisualDelayPending = false
 
-    private var blinkingLoopId = 0
 
-    private fun playBlinkAnimation() {
-        // Increment ID to invalidate any previous loops
-        blinkingLoopId++
-        val currentId = blinkingLoopId
-        
-        // Start recursion with current ID
-        runBlinkLoop(currentId)
-    }
-
-    private fun runBlinkLoop(loopId: Int) {
-        // Stop if this loop is outdated
-        if (loopId != blinkingLoopId) return
-
-        val delay = DelayAnimation(duration = 1000)
-        delay.onFinished = {
-            // Check again before toggling
-            if (loopId == blinkingLoopId) {
-                if (instructionLabel.opacity == 1.0) {
-                    instructionLabel.opacity = 0.0
-                } else {
-                    instructionLabel.opacity = 1.0
-                }
-                runBlinkLoop(loopId)
-            }
-        }
-        playAnimation(delay)
-    }
 
     private fun clearGrid(grid: GridPane<CardView>, fill: Boolean = false) {
         for (col in 0 until grid.columns) {
