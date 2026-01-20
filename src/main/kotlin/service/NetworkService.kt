@@ -30,6 +30,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
     /** Configuration for hosting a game */
     var hostAdvancedMode: Boolean = false
+    var hostRandomOrder: Boolean = false
+
+    /** Type of the local player (Human or Bot) */
+    var localPlayerType: PlayerType = PlayerType.HOTSEAT
 
 
     init {
@@ -159,7 +163,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         { "currently not prepared to start a new hosted game." }
 
         val allPlayers = mutableListOf<Player>()
-        allPlayers.add(Player(hostPlayerName, PlayerType.HOTSEAT))
+        allPlayers.add(Player(hostPlayerName, localPlayerType))
 
         for (guestName in guestPlayerNames) {
             allPlayers.add(Player(guestName, PlayerType.ONLINE))
@@ -168,7 +172,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         rootService.gameService.startGame(
             allPlayers,
             advancedMode = hostAdvancedMode,
-            randomOrder = false
+            randomOrder = hostRandomOrder
         )
         val game = rootService.currentGame
         checkNotNull(game) { "game should not be null right after starting it." }
@@ -238,7 +242,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         // Use the order from the message to ensure consistent player order
         for ((name, cardIndices) in message.players) {
 
-            val type = if (name == playerName) PlayerType.HOTSEAT else PlayerType.ONLINE
+            val type = if (name == playerName) localPlayerType else PlayerType.ONLINE
             val player = Player(name, type)
 
 

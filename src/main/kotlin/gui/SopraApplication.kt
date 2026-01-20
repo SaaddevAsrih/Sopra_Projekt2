@@ -66,7 +66,7 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
      * Initializes the application by displaying the [HelloScene].
      */
     init {
-        rootService.addRefreshables(gameScene, cardsScene, endGameScene, startGameScene, this)
+        rootService.addRefreshables(gameScene, cardsScene, endGameScene, startGameScene, networkMenuScene, this)
         this.showMenuScene(startGameScene)
     }
 

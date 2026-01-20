@@ -1,5 +1,7 @@
 package gui
 
+import entity.PlayerType
+import service.ConnectionState
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.components.uicomponents.*
@@ -143,6 +145,54 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
             if (isSelected) joinEasyToggle.isSelected = false
         }
 
+        advancedVariantToggle.onSelectionChanged = { isSelected ->
+            rootService.networkService.hostAdvancedMode = isSelected
+        }
+        randomOrderToggle.onSelectionChanged = { isSelected ->
+            rootService.networkService.hostRandomOrder = isSelected
+        }
+
+        hostGameButton.onMouseClicked = {
+            val name = nameInput.text.trim()
+            if (name.isNotEmpty()) {
+                val botType = when {
+                    hostEasyToggle.isSelected -> PlayerType.EASY_BOT
+                    hostHardToggle.isSelected -> PlayerType.HARD_BOT
+                    else -> PlayerType.HOTSEAT
+                }
+                rootService.networkService.localPlayerType = botType
+                rootService.networkService.hostGame("sopra25", name, null)
+            }
+        }
+
+        joinButton.onMouseClicked = {
+            val name = nameInput.text.trim()
+            val sessionID = sessionIdInput.text.trim()
+            if (name.isNotEmpty() && sessionID.isNotEmpty()) {
+                val botType = when {
+                    joinEasyToggle.isSelected -> PlayerType.EASY_BOT
+                    joinHardToggle.isSelected -> PlayerType.HARD_BOT
+                    else -> PlayerType.HOTSEAT
+                }
+                rootService.networkService.localPlayerType = botType
+                rootService.networkService.joinGame("sopra25", name, sessionID)
+            }
+        }
+
+        startGameButton.onMouseClicked = {
+            val networkService = rootService.networkService
+            val client = networkService.client
+            if (client != null && networkService.connectionState == ConnectionState.WAITING_FOR_GUEST) {
+                val hostName = client.playerName
+                val guestNames = client.otherPlayersNames ?: emptyList()
+                networkService.sendInitMessage(hostName, guestNames)
+            }
+        }
+
+        exitButton.onMouseClicked = {
+            rootService.networkService.disconnect()
+        }
+
         addComponents(
             gameIdLabel, hostGameButton,
             sessionIdInput, joinButton,nameInput,
@@ -153,5 +203,16 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
             randomOrderToggle, randomOrderLabel,
             advancedVariantToggle, advancedVariantLabel
         )
+    }
+
+    override fun refreshConnectionState(newState: ConnectionState) {
+        val client = rootService.networkService.client
+        if (client != null) {
+            val sessionID = client.sessionID
+            if (sessionID != null) {
+                gameIdLabel.text = "Session ID: $sessionID"
+                sessionIdInput.text = sessionID
+            }
+        }
     }
 }
