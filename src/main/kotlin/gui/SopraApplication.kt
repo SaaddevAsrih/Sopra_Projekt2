@@ -22,6 +22,12 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
         this@SopraApplication.showGameScene(cardsScene)
     } }
     private val startGameScene: StartGameScene= StartGameScene(rootService).apply {
+        networkToggle.onSelectionChanged = { isSelected ->
+            if (isSelected) {
+                this@SopraApplication.showMenuScene(networkMenuScene)
+                networkToggle.isSelected = false // Reset toggle for next time
+            }
+        }
     }
 
     private val endGameScene= EndGameScene(rootService).apply {
@@ -52,7 +58,7 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
     private val cardsScene = CardsScene(rootService).apply {
         backButton.onMouseClicked={
             this@SopraApplication.showGameScene(gameScene)
-            gameScene.refreshAfterGameStart()
+            gameScene.instructionLabel.opacity = 1.0
         }
     }
 
@@ -60,7 +66,7 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
      * Initializes the application by displaying the [HelloScene].
      */
     init {
-        rootService.addRefreshables(gameScene, cardsScene, endGameScene, startGameScene, this)
+        rootService.addRefreshables(gameScene, cardsScene, endGameScene, startGameScene, networkMenuScene, this)
         this.showMenuScene(startGameScene)
     }
 
@@ -87,5 +93,5 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
     override fun refreshAfterGameEnd(playerList: List<entity.Player>) {
         this.showMenuScene(endGameScene)
     }
-}
 
+}
