@@ -1,0 +1,63 @@
+package service
+
+import tools.aqua.bgw.net.common.response.*
+
+
+/**
+ * Enum to distinguish the different states that occur in networked games, in particular
+ * during connection and game setup. Used in [NetworkService].
+ */
+
+enum class ConnectionState {
+    /**
+     * no connection active. initial state at the start of the program and after
+     * an active connection was closed.
+     */
+    DISCONNECTED,
+
+    /**
+     * connected to server, but no game started or joined yet
+     */
+    CONNECTED,
+
+    /**
+     *  hostGame request sent to server. waiting for confirmation (i.e. [CreateGameResponse])
+     */
+    WAITING_FOR_HOST_CONFIRMATION,
+
+    /**
+     * host game started. waiting for guest player to join
+     */
+    WAITING_FOR_GUEST,
+
+    /**
+     * joinGame request sent to server. waiting for confirmation (i.e. [JoinGameResponse])
+     */
+    WAITING_FOR_JOIN_CONFIRMATION,
+
+    /**
+     * joined game as a guest and waiting for host to send init message (i.e. [edu.udo.cs.sopra.ntf.InitMessage])
+     */
+    WAITING_FOR_INIT,
+
+
+    /**
+     * Game is running. I did my turn. Waiting for opponent to send their turn.
+     */
+    PLAYING_WAITING_FOR_OPPONENT,
+
+    /**
+     * Game is running. Is selected, if the game is an advanced game
+     */
+    SELECT_ADVANCED_MODE_CARDS,
+
+    /**
+     * Game is running. I play my turn by selecting a region card [PlayerActionService.playRegionFromHand]
+     */
+    PLAYING_SELECT_REGION_CARD,
+
+    /**
+     * Game is running and switching to phase 2
+     */
+    PLAYING_PHASE_TWO
+}

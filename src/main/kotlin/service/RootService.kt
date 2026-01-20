@@ -15,6 +15,7 @@ class RootService {
     val gameService = GameService(this)
     val playerActionService = PlayerActionService(this)
     val botService = BotService(this)
+    val networkService = NetworkService(this)
 
     /**
      * The current game can be null, if no game ist aktiv.
@@ -29,6 +30,7 @@ class RootService {
         gameService.addRefreshable(newRefreshable)
         playerActionService.addRefreshable(newRefreshable)
         botService.addRefreshable(newRefreshable)
+        networkService.addRefreshable(newRefreshable)
     }
 
     /**
