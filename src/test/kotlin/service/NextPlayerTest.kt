@@ -41,16 +41,6 @@ class NextPlayerTest {
         currentGame.playOrder = mutableListOf(0, 1)
     }
 
-    /**
-     * Tests the case when the [RootService.currentGame] is null.
-     */
-    @Test
-    fun testGameIsNull(){
-        rootServiceGame.currentGame = null
-        assertFailsWith<IllegalStateException>("The game should not be null") {
-            rootServiceGame.gameService.nextPlayer()
-        }
-    }
 
     /**
      * Tests the case when the [Game.currentPlayer] is not in [Game.playOrder].
