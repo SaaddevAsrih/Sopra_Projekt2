@@ -22,6 +22,12 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
         this@SopraApplication.showGameScene(cardsScene)
     } }
     private val startGameScene: StartGameScene= StartGameScene(rootService).apply {
+        networkToggle.onSelectionChanged = { isSelected ->
+            if (isSelected) {
+                this@SopraApplication.showMenuScene(networkMenuScene)
+                networkToggle.isSelected = false // Reset toggle for next time
+            }
+        }
     }
 
     private val endGameScene= EndGameScene(rootService).apply {
@@ -89,4 +95,3 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
     }
 
 }
-
