@@ -3,7 +3,6 @@ package gui
 import service.Refreshable
 import tools.aqua.bgw.core.BoardGameApplication
 import service.RootService
-import tools.aqua.bgw.core.BoardGameScene
 
 /**
  * Represents the main application for the SoPra board game.
@@ -23,9 +22,6 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
         this@SopraApplication.showGameScene(cardsScene)
     } }
     private val startGameScene: StartGameScene= StartGameScene(rootService).apply {
-        loadButton.onMouseClicked={
-            this@SopraApplication.showMenuScene(loadGameScene)
-        }
         networkToggle.onSelectionChanged = { isSelected ->
             if (isSelected) {
                 this@SopraApplication.showMenuScene(networkMenuScene)
@@ -33,20 +29,19 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
             }
         }
     }
-    private val loadGameScene: LoadGameScene= LoadGameScene(rootService).apply {
-        closeButton.onMouseClicked={
-            exit()
-        }
-        backToMenuSceneButton.onMouseClicked={
-            this@SopraApplication.showMenuScene(startGameScene)
-        }
-    }
+
     private val endGameScene= EndGameScene(rootService).apply {
         closeButton.onMouseClicked={
             exit()
         }
         backToStartGameButton.onMouseClicked={
             this@SopraApplication.showMenuScene(startGameScene)
+        }
+    }
+    private val nextRoundScene = NextRoundScene(rootService).apply {
+        promptButton.onMouseClicked={
+            this@SopraApplication.hideMenuScene()
+            this@SopraApplication.showGameScene(gameScene)
         }
     }
     private val networkMenuScene= NetworkMenuScene(rootService).apply {
@@ -63,6 +58,7 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
     private val cardsScene = CardsScene(rootService).apply {
         backButton.onMouseClicked={
             this@SopraApplication.showGameScene(gameScene)
+            gameScene.instructionLabel.opacity = 1.0
         }
     }
 
@@ -70,13 +66,32 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
      * Initializes the application by displaying the [HelloScene].
      */
     init {
-        rootService.addRefreshables(gameScene, cardsScene, this)
+        rootService.addRefreshables(gameScene, cardsScene, endGameScene, startGameScene, this)
         this.showMenuScene(startGameScene)
     }
 
     override fun refreshAfterGameStart() {
         this.hideMenuScene()
         this.showGameScene(gameScene)
+    }
+
+    override fun refreshAfterGameLoad() {
+        this.hideMenuScene()
+        this.showGameScene(gameScene)
+    }
+
+    override fun refreshAfterRoundStart() {
+        val game = rootService.currentGame
+        checkNotNull(game) { "No active game found." }
+
+        if (game.roundCounter > 1) {
+            nextRoundScene.updateRound(game.roundCounter)
+            this.showMenuScene(nextRoundScene)
+        }
+    }
+
+    override fun refreshAfterGameEnd(playerList: List<entity.Player>) {
+        this.showMenuScene(endGameScene)
     }
 
 }
