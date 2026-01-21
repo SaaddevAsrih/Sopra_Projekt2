@@ -28,6 +28,9 @@ import tools.aqua.bgw.visual.ImageVisual
  * @param rootService The central service.
  */
 class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080), Refreshable {
+
+    private var botActionVisualDelayPending = false
+
     /**
      * saveButton to save the current state of the game
      */
@@ -552,9 +555,6 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
             back = ColorVisual.TRANSPARENT
         )
     }
-
-    private var botActionVisualDelayPending = false
-
 
     private fun clearGrid(grid: GridPane<CardView>, fill: Boolean = false) {
         for (col in 0 until grid.columns) {
