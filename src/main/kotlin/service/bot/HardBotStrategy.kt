@@ -224,29 +224,28 @@ object HardBotStrategy : BotStrategy {
         return simCollection
     }
 
-    // für Lesbarkeit würde ich add zu source umbenennen
-    private fun addSymbolsToCollection(target: SimCollection, add: SimCollection) {
-        target.mineral += add.mineral
-        target.animal += add.animal
-        target.plant += add.plant
-        target.red += add.red
-        target.blue += add.blue
-        target.yellow += add.yellow
-        target.green += add.green
-        target.night += add.night
-        target.clue += add.clue
+    private fun addSymbolsToCollection(target: SimCollection, source: SimCollection) {
+        target.mineral += source.mineral
+        target.animal += source.animal
+        target.plant += source.plant
+        target.red += source.red
+        target.blue += source.blue
+        target.yellow += source.yellow
+        target.green += source.green
+        target.night += source.night
+        target.clue += source.clue
     }
 
-    private fun addWeightedSymbols(target: SimCollection, add: SimCollection, weight: Double) {
-        target.mineral += (add.mineral * weight).toInt()
-        target.animal += (add.animal * weight).toInt()
-        target.plant += (add.plant * weight).toInt()
-        target.red += (add.red * weight).toInt()
-        target.blue += (add.blue * weight).toInt()
-        target.yellow += (add.yellow * weight).toInt()
-        target.green += (add.green * weight).toInt()
-        target.night += (add.night * weight).toInt()
-        target.clue += (add.clue * weight).toInt()
+    private fun addWeightedSymbols(target: SimCollection, source: SimCollection, weight: Double) {
+        target.mineral += (source.mineral * weight).toInt()
+        target.animal += (source.animal * weight).toInt()
+        target.plant += (source.plant * weight).toInt()
+        target.red += (source.red * weight).toInt()
+        target.blue += (source.blue * weight).toInt()
+        target.yellow += (source.yellow * weight).toInt()
+        target.green += (source.green * weight).toInt()
+        target.night += (source.night * weight).toInt()
+        target.clue += (source.clue * weight).toInt()
     }
 
     private fun countClues(player: Player): Int {
