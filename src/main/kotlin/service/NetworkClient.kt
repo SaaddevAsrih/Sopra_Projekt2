@@ -95,8 +95,7 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
 
         networkService.onInitReceived(
             message = message,
-            playerName = playerName,
-            otherPlayerName = (otherPlayersNames ?: "unknown") as String
+            playerName = playerName
         )
 
     }
