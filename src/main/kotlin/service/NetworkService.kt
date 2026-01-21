@@ -334,10 +334,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     /**
-     * Handles opponent's region card selection.
-     * Updates local state via [PlayerActionService.chooseRegionFromTable] and manages phase transition.
+     * Handles opponent's region card played from hand (Phase 1).
+     * Updates local state via [PlayerActionService.playRegionFromHand] and manages phase transition.
      *
-     * @param message [SelectedRegionCardMessage] with selected card index.
+     * @param message [SelectedRegionCardMessage] with selected card index (from hand).
      */
     fun onSelectedRegionCardMessageReceived(message: SelectedRegionCardMessage) {
         val game = rootService.currentGame
@@ -396,10 +396,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
     }
     /**
-     * Handles opponent's Phase Two actions (playing region and optional sanctuary).
-     * Replicates moves locally via [PlayerActionService.playRegionFromHand] and [PlayerActionService.chooseSanctuary].
+     * Handles opponent's Phase Two actions (picking region from table and optional sanctuary).
+     * Replicates moves locally via [PlayerActionService.chooseRegionFromTable] and [PlayerActionService.chooseSanctuary].
      *
-     * @param message [PhaseTwoMessage] with played region and optional sanctuary.
+     * @param message [PhaseTwoMessage] with picked region and optional sanctuary.
      */
     fun onPhase2MessageReceived(message: PhaseTwoMessage) {
         check(connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
