@@ -11,25 +11,35 @@ import org.junit.jupiter.api.assertThrows
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-
+/**
+ * Test class for calculatePoints method.
+ */
 class CalculatePointsTest {
 
         private lateinit var rootService: RootService
         private lateinit var gameService: GameService
-
+    /**
+     * Sets up the test environment before each test.
+     * Initializes RootService and GameService instances.
+     */
         @BeforeTest
         fun setup() {
             rootService = RootService()
             gameService = rootService.gameService
         }
-
+    /**
+     * Tests that calculatePoints throws an exception when no game is running.
+     */
         @Test
         fun `calculatePoints should throw exception when no game is running`() {
             assertThrows<IllegalStateException> {
                 gameService.calculatePoints()
             }
         }
-
+    /**
+     * Tests that calculatePoints correctly calculates score for a simple region
+     * without any requirements
+     */
         @Test
         fun `calculatePoints should calculate score for simple region without requirements`() {
             val player = Player("TestPlayer", PlayerType.HOTSEAT)
@@ -66,7 +76,9 @@ class CalculatePointsTest {
 
             assertEquals(5, player.score, "Player should have 5 points")
         }
-
+    /**
+     * Tests that calculatePoints gives no points when requirements are not met.
+     */
         @Test
         fun `calculatePoints should not give points when requirements are not met`() {
             val player = Player("TestPlayer", PlayerType.HOTSEAT)
@@ -104,7 +116,9 @@ class CalculatePointsTest {
 
             assertEquals(0, player.score, "Player should have 0 points (requirements not met)")
         }
-
+    /**
+     * Tests that calculatePoints gives points when requirements are met.
+     */
         @Test
         fun `calculatePoints should give points when requirements are met`() {
             val player = Player("TestPlayer", PlayerType.HOTSEAT)
@@ -159,7 +173,9 @@ class CalculatePointsTest {
 
             assertEquals(10, player.score, "Player should have 10 points")
         }
-
+    /**
+     * Tests that sanctuaries are scored without checking requirements.
+     */
         @Test
         fun `calculatePoints should score sanctuaries without checking requirements`() {
             val player = Player("TestPlayer", PlayerType.HOTSEAT)
@@ -194,7 +210,9 @@ class CalculatePointsTest {
 
             assertEquals(7, player.score, "Player should have 7 points from sanctuary")
         }
-
+    /**
+     * Tests that regions are evaluated from right to left.
+     */
         @Test
         fun `calculatePoints should evaluate regions from right to left`() {
             val player = Player("TestPlayer", PlayerType.HOTSEAT)
@@ -250,7 +268,9 @@ class CalculatePointsTest {
 
             assertEquals(0, player.score, "Right card should not score (no MINERAL available yet)")
         }
-
+    /**
+     * Tests that quartet requirement is checked correctly.
+     */
         @Test
         fun `calculatePoints should check quartet requirement correctly`() {
             val player = Player("TestPlayer", PlayerType.HOTSEAT)
