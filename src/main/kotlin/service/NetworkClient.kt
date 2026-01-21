@@ -119,6 +119,9 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
         networkService.onSelectedStartingHandMessageReceived(message)
     }
 
+    /**
+     * handle a [PhaseTwoMessage] sent by the server
+     */
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
     fun onPhaseTwoSelected(message: PhaseTwoMessage, sender: String) {

@@ -35,6 +35,9 @@ class NextRoundScene(private val rootService: RootService) : MenuScene(1920, 108
             addComponents(infoLabel, promptButton)
             }
 
+        /**
+        * function to update the round number
+        */
         fun updateRound(round: Int) {
             val suffix = when (round) {
                 1 -> "st"

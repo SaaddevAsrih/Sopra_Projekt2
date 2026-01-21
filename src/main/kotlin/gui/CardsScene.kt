@@ -15,7 +15,12 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
+/**
+ * Scene to show the cards
+ */
 class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 1080), Refreshable {
+
+    private val cardImageLoader = CardImageLoader()
 
     val backButton = Button(
         posX = 1880, posY = 0,
@@ -149,6 +154,22 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         visual = ColorVisual.TRANSPARENT, alignment = Alignment.CENTER
     )
 
+    init {
+        background = ImageVisual("cardsScenebckg.png")
+        opacity = 1.0
+        addComponents(
+            backButton,
+            regionCardsStack1,
+            sanctuaryCards2,
+
+            p1CollectedCards, p1PlayedCards, p1HandLayout, p1NameLabel,
+            p2CollectedCards, p2PlayedCards, p2HandLayout, p2NameLabel,
+            p3CollectedCards, p3PlayedCards, p3HandLayout, p3NameLabel,
+            p4CollectedCards, p4PlayedCards, p4HandLayout, p4NameLabel,
+            p5CollectedCards, p5PlayedCards, p5HandLayout, p5NameLabel,
+            p6CollectedCards, p6PlayedCards, p6HandLayout, p6NameLabel
+        )
+    }
 
     override fun refreshAfterGameStart() {
         val game = rootService.currentGame
@@ -366,9 +387,6 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         refreshAfterGameStart()
     }
 
-    private val cardImageLoader = CardImageLoader()
-
-
     private fun createCardView(card: entity.SanctuaryCard): CardView {
         val id = card.id
         val front = cardImageLoader.getCardImage(id)
@@ -397,22 +415,5 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         val front = cardImageLoader.getCardImage(id)
         val back = ImageVisual("region-back.jpg", 1139, 1139)
         return CardView(height = 70, width = 70, front = front, back = back)
-    }
-
-    init {
-        background = ImageVisual("cardsScenebckg.png")
-        opacity = 1.0
-        addComponents(
-            backButton,
-            regionCardsStack1,
-            sanctuaryCards2,
-
-            p1CollectedCards, p1PlayedCards, p1HandLayout, p1NameLabel,
-            p2CollectedCards, p2PlayedCards, p2HandLayout, p2NameLabel,
-            p3CollectedCards, p3PlayedCards, p3HandLayout, p3NameLabel,
-            p4CollectedCards, p4PlayedCards, p4HandLayout, p4NameLabel,
-            p5CollectedCards, p5PlayedCards, p5HandLayout, p5NameLabel,
-            p6CollectedCards, p6PlayedCards, p6HandLayout, p6NameLabel
-        )
     }
 }

@@ -9,16 +9,7 @@ import entity.*
  *
  * @param rootService The [RootService] instance to access the other service methods and entity layer
  */
-
 class NetworkService(private val rootService: RootService) : AbstractRefreshingService() {
-
-    companion object {
-        /** URL of the BGW net server hosted for SoPra participants */
-        const val SERVER_ADDRESS = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"
-
-        /** Name of the game as registered with the server */
-        const val GAME_ID = "FarAway"
-    }
 
     // Load cards once to have a shared reference for IDs (index in list)
     private val allRegions: List<RegionCard>
@@ -450,5 +441,13 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         } else {
             updateConnectionState(ConnectionState.PLAYING_PHASE_TWO)
         }
+    }
+
+    companion object {
+        /** URL of the BGW net server hosted for SoPra participants */
+        const val SERVER_ADDRESS = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"
+
+        /** Name of the game as registered with the server */
+        const val GAME_ID = "FarAway"
     }
 }
