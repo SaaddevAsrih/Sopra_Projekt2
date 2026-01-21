@@ -177,13 +177,11 @@ class NetworkServiceTest {
         rootServiceHost = RootService()
         rootServiceGuest = RootService()
 
-        rootServiceHost.networkService.hostGame(NetworkServiceTest.Companion.NETWORK_SECRET,
-            "Test Host", null)
+        rootServiceHost.networkService.hostGame(NETWORK_SECRET, "Test Host", null)
         val sessionID = rootServiceHost.networkService.client?.sessionID
         assertNotNull(sessionID)
 
-        rootServiceGuest.networkService.joinGame(NetworkServiceTest.Companion.NETWORK_SECRET,
-            "Test Guest", sessionID)
+        rootServiceGuest.networkService.joinGame(NETWORK_SECRET, "Test Guest", sessionID)
 
     }
 
