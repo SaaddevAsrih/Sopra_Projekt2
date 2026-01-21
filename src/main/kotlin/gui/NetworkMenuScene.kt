@@ -128,6 +128,15 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
         prompt = "Enter your name"
     )
 
+
+    private val joinedPlayersLabel = Label(
+        posX = 600, posY = 450,
+        width = 400, height = 300,
+        text = "Joined Players: \n",
+        font = Font(size = 20),
+        alignment = Alignment.TOP_LEFT
+    )
+
     init {
         background = ImageVisual("GameBackground.png")
         opacity = 1.0
@@ -188,11 +197,13 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
             joinEasyToggle, joinHardToggle,
             startGameButton, exitButton,
             randomOrderToggle, randomOrderLabel,
-            advancedVariantToggle, advancedVariantLabel
+            advancedVariantToggle, advancedVariantLabel,
+            joinedPlayersLabel
         )
 
         hostGameButton.onMouseClicked = {
             generateNewCode()
+            joinedPlayersLabel.text = "Joined Players: \n"
             rootService.networkService.hostGame("SoFarAway", nameInput.text,
                 sessionIdLabel.text)
         }
@@ -215,6 +226,10 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
                 sessionIdInput.text = sessionID
             }
         }
+    }
+
+    override fun refreshAfterPlayerJoined(sender: String) {
+            joinedPlayersLabel.text += "$sender\n"
     }
 
     fun generateNewCode() {

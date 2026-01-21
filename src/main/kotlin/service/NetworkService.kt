@@ -300,6 +300,15 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
     }
 
+    /**
+     * Notify refreshables that a player joined.
+     */
+    fun onPlayerJoined(sender: String) {
+        onAllRefreshables {
+            refreshAfterPlayerJoined(sender)
+        }
+    }
+
 
 
     /**
