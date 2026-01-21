@@ -226,6 +226,9 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
             joinedPlayersLabel.text += "$sender\n"
     }
 
+    /**
+     * function to generate new code for the scene
+     */
     fun generateNewCode() {
         val chars = (('0'..'9') + ('a'..'z')).filter { it !in setOf('i', 'l', '0', 'o', 's', '5') }
         val code = (1..4).map { chars.random() }.joinToString("")

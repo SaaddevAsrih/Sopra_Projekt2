@@ -15,6 +15,9 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
+/**
+ * Scene to show the cards
+ */
 class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 1080), Refreshable {
 
     val backButton = Button(
