@@ -357,7 +357,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     fun nextRound() {
         val game = rootService.currentGame
         if (game == null) return
-        checkNotNull(game) { "The game should not be null." }
 
         if (game.roundCounter >= 8) {
             endGame()
@@ -402,7 +401,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     fun nextPlayer() {
         val currentGame = rootService.currentGame
         if (currentGame == null) return
-        checkNotNull(currentGame) { "The game should not be null." }
 
         val currentPlayOrder = currentGame.playOrder
         val currentPlayerId = currentGame.currentPlayer
