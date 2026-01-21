@@ -161,17 +161,6 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
             rootService.networkService.hostRandomOrder = isSelected
         }
 
-
-        startGameButton.onMouseClicked = {
-            val networkService = rootService.networkService
-            val client = networkService.client
-            if (client != null && networkService.connectionState == ConnectionState.WAITING_FOR_GUEST) {
-                val hostName = client.playerName
-                val guestNames = client.otherPlayersNames ?: emptyList()
-                networkService.sendInitMessage(hostName, guestNames)
-            }
-        }
-
         exitButton.onMouseClicked = {
             rootService.networkService.disconnect()
         }
@@ -205,9 +194,15 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
         }
 
         startGameButton.onMouseClicked = {
+            println("Click on StartGameButton")
             val networkService = rootService.networkService
             val client = networkService.client
+            println("Client: $client")
+            if (client != null) {
+                println("Connection State: ${networkService.connectionState}")
+            }
             if (client != null && networkService.connectionState == ConnectionState.WAITING_FOR_GUEST) {
+                println("Sending Init Message...")
                 val hostName = client.playerName
                 val guestNames = client.otherPlayersNames ?: emptyList()
                 networkService.sendInitMessage(hostName, guestNames)
@@ -216,18 +211,18 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
     }
 
     override fun refreshConnectionState(newState: ConnectionState) {
-        val client = rootService.networkService.client
-        if (client != null) {
-            val sessionID = client.sessionID
-            if (sessionID != null) {
-                sessionIdLabel.text = "Session ID: $sessionID"
-                sessionIdInput.text = sessionID
+
+            val client = rootService.networkService.client
+            if (client != null) {
+                val sessionID = client.sessionID
+                if (sessionID != null) {
+                    sessionIdLabel.text = "Session ID: $sessionID"
+                    sessionIdInput.text = sessionID
+                }
             }
-        }
     }
 
     override fun refreshAfterPlayerJoined(sender: String) {
-
             joinedPlayersLabel.text += "$sender\n"
     }
 
