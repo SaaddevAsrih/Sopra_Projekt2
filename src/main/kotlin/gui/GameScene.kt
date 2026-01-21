@@ -1,6 +1,7 @@
 package gui
 
 import entity.Player
+import entity.PlayerType
 import entity.RegionCard
 import entity.SanctuaryCard
 import service.Refreshable
@@ -214,7 +215,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
             val game = rootService.currentGame
             if (game != null) {
                 val player = game.players[game.currentPlayer]
-                !player.playerType.name.contains("BOT") && dragEvent.draggedComponent is CardView
+                !player.playerType.name.contains("BOT") && player.playerType != PlayerType.ONLINE && dragEvent.draggedComponent is CardView
             } else {
                 false
             }
@@ -227,7 +228,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
 
             if (index != -1 && game != null) {
                 val player = game.players[game.currentPlayer]
-                if (!player.playerType.name.contains("BOT") && player.sanctuaryChoice.isEmpty() && !player.playedRegionCard) {
+                if (!player.playerType.name.contains("BOT") && player.playerType != PlayerType.ONLINE && player.sanctuaryChoice.isEmpty() && !player.playedRegionCard) {
                     rootService.playerActionService.playRegionFromHand(index)
                 }
             }
@@ -332,7 +333,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
             // Add click listener for drafting
             cardView.onMouseClicked = {
                 val currentPlayer = game.players[game.currentPlayer]
-                if (!currentPlayer.playerType.name.contains("BOT") && currentPlayer.sanctuaryChoice.isEmpty() && currentPlayer.playedRegionCard && !currentPlayer.chosenRegionCard) {
+                if (!currentPlayer.playerType.name.contains("BOT") && currentPlayer.playerType != PlayerType.ONLINE && currentPlayer.sanctuaryChoice.isEmpty() && currentPlayer.playedRegionCard && !currentPlayer.chosenRegionCard) {
                     rootService.playerActionService.chooseRegionFromTable(index)
                 }
             }
@@ -344,8 +345,9 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
             player.sanctuaryChoice.forEachIndexed { index, card ->
                 val cardView = createCardView(card)
                 cardView.showFront()
+                cardView.showFront()
                 cardView.onMouseClicked = {
-                    if (!player.playerType.name.contains("BOT") && player.sanctuaryChoice.isNotEmpty()) {
+                    if (!player.playerType.name.contains("BOT") && player.playerType != PlayerType.ONLINE && player.sanctuaryChoice.isNotEmpty()) {
                         rootService.playerActionService.chooseSanctuary(index)
                     }
                 }
@@ -392,8 +394,9 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         player.sanctuaryChoice.forEachIndexed { index, card ->
             val cardView = createCardView(card)
             cardView.showFront()
+            cardView.showFront()
             cardView.onMouseClicked = {
-                if (!player.playerType.name.contains("BOT") && player.sanctuaryChoice.isNotEmpty()) {
+                if (!player.playerType.name.contains("BOT") && player.playerType != PlayerType.ONLINE && player.sanctuaryChoice.isNotEmpty()) {
                     rootService.playerActionService.chooseSanctuary(index)
                 }
             }

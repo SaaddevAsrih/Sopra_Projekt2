@@ -17,9 +17,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         const val SERVER_ADDRESS = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"
 
         /** Name of the game as registered with the server */
-        const val GAME_ID = "Faraway"
+        const val GAME_ID = "FarAway"
     }
-
 
     // Load cards once to have a shared reference for IDs (index in list)
     private val allRegions: List<RegionCard>
@@ -137,7 +136,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                 networkService = this
             )
 
-         if (newClient.connect()) {
+        if (newClient.connect()) {
             client = newClient
             updateConnectionState(ConnectionState.CONNECTED)
             return true
@@ -215,7 +214,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
         } else {
             if (game.players[game.currentPlayer].playerType != PlayerType.ONLINE) {
-            updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+                updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
             } else {
                 updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
             }

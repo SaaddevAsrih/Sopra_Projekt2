@@ -1,6 +1,5 @@
 package gui
 
-import entity.PlayerType
 import service.ConnectionState
 import service.Refreshable
 import service.RootService
@@ -138,6 +137,7 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
     )
 
     init {
+        joinedPlayersLabel.isVisible = false
         background = ImageVisual("GameBackground.png")
         opacity = 1.0
 
@@ -161,19 +161,6 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
             rootService.networkService.hostRandomOrder = isSelected
         }
 
-        joinButton.onMouseClicked = {
-            val name = nameInput.text.trim()
-            val sessionID = sessionIdInput.text.trim()
-            if (name.isNotEmpty() && sessionID.isNotEmpty()) {
-                val botType = when {
-                    joinEasyToggle.isSelected -> PlayerType.EASY_BOT
-                    joinHardToggle.isSelected -> PlayerType.HARD_BOT
-                    else -> PlayerType.HOTSEAT
-                }
-                rootService.networkService.localPlayerType = botType
-                rootService.networkService.joinGame("sopra25", name, sessionID)
-            }
-        }
 
         startGameButton.onMouseClicked = {
             val networkService = rootService.networkService
@@ -203,6 +190,7 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
 
         hostGameButton.onMouseClicked = {
             generateNewCode()
+            joinedPlayersLabel.isVisible = true
             joinedPlayersLabel.text = "Joined Players: \n"
             rootService.networkService.hostGame("SoFarAway", nameInput.text,
                 sessionIdLabel.text)
@@ -214,6 +202,16 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
             }
             rootService.networkService.joinGame("SoFarAway", nameInput.text,
                 sessionIdInput.text.uppercase())
+        }
+
+        startGameButton.onMouseClicked = {
+            val networkService = rootService.networkService
+            val client = networkService.client
+            if (client != null && networkService.connectionState == ConnectionState.WAITING_FOR_GUEST) {
+                val hostName = client.playerName
+                val guestNames = client.otherPlayersNames ?: emptyList()
+                networkService.sendInitMessage(hostName, guestNames)
+            }
         }
     }
 
@@ -229,6 +227,7 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
     }
 
     override fun refreshAfterPlayerJoined(sender: String) {
+
             joinedPlayersLabel.text += "$sender\n"
     }
 
