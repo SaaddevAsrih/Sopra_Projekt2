@@ -86,7 +86,7 @@ class SaveUndoTest {
             randomOrder = false
         )
 
-        val dummySnapshot = SnapshotOfGame(
+        val dummySnapshot = Game(
             players = listOf(player),
             hotSeat = true,
             advancedMode = false,
