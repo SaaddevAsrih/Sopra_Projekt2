@@ -33,6 +33,7 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
             CreateGameResponseStatus.SUCCESS -> {
                 networkService.updateConnectionState(ConnectionState.WAITING_FOR_GUEST)
                 sessionID = response.sessionID
+                otherPlayersNames = mutableListOf()
             }
             else -> disconnectAndError(response.status)
         }
@@ -59,6 +60,7 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
         { "not awaiting any guests."}
 
         otherPlayersNames?.add(notification.sender)
+        networkService.onPlayerJoined(notification.sender)
     }
 
     /**

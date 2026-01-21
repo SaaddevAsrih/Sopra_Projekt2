@@ -79,10 +79,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         onAllRefreshables { refreshAfterGameStart() }
 
-        val currentPlayer = game.players[game.currentPlayer]
-        if (currentPlayer.playerType.name.contains("BOT")) {
-            rootService.botService.makeBotMove()
-        }
     }
 
     /**
@@ -120,9 +116,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 }
             }
             onAllRefreshables { refreshAfterSanctuaryDrawn() }
-            if (currentPlayer.playerType.name.contains("BOT")) {
-                rootService.botService.makeBotMove()
-            }
+
         } else {
             currentPlayer.chosenSanctuary = true
             if (game.roundCounter == 8) {
@@ -130,10 +124,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                     nextRound()
                 } else {
                     nextPlayer()
-                }
-            } else {
-                if (currentPlayer.playerType.name.contains("BOT")) {
-                    rootService.botService.makeBotMove()
                 }
             }
         }
@@ -393,10 +383,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         onAllRefreshables { refreshAfterRoundStart() }
 
-        val currentPlayer = game.players[game.currentPlayer]
-        if (currentPlayer.playerType.name.contains("BOT")) {
-            rootService.botService.makeBotMove()
-        }
     }
 
     /**
@@ -432,11 +418,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val allPlayed = currentGame.players.all { it.playedRegionCard }
         if (allPlayed) {
             this.drawSanctuary()
-        } else {
-            val nextPlayerObj = currentGame.players[currentGame.currentPlayer]
-            if (nextPlayerObj.playerType.name.contains("BOT")) {
-                rootService.botService.makeBotMove()
-            }
         }
     }
 

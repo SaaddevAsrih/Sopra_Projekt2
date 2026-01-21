@@ -17,9 +17,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         const val SERVER_ADDRESS = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"
 
         /** Name of the game as registered with the server */
-        const val GAME_ID = "Faraway"
+        const val GAME_ID = "FarAway"
     }
-
 
     // Load cards once to have a shared reference for IDs (index in list)
     private val allRegions: List<RegionCard>
@@ -30,6 +29,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
     /** Configuration for hosting a game */
     var hostAdvancedMode: Boolean = false
+    var hostRandomOrder: Boolean = false
+
+    /** Type of the local player (Human or Bot) */
+    var localPlayerType: PlayerType = PlayerType.HOTSEAT
 
 
     init {
@@ -133,8 +136,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                 networkService = this
             )
 
-         if (newClient.connect()) {
-            this.client = newClient
+        if (newClient.connect()) {
+            client = newClient
             updateConnectionState(ConnectionState.CONNECTED)
             return true
         } else {
@@ -159,7 +162,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         { "currently not prepared to start a new hosted game." }
 
         val allPlayers = mutableListOf<Player>()
-        allPlayers.add(Player(hostPlayerName, PlayerType.HOTSEAT))
+        allPlayers.add(Player(hostPlayerName, localPlayerType))
 
         for (guestName in guestPlayerNames) {
             allPlayers.add(Player(guestName, PlayerType.ONLINE))
@@ -168,7 +171,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         rootService.gameService.startGame(
             allPlayers,
             advancedMode = hostAdvancedMode,
-            randomOrder = false
+            randomOrder = hostRandomOrder
         )
         val game = rootService.currentGame
         checkNotNull(game) { "game should not be null right after starting it." }
@@ -211,7 +214,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
         } else {
             if (game.players[game.currentPlayer].playerType != PlayerType.ONLINE) {
-            updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+                updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
             } else {
                 updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
             }
@@ -238,7 +241,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         // Use the order from the message to ensure consistent player order
         for ((name, cardIndices) in message.players) {
 
-            val type = if (name == playerName) PlayerType.HOTSEAT else PlayerType.ONLINE
+            val type = if (name == playerName) localPlayerType else PlayerType.ONLINE
             val player = Player(name, type)
 
 
@@ -293,6 +296,15 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         this.connectionState = newState
         onAllRefreshables {
             refreshConnectionState(newState)
+        }
+    }
+
+    /**
+     * Notify refreshables that a player joined.
+     */
+    fun onPlayerJoined(sender: String) {
+        onAllRefreshables {
+            refreshAfterPlayerJoined(sender)
         }
     }
 
