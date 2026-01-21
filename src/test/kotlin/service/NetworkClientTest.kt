@@ -7,7 +7,6 @@ import tools.aqua.bgw.net.common.response.CreateGameResponseStatus
 import tools.aqua.bgw.net.common.response.JoinGameResponse
 import tools.aqua.bgw.net.common.response.JoinGameResponseStatus
 import kotlin.test.*
-import kotlin.test.assertTrue
 
 /**
  * class to test the NetworkClient (without a real Server)
@@ -106,64 +105,62 @@ class NetworkClientTest {
     }
 
     /**
-     * function to test if an Init Message throws no exceptions
+     * function to test if an Init Message throws a exception because of the wrong [ConnectionState]
      */
     @Test
-    fun testInitMessageIsForwarded() {
-        client.otherPlayersNames = mutableListOf("Bob")
-
-        client.onInitReceived(
-            message = InitMessage(
-                players = emptyList(),
-                drawStack = emptyList(),
-                sanctuaryStack = emptyList(),
-                isAdvanced = false
-            ),
-            sender = "Bob"
-        )
-
-        assertTrue(true)
+    fun testInitMessageFail() {
+        assertFailsWith<IllegalStateException> {
+            client.onInitReceived(
+                message = InitMessage(
+                    players = emptyList(),
+                    drawStack = emptyList(),
+                    sanctuaryStack = emptyList(),
+                    isAdvanced = false
+                ),
+                sender = "Bob"
+            )
+        }
     }
 
     /**
-     * function to test if a Region Message throws no exceptions
+     * function to test if a Region Message fails when no game is active
      */
     @Test
-    fun testRegionMessageForwarded() {
-        client.onRegionMessage(
-            SelectedRegionCardMessage(0),
-            sender = "Bob"
-        )
-
-        assertTrue(true)
+    fun testRegionMessageFail() {
+        assertFailsWith<IllegalStateException> {
+            client.onRegionMessage(
+                SelectedRegionCardMessage(0),
+                sender = "Bob"
+            )
+        }
     }
 
     /**
-     * function to test if a Hand Message throws no exceptions
+     * function to test if a Hand Message fails when no game is active
      */
     @Test
-    fun testHandMessageForwarded() {
-        client.onHandMessage(
-            SelectedStartingHandMessage(listOf(0, 1)),
-            sender = "Bob"
-        )
-
-        assertTrue(true)
+    fun testHandMessageFailsWithoutGame() {
+        assertFailsWith<IllegalStateException> {
+            client.onHandMessage(
+                SelectedStartingHandMessage(listOf(0, 1)),
+                sender = "Bob"
+            )
+        }
     }
 
     /**
-     * function to test if a Phase 2 Message throws no exceptions
+     * function to test if a Phase 2 Message throws a exception because of the wrong [ConnectionState]
      */
     @Test
-    fun testPhaseTwoMessageForwarded() {
-        client.onPhaseTwoSelected(
-            PhaseTwoMessage(
-                selectedRegionCard = 0,
-                selectedSanctuaryCard = null
-            ),
-            sender = "Bob"
-        )
-
-        assertTrue(true)
+    fun testPhaseTwoMessageFailsWithoutValidState() {
+        assertFailsWith<IllegalStateException> {
+            client.onPhaseTwoSelected(
+                PhaseTwoMessage(
+                    selectedRegionCard = 0,
+                    selectedSanctuaryCard = null
+                ),
+                sender = "Bob"
+            )
+        }
     }
 }
