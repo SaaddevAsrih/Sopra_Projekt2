@@ -89,4 +89,8 @@ interface Refreshable {
      */
     fun refreshConnectionState(newState: ConnectionState){}
 
+    /**
+     * perform refreshes when a player joined the game
+     */
+    fun refreshAfterPlayerJoined(sender: String){}
 }
