@@ -32,11 +32,85 @@ object HardBotStrategy : BotStrategy {
     /**
      * Calculates the best [entity.RegionCard] from the games's [Game.regionChoice]
      *
+     * It calculates the score for each card in the player hand and chooses the best one.
+     *
+     * Score is influenced by:
+     * - the amount of clues;
+     * - whether the card triggers a sanctuary card;
+     * - how many new cards' prerequisites and requirements are fulfilled
+     * - the chances that the card that is played will have its prerequisites and requirements fulfilled
+     *
      * @param game The current Game
      * @return The random card's index
      */
     override fun calculateChoiceRegionFromTable(game: Game): Int {
-        return -1
+        val currentPlayer = game.players[game.currentPlayer]
+        val table = game.regionChoice
+
+        var bestIndex = 0
+        var bestScore = -Double.MAX_VALUE
+
+        val sanctuaryThreshold = currentPlayer.oldDiscoveryTime
+
+        for(i in table.indices){
+            val card = table[i]
+            var currentScore = 0.0
+
+            val triggersSanctuary = card.explorationTime > sanctuaryThreshold
+
+            if (triggersSanctuary) {
+                var sancVal = 5.0
+                if (card.clue) {
+                    sancVal += 2.0
+                }
+
+                val existingClues = countClues(currentPlayer)
+                sancVal += (existingClues * 0.5)
+
+                currentScore += sancVal
+            }else {
+                // weight for clue without sanctuary discovery ()
+                if (card.clue && game.roundCounter < 8) currentScore += 1.0
+            }
+
+            val newSymbols = getSymbolsFromRegionCard(card)
+
+            // weight for fulfilling the prerequisites and requirements for cards from region pile
+            for (ind in  currentPlayer.regionPile.size - 1 downTo 0) {
+                val oldCard = currentPlayer.regionPile[ind]
+                val simulatedCollection = countCollection(currentPlayer, ind)
+                val currentlyMet = checkPrerequisitesSimulated(oldCard, simulatedCollection)
+
+                if (!currentlyMet) {
+
+                    addSymbolsToCollection(simulatedCollection, newSymbols)
+
+                    val wouldBeMetPrerequisites = checkPrerequisitesSimulated(oldCard, simulatedCollection)
+                    val wouldBeMetRequirements = checkRequirementsSimulated(oldCard, simulatedCollection)
+
+                    if (wouldBeMetPrerequisites && wouldBeMetRequirements) {
+                        currentScore += oldCard.questScore.toDouble()
+                    } else {
+                        val helpForPrerequisites = doesCardHelpForPrerequisites(oldCard, newSymbols)
+                        val helpForRequirements = doesCardHelpForRequirements(oldCard, newSymbols)
+
+                        if (helpForPrerequisites || helpForRequirements) {
+                            val partialBonus = oldCard.questScore * 0.20
+                            currentScore += maxOf(1.0, partialBonus)
+                        }
+                    }
+                }
+            }
+
+
+
+            if (currentScore > bestScore) {
+                bestScore = currentScore
+                bestIndex = i
+            }
+        }
+        return bestIndex
+
     }
 
     /**
