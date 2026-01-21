@@ -138,7 +138,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             )
 
          if (newClient.connect()) {
-            this.client = newClient
+            client = newClient
             updateConnectionState(ConnectionState.CONNECTED)
             return true
         } else {

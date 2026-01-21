@@ -19,10 +19,10 @@ import tools.aqua.bgw.visual.ImageVisual
  */
 class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,1080), Refreshable {
 
-    private val gameIdLabel = Label(
+    private val sessionIdLabel = Label(
         posX = 600, posY = 130,
         width = 400, height = 50,
-        text = "Your Game ID",
+        text = "Your Session ID",
         font = Font(size = 20, fontWeight = Font.FontWeight.BOLD),
         alignment = Alignment.CENTER_LEFT
     )
@@ -152,19 +152,6 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
             rootService.networkService.hostRandomOrder = isSelected
         }
 
-        hostGameButton.onMouseClicked = {
-            val name = nameInput.text.trim()
-            if (name.isNotEmpty()) {
-                val botType = when {
-                    hostEasyToggle.isSelected -> PlayerType.EASY_BOT
-                    hostHardToggle.isSelected -> PlayerType.HARD_BOT
-                    else -> PlayerType.HOTSEAT
-                }
-                rootService.networkService.localPlayerType = botType
-                rootService.networkService.hostGame("sopra25", name, null)
-            }
-        }
-
         joinButton.onMouseClicked = {
             val name = nameInput.text.trim()
             val sessionID = sessionIdInput.text.trim()
@@ -194,7 +181,7 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
         }
 
         addComponents(
-            gameIdLabel, hostGameButton,
+            sessionIdLabel, hostGameButton,
             sessionIdInput, joinButton,nameInput,
             easyBotLabel, hardBotLabel,
             hostEasyToggle, hostHardToggle,
@@ -203,6 +190,20 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
             randomOrderToggle, randomOrderLabel,
             advancedVariantToggle, advancedVariantLabel
         )
+
+        hostGameButton.onMouseClicked = {
+            generateNewCode()
+            rootService.networkService.hostGame("SoFarAway", nameInput.text,
+                sessionIdLabel.text)
+        }
+
+        joinButton.onMouseClicked = {
+            if (sessionIdInput.text.trim().isEmpty()) {
+                throw IllegalArgumentException("you must enter a valid session Id")
+            }
+            rootService.networkService.joinGame("SoFarAway", nameInput.text,
+                sessionIdInput.text.uppercase())
+        }
     }
 
     override fun refreshConnectionState(newState: ConnectionState) {
@@ -210,9 +211,15 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
         if (client != null) {
             val sessionID = client.sessionID
             if (sessionID != null) {
-                gameIdLabel.text = "Session ID: $sessionID"
+                sessionIdLabel.text = "Session ID: $sessionID"
                 sessionIdInput.text = sessionID
             }
         }
+    }
+
+    fun generateNewCode() {
+        val chars = (('0'..'9') + ('a'..'z')).filter { it !in setOf('i', 'l', '0', 'o', 's', '5') }
+        val code = (1..4).map { chars.random() }.joinToString("")
+        sessionIdLabel.text = code.uppercase()
     }
 }
