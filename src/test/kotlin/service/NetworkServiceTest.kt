@@ -165,9 +165,9 @@ class NetworkServiceTest {
         assertEquals(ConnectionState.PLAYING_WAITING_FOR_OPPONENT, networkService.connectionState)
     }
 
-    //companion object {
-    //    const val NETWORK_SECRET = "SoPra2526"
-    // }
+    companion object {
+        const val NETWORK_SECRET = "SoPra2526"
+    }
 
     /**
      * Initialize both connections and start the game, so that the players of both games
@@ -177,12 +177,12 @@ class NetworkServiceTest {
         rootServiceHost = RootService()
         rootServiceGuest = RootService()
 
-        rootServiceHost.networkService.hostGame(NetworkServiceTest2.Companion.NETWORK_SECRET,
+        rootServiceHost.networkService.hostGame(NetworkServiceTest.Companion.NETWORK_SECRET,
             "Test Host", null)
         val sessionID = rootServiceHost.networkService.client?.sessionID
         assertNotNull(sessionID)
 
-        rootServiceGuest.networkService.joinGame(NetworkServiceTest2.Companion.NETWORK_SECRET,
+        rootServiceGuest.networkService.joinGame(NetworkServiceTest.Companion.NETWORK_SECRET,
             "Test Guest", sessionID)
 
     }
