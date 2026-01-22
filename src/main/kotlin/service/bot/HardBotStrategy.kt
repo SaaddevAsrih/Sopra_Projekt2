@@ -32,11 +32,111 @@ object HardBotStrategy : BotStrategy {
     /**
      * Calculates the best [entity.RegionCard] from the games's [Game.regionChoice]
      *
+     * It calculates the score for each card on the table and chooses the best one.
+     *
+     * Score is influenced by:
+     * - the amount of clues;
+     * - whether the card triggers a sanctuary card;
+     * - how many new cards' prerequisites and requirements are fulfilled
+     * - the chances that the card that is played will have its prerequisites and requirements fulfilled
+     *
      * @param game The current Game
-     * @return The random card's index
+     * @return The index of best card
      */
     override fun calculateChoiceRegionFromTable(game: Game): Int {
-        return -1
+        val currentPlayer = game.players[game.currentPlayer]
+        val table = game.regionChoice
+
+        var bestIndex = 0
+        var bestScore = -Double.MAX_VALUE
+
+        val sanctuaryThreshold = currentPlayer.oldDiscoveryTime
+
+
+        for(i in table.indices){
+            val card = table[i]
+            var currentScore = 0.0
+
+            val triggersSanctuary = card.explorationTime > sanctuaryThreshold
+
+            // weights for triggering sanctuary
+            if (triggersSanctuary) {
+                var sancVal = 3.0
+                if (card.clue) {
+                    sancVal += 1.0
+                }
+
+                val existingClues = countClues(currentPlayer)
+                sancVal += (existingClues * 0.3)
+
+                currentScore += sancVal
+            } else {
+                // weight for clue without sanctuary discovery ()
+                if (card.clue && game.roundCounter < 8) currentScore += 0.4
+            }
+
+            val newSymbols = getSymbolsFromRegionCard(card)
+
+            // weight for fulfilling the prerequisites and requirements for cards from region pile
+            for (ind in  currentPlayer.regionPile.size - 1 downTo 0) {
+                val oldCard = currentPlayer.regionPile[ind]
+                val simulatedCollection = countCollection(currentPlayer, ind)
+                val currentlyMet = checkPrerequisitesSimulated(oldCard, simulatedCollection)
+
+                if (!currentlyMet) {
+
+                    addSymbolsToCollection(simulatedCollection, newSymbols)
+
+                    val wouldBeMetPrerequisites = checkPrerequisitesSimulated(oldCard, simulatedCollection)
+                    val wouldBeMetRequirements = checkRequirementsSimulated(oldCard, simulatedCollection)
+
+                    if (wouldBeMetPrerequisites && wouldBeMetRequirements) {
+                        currentScore += oldCard.questScore.toDouble() * 0.5
+                    } else {
+                        val helpForPrerequisites = doesCardHelpForPrerequisites(oldCard, newSymbols)
+                        val helpForRequirements = doesCardHelpForRequirements(oldCard, newSymbols)
+
+                        if (helpForPrerequisites || helpForRequirements) {
+                            val partialBonus = oldCard.questScore * 0.15
+                            currentScore += maxOf(1.0, partialBonus)
+                        }
+                    }
+                }
+            }
+
+
+            val secureCollection = countCollectionOnlySanctuaries(currentPlayer)
+            val handSymbols = countSymbolsInHand(currentPlayer.playerHand, excludeIndex = -1)
+
+            val handWeight = when(game.roundCounter) {
+                in 1..6 -> 1.0
+                7 -> 0.5
+                8 -> 0.0
+                else -> 0.0
+            }
+
+            //calculate if sanctuaries and hand will be able to fulfill the card that is about to be choosen
+            val futureCollection = secureCollection.copy()
+            if (handWeight > 0) {
+                addWeightedSymbols(futureCollection, handSymbols, handWeight)
+            }
+
+            if (checkPrerequisitesSimulated(card, futureCollection)) {
+                currentScore += card.questScore.toDouble() * 0.5
+            } else {
+                currentScore += (card.questScore * 0.05)
+            }
+
+            // weniger bestrafung, weil nicht direkt gespielt wird
+            currentScore -= (card.explorationTime * 0.05)
+
+            if (currentScore > bestScore) {
+                bestScore = currentScore
+                bestIndex = i
+            }
+        }
+        return bestIndex
+
     }
 
     /**
