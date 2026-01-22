@@ -50,7 +50,7 @@ object HardBotStrategy : BotStrategy {
 
 
             // weight for fulfilling the prerequisites and requirements for cards from region pile
-            currentScore += pointsForOldRegionTasks(game, card)
+            currentScore += pointsForOldTasks(game, card)
 
             val secureCollection = countCollectionOnlySanctuaries(player)
             val handSymbols = countSymbolsInHand(hand, excludeIndex = 100) // dont exclude
@@ -130,7 +130,7 @@ object HardBotStrategy : BotStrategy {
             }
 
             // weight for fulfilling the prerequisites and requirements for cards from region pile
-            currentScore += pointsForOldRegionTasks(game, card)
+            currentScore += pointsForOldTasks(game, card)
 
 
             val secureCollection = countCollectionOnlySanctuaries(currentPlayer)
@@ -217,7 +217,7 @@ object HardBotStrategy : BotStrategy {
             }
 
             // weight for fulfilling the prerequisites and requirements for cards from region pile
-            currentScore += pointsForOldRegionTasks(game, card)
+            currentScore += pointsForOldTasks(game, card)
 
             val secureCollection = countCollectionOnlySanctuaries(player)
             val handSymbols = countSymbolsInHand(hand, excludeIndex = i)
@@ -253,7 +253,7 @@ object HardBotStrategy : BotStrategy {
         return bestCardIndex
     }
 
-    private fun pointsForOldRegionTasks(game: Game, card : RegionCard) : Double {
+    private fun pointsForOldTasks(game: Game, card : RegionCard) : Double {
         val player = game.players[game.currentPlayer]
         var currentScore = 0.0
 
@@ -266,29 +266,23 @@ object HardBotStrategy : BotStrategy {
             val currentlyMet = checkPrerequisitesSimulated(oldCard, simulatedCollection)
 
             if (!currentlyMet) {
+                currentScore += pointsForOldRegionTasks(oldCard, simulatedCollection, newSymbols)
+            }
+        }
 
-                addSymbolsToCollection(simulatedCollection, newSymbols)
+        // weight for fulfilling the requirements for cards from sanctuary pile
+        for(sanctuaryCard in player.sanctuaryPile) {
+            val simulatedCollection = countCollection(player, 0) // all region cards
+            val currentlyMet = checkRequirementsSimulated(sanctuaryCard, simulatedCollection)
 
-                val wouldBeMetPrerequisites = checkPrerequisitesSimulated(oldCard, simulatedCollection)
-                val wouldBeMetRequirements = checkRequirementsSimulated(oldCard, simulatedCollection)
-
-                if (wouldBeMetPrerequisites && wouldBeMetRequirements) {
-                    currentScore += oldCard.questScore.toDouble()
-                } else {
-                    val helpForPrerequisites = doesCardHelpForPrerequisites(oldCard, newSymbols)
-                    val helpForRequirements = doesCardHelpForRequirements(oldCard, newSymbols)
-
-                    if (helpForPrerequisites || helpForRequirements) {
-                        val partialBonus = oldCard.questScore * 0.20
-                        currentScore += maxOf(1.0, partialBonus)
-                    }
-                }
+            if (!currentlyMet) {
+                currentScore += pointsForOldSanctuaryTasks(sanctuaryCard, simulatedCollection, newSymbols)
             }
         }
         return currentScore
     }
 
-    private fun pointsForOldRegionTasks(game: Game, card : SanctuaryCard) : Double {
+    private fun pointsForOldTasks(game: Game, card : SanctuaryCard) : Double {
         val player = game.players[game.currentPlayer]
         var currentScore = 0.0
 
@@ -301,27 +295,66 @@ object HardBotStrategy : BotStrategy {
             val currentlyMet = checkPrerequisitesSimulated(oldCard, simulatedCollection)
 
             if (!currentlyMet) {
+                currentScore += pointsForOldRegionTasks(oldCard, simulatedCollection, newSymbols)
+            }
+        }
 
-                addSymbolsToCollection(simulatedCollection, newSymbols)
+        // weight for fulfilling the requirements for cards from sanctuary pile
+        for(sanctuaryCard in player.sanctuaryPile) {
+            val simulatedCollection = countCollection(player, 0) // all region cards
+            val currentlyMet = checkRequirementsSimulated(sanctuaryCard, simulatedCollection)
 
-                val wouldBeMetPrerequisites = checkPrerequisitesSimulated(oldCard, simulatedCollection)
-                val wouldBeMetRequirements = checkRequirementsSimulated(oldCard, simulatedCollection)
+            if (!currentlyMet) {
+                currentScore += pointsForOldSanctuaryTasks(sanctuaryCard, simulatedCollection, newSymbols)
+            }
+        }
 
-                if (wouldBeMetPrerequisites && wouldBeMetRequirements) {
-                    currentScore += oldCard.questScore.toDouble()
-                } else {
-                    val helpForPrerequisites = doesCardHelpForPrerequisites(oldCard, newSymbols)
-                    val helpForRequirements = doesCardHelpForRequirements(oldCard, newSymbols)
+        return currentScore
+    }
 
-                    if (helpForPrerequisites || helpForRequirements) {
-                        val partialBonus = oldCard.questScore * 0.20
-                        currentScore += maxOf(1.0, partialBonus)
-                    }
-                }
+    private fun pointsForOldRegionTasks(oldCard: RegionCard, simulatedCollection: SimCollection,
+                                        newSymbols: SimCollection) : Double{
+        addSymbolsToCollection(simulatedCollection, newSymbols)
+
+        val wouldBeMetPrerequisites = checkPrerequisitesSimulated(oldCard, simulatedCollection)
+        val wouldBeMetRequirements = checkRequirementsSimulated(oldCard, simulatedCollection)
+        var currentScore = 0.0
+
+        if (wouldBeMetPrerequisites && wouldBeMetRequirements) {
+            currentScore += oldCard.questScore.toDouble()
+        } else {
+            val helpForPrerequisites = doesCardHelpForPrerequisites(oldCard, newSymbols)
+            val helpForRequirements = doesCardHelpForRequirements(oldCard, newSymbols)
+
+            if (helpForPrerequisites || helpForRequirements) {
+                val partialBonus = oldCard.questScore * 0.20
+                currentScore += maxOf(1.0, partialBonus)
             }
         }
         return currentScore
     }
+
+    private fun pointsForOldSanctuaryTasks(oldCard: SanctuaryCard, simulatedCollection: SimCollection,
+                                        newSymbols: SimCollection) : Double{
+        addSymbolsToCollection(simulatedCollection, newSymbols)
+
+        val wouldBeMetRequirements = checkRequirementsSimulated(oldCard, simulatedCollection)
+        var currentScore = 0.0
+
+        if (wouldBeMetRequirements) {
+            currentScore += oldCard.questScore.toDouble()
+        } else {
+            val helpForRequirements = doesCardHelpForRequirements(oldCard, newSymbols)
+
+            if (helpForRequirements) {
+                val partialBonus = oldCard.questScore * 0.20
+                currentScore += maxOf(1.0, partialBonus)
+            }
+        }
+        return currentScore
+    }
+
+
 
 
     /**
@@ -490,8 +523,11 @@ object HardBotStrategy : BotStrategy {
     }
 
     private fun checkRequirementsSimulated(card: RegionCard, pool: SimCollection): Boolean {
-        if (card.requirementsNight && pool.night < 1) return false
-        if (card.requirementsClue && pool.clue < 1) return false
+        return checkWonderAndSymbolRequirements(card, pool) &&
+                checkColorRequirements(card, pool)
+    }
+
+    private fun checkWonderAndSymbolRequirements(card: RegionCard, pool: SimCollection): Boolean {
 
         val neededMineral = card.requirementsWonder.count { it == Wonder.MINERAL }
         val neededAnimal = card.requirementsWonder.count { it == Wonder.ANIMAL }
@@ -501,6 +537,13 @@ object HardBotStrategy : BotStrategy {
         if (pool.animal < neededAnimal) return false
         if (pool.plant < neededPlant) return false
 
+        if (card.requirementsNight && pool.night < 1) return false
+        if (card.requirementsClue && pool.clue < 1) return false
+
+        return true
+    }
+
+    private fun checkColorRequirements(card: RegionCard, pool: SimCollection): Boolean {
         val neededRed = card.requirementsColor.count { it == Color.RED }
         val neededBlue = card.requirementsColor.count { it == Color.BLUE }
         val neededYellow = card.requirementsColor.count { it == Color.YELLOW }
@@ -512,14 +555,21 @@ object HardBotStrategy : BotStrategy {
         if (pool.green < neededGreen) return false
 
         if (card.requirementsQuartet) {
-            if (pool.red < 1 || pool.blue < 1 || pool.yellow < 1 || pool.green < 1) return false
+            if (pool.red < 1) return false
+            if (pool.blue < 1) return false
+            if (pool.yellow < 1) return false
+            if (pool.green < 1) return false
         }
         return true
     }
 
+
     private fun checkRequirementsSimulated(card: SanctuaryCard, pool: SimCollection): Boolean {
-        if (card.requirementsNight && pool.night < 1) return false
-        if (card.requirementsClue && pool.clue < 1) return false
+        return checkWonderAndSymbolRequirements(card, pool) &&
+                checkColorRequirements(card, pool)
+    }
+
+    private fun checkWonderAndSymbolRequirements(card: SanctuaryCard, pool: SimCollection): Boolean {
 
         val neededMineral = card.requirementsWonder.count { it == Wonder.MINERAL }
         val neededAnimal = card.requirementsWonder.count { it == Wonder.ANIMAL }
@@ -529,6 +579,13 @@ object HardBotStrategy : BotStrategy {
         if (pool.animal < neededAnimal) return false
         if (pool.plant < neededPlant) return false
 
+        if (card.requirementsNight && pool.night < 1) return false
+        if (card.requirementsClue && pool.clue < 1) return false
+
+        return true
+    }
+
+    private fun checkColorRequirements(card: SanctuaryCard, pool: SimCollection): Boolean {
         val neededRed = card.requirementsColor.count { it == Color.RED }
         val neededBlue = card.requirementsColor.count { it == Color.BLUE }
         val neededYellow = card.requirementsColor.count { it == Color.YELLOW }
@@ -540,7 +597,10 @@ object HardBotStrategy : BotStrategy {
         if (pool.green < neededGreen) return false
 
         if (card.requirementsQuartet) {
-            if (pool.red < 1 || pool.blue < 1 || pool.yellow < 1 || pool.green < 1) return false
+            if (pool.red < 1) return false
+            if (pool.blue < 1) return false
+            if (pool.yellow < 1) return false
+            if (pool.green < 1) return false
         }
         return true
     }
@@ -555,21 +615,65 @@ object HardBotStrategy : BotStrategy {
         return false
     }
 
-    private fun doesCardHelpForRequirements(card: RegionCard, newSym: SimCollection): Boolean {
+    private fun doesCardHelpForRequirements(card: SanctuaryCard, newSym: SimCollection): Boolean {
+        return doesCardHelpWithWondersAndSymbols(card, newSym) || doesCardHelpWithColors(card, newSym)
+    }
+
+    private fun doesCardHelpWithWondersAndSymbols(card: SanctuaryCard, newSym: SimCollection): Boolean {
         if (card.requirementsNight && newSym.night > 0) return true
         if (card.requirementsClue && newSym.clue > 0) return true
-        if (card.requirementsQuartet && (newSym.red>0 || newSym.blue>0 || newSym.yellow>0 || newSym.green>0))
-            return true
 
         if (card.requirementsWonder.contains(Wonder.MINERAL) && newSym.mineral > 0) return true
         if (card.requirementsWonder.contains(Wonder.ANIMAL) && newSym.animal > 0) return true
         if (card.requirementsWonder.contains(Wonder.PLANT) && newSym.plant > 0) return true
 
+        return false
+    }
+
+    private fun doesCardHelpWithColors(card: SanctuaryCard, newSym: SimCollection): Boolean {
+
+
+        if (card.requirementsQuartet) {
+            if (newSym.red > 0) return true
+            if (newSym.blue > 0) return true
+            if (newSym.yellow > 0) return true
+            if (newSym.green > 0) return true
+        }
         if (card.requirementsColor.contains(Color.RED) && newSym.red > 0) return true
         if (card.requirementsColor.contains(Color.BLUE) && newSym.blue > 0) return true
         if (card.requirementsColor.contains(Color.YELLOW) && newSym.yellow > 0) return true
         if (card.requirementsColor.contains(Color.GREEN) && newSym.green > 0) return true
+        return false
+    }
 
+    private fun doesCardHelpForRequirements(card: RegionCard, newSym: SimCollection): Boolean {
+        return doesCardHelpWithWondersAndSymbols(card, newSym) || doesCardHelpWithColors(card, newSym)
+    }
+
+    private fun doesCardHelpWithWondersAndSymbols(card: RegionCard, newSym: SimCollection): Boolean {
+        if (card.requirementsNight && newSym.night > 0) return true
+        if (card.requirementsClue && newSym.clue > 0) return true
+
+        if (card.requirementsWonder.contains(Wonder.MINERAL) && newSym.mineral > 0) return true
+        if (card.requirementsWonder.contains(Wonder.ANIMAL) && newSym.animal > 0) return true
+        if (card.requirementsWonder.contains(Wonder.PLANT) && newSym.plant > 0) return true
+
+        return false
+    }
+
+    private fun doesCardHelpWithColors(card: RegionCard, newSym: SimCollection): Boolean {
+
+
+        if (card.requirementsQuartet) {
+            if (newSym.red > 0) return true
+            if (newSym.blue > 0) return true
+            if (newSym.yellow > 0) return true
+            if (newSym.green > 0) return true
+        }
+        if (card.requirementsColor.contains(Color.RED) && newSym.red > 0) return true
+        if (card.requirementsColor.contains(Color.BLUE) && newSym.blue > 0) return true
+        if (card.requirementsColor.contains(Color.YELLOW) && newSym.yellow > 0) return true
+        if (card.requirementsColor.contains(Color.GREEN) && newSym.green > 0) return true
         return false
     }
 
