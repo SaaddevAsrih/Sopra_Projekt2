@@ -37,7 +37,7 @@ class NetworkServiceTest {
         assertNull(networkService.client)
         assertFalse(networkService.hostAdvancedMode)
         assertEquals("sopra.cs.tu-dortmund.de:80/bgw-net/connect", NetworkService.SERVER_ADDRESS)
-        assertEquals("Faraway", NetworkService.GAME_ID)
+        assertEquals("FarAway", NetworkService.GAME_ID)
     }
 
     /**
@@ -82,7 +82,7 @@ class NetworkServiceTest {
         )
 
         assertThrows<IllegalStateException> {
-            networkService.onInitReceived(initMessage, "Player1", "Player2")
+            networkService.onInitReceived(initMessage, "Player1")
         }
 
         val phase2Message = PhaseTwoMessage(
