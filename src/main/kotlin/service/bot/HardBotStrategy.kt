@@ -129,34 +129,8 @@ object HardBotStrategy : BotStrategy {
                 if (card.clue && game.roundCounter < 8) currentScore += 0.4
             }
 
-            val newSymbols = getSymbolsFromCard(card)
-
             // weight for fulfilling the prerequisites and requirements for cards from region pile
-            for (ind in  currentPlayer.regionPile.size - 1 downTo 0) {
-                val oldCard = currentPlayer.regionPile[ind]
-                val simulatedCollection = countCollection(currentPlayer, ind)
-                val currentlyMet = checkPrerequisitesSimulated(oldCard, simulatedCollection)
-
-                if (!currentlyMet) {
-
-                    addSymbolsToCollection(simulatedCollection, newSymbols)
-
-                    val wouldBeMetPrerequisites = checkPrerequisitesSimulated(oldCard, simulatedCollection)
-                    val wouldBeMetRequirements = checkRequirementsSimulated(oldCard, simulatedCollection)
-
-                    if (wouldBeMetPrerequisites && wouldBeMetRequirements) {
-                        currentScore += oldCard.questScore.toDouble() * 0.5
-                    } else {
-                        val helpForPrerequisites = doesCardHelpForPrerequisites(oldCard, newSymbols)
-                        val helpForRequirements = doesCardHelpForRequirements(oldCard, newSymbols)
-
-                        if (helpForPrerequisites || helpForRequirements) {
-                            val partialBonus = oldCard.questScore * 0.15
-                            currentScore += maxOf(1.0, partialBonus)
-                        }
-                    }
-                }
-            }
+            currentScore += pointsForOldRegionTasks(game, card)
 
 
             val secureCollection = countCollectionOnlySanctuaries(currentPlayer)
@@ -169,7 +143,7 @@ object HardBotStrategy : BotStrategy {
                 else -> 0.0
             }
 
-            //calculate if sanctuaries and hand will be able to fulfill the card that is about to be choosen
+            //calculate if sanctuaries and hand will be able to fulfill the card that is about to be chosen
             val futureCollection = secureCollection.copy()
             if (handWeight > 0) {
                 addWeightedSymbols(futureCollection, handSymbols, handWeight)
