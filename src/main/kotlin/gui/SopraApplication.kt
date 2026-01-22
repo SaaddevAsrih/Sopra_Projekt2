@@ -45,14 +45,15 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
         }
     }
     private val networkMenuScene= NetworkMenuScene(rootService).apply {
+        val originalStartGameClick = startGameButton.onMouseClicked
         startGameButton.onMouseClicked={
+            originalStartGameClick?.invoke(it)
             this@SopraApplication.hideMenuScene()
             this@SopraApplication.showGameScene(gameScene)
         }
         exitButton.onMouseClicked={
             exit()
         }
-
     }
 
     private val cardsScene = CardsScene(rootService).apply {
@@ -71,8 +72,8 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
     }
 
     override fun refreshAfterGameStart() {
-        this.hideMenuScene()
-        this.showGameScene(gameScene)
+            this.hideMenuScene()
+            this.showGameScene(gameScene)
     }
 
     override fun refreshAfterGameLoad() {

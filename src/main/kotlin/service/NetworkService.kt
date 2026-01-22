@@ -191,7 +191,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
         val sanctuaryIds = mutableListOf<Int>()
         for (card in game.sanctuaryDrawPile) {
-            sanctuaryIds.add(allSanctuaries.indexOf(card))
+            sanctuaryIds.add(allSanctuaries.indexOf(card) + 68)
         }
 
         val message = InitMessage(
@@ -221,7 +221,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      *
      * @throws IllegalStateException if not currently waiting for an init message
      */
-    fun onInitReceived(message: InitMessage, playerName: String, otherPlayerName: String) {
+    fun onInitReceived(message: InitMessage, playerName: String) {
         if (connectionState != ConnectionState.WAITING_FOR_INIT) {
             throw IllegalStateException("not waiting for game init message. ")
         }
@@ -248,24 +248,24 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             allPlayers.add(player)
         }
 
-        rootService.gameService.startGame(allPlayers, advancedMode = message.isAdvanced, randomOrder = false)
-        val game = checkNotNull(rootService.currentGame) { "game should not be null right after starting it." }
+        //rootService.gameService.startGame(allPlayers, advancedMode = message.isAdvanced, randomOrder = false)
+        val game = Game(allPlayers,false, message.isAdvanced, false)
+        rootService.currentGame = game
 
         // Setup draw piles
-
-        game.regionDrawPile.clear()
         for (index in message.drawStack) {
             if (index in allRegions.indices) {
                 game.regionDrawPile.add(allRegions[index])
             }
         }
 
-        game.sanctuaryDrawPile.clear()
         for (index in message.sanctuaryStack) {
             if (index in allSanctuaries.indices) {
                 game.sanctuaryDrawPile.add(allSanctuaries[index])
             }
         }
+
+        rootService.gameService.refillRegionTable()
 
         if (game.advancedMode) {
             updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
@@ -276,6 +276,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                 updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
             }
         }
+        rootService.gameService.determinePlayerOrder()
+
         onAllRefreshables { refreshAfterGameStart() }
     }
 
@@ -307,7 +309,9 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     fun sendSelectedRegionCardMessage(cardIndex: Int) {
         check(connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD ||
                 connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
-        client?.sendGameActionMessage(SelectedRegionCardMessage(cardIndex))
+        val game = rootService.currentGame
+        checkNotNull(game) { "Game must be started" }
+        client?.sendGameActionMessage(SelectedRegionCardMessage(game.players[game.currentPlayer].playerHand[cardIndex].id))
 
 
         if (opponentSelectedRegion) {
@@ -321,7 +325,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     /**
      * Sends the Phase Two selection (Region + Sanctuary) to the opponent.
      */
-    fun sendPhase2Message(regionIndex: Int, sanctuaryIndex: Int) {
+    fun sendPhase2Message(regionIndex: Int, sanctuaryIndex: Int?) {
         check(connectionState == ConnectionState.PLAYING_PHASE_TWO)
         client?.sendGameActionMessage(
             PhaseTwoMessage(
@@ -349,21 +353,22 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         require(cardId in allRegions.indices) { "Invalid region card ID" }
         val card = allRegions[cardId]
 
-        // Check if the card is on the table
-        require(card in game.regionChoice) { "Selected region card not found on table" }
+        // Check if the card is in the player's hand
+        val player = game.players[game.currentPlayer]
+        require(card in player.playerHand) { "Selected region card not found in player hand" }
 
-        val tableIndex = game.regionChoice.indexOf(card)
+        val handIndex = player.playerHand.indexOf(card)
 
-        rootService.playerActionService.chooseRegionFromTable(tableIndex)
+        rootService.playerActionService.playRegionFromHand(handIndex)
 
         opponentSelectedRegion = true
 
         // If I am waiting for opponent (meaning I already played), we move to Phase 2
-        if (connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT) {
-            updateConnectionState(ConnectionState.PLAYING_PHASE_TWO)
+        if (connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT && !game.players[game.currentPlayer].playedRegionCard) {
+            updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
             opponentSelectedRegion = false // Reset
-        } else if (connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD) {
-            updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+        } else if (connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT) {
+            updateConnectionState(ConnectionState.PLAYING_PHASE_TWO)
         }
     }
 
@@ -407,19 +412,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val game = rootService.currentGame
         checkNotNull(game) { "Game must be started" }
 
-        // Find the card in the player's hand using the ID from the message
         val player = game.players[game.currentPlayer]
-
-        val regionId = message.selectedRegionCard
-        require(regionId in allRegions.indices) { "Invalid region card ID" }
-        val regionCard = allRegions[regionId]
-
-        // Check if card is in hand
-        require(regionCard in player.playerHand) { "Selected region card not found in player hand" }
-        val handIndex = player.playerHand.indexOf(regionCard)
-
-
-        rootService.playerActionService.playRegionFromHand(handIndex)
 
         // If a sanctuary was selected, find it in the player's choices
         val sanctuaryId = message.selectedSanctuaryCard
@@ -434,6 +427,16 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             rootService.playerActionService.chooseSanctuary(sanctuaryIndex)
         }
 
+        val regionId = message.selectedRegionCard
+        require(regionId in allRegions.indices) { "Invalid region card ID" }
+        val regionCard = allRegions[regionId]
+
+        // Check if card is on the table
+        require(regionCard in game.regionChoice) { "Selected region card not found on table" }
+        val tableIndex = game.regionChoice.indexOf(regionCard)
+
+
+        rootService.playerActionService.chooseRegionFromTable(tableIndex)
 
 
         if (game.players[game.currentPlayer].playerType != PlayerType.ONLINE) { // Bedingung Phase 2 hinzufügen

@@ -317,7 +317,6 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         game.regionDrawPile.reversed().forEach { card ->
             val cardView = createCardView(card)
             cardView.showFront()
-
             regionCardsStack.add(cardView)
         }
 
@@ -352,7 +351,6 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         if (player.sanctuaryChoice.isNotEmpty()) {
             player.sanctuaryChoice.forEachIndexed { index, card ->
                 val cardView = createCardView(card)
-                cardView.showFront()
                 cardView.showFront()
                 cardView.onMouseClicked = {
                     if (!player.playerType.name.contains("BOT") && player.playerType != PlayerType.ONLINE &&

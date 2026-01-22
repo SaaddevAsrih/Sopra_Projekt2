@@ -23,7 +23,8 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
 
     val format = Json { serializersModule = module }
 
-    var pendingRegionCardIndex: Int? = null
+    // Buffer for online Phase 2 moves
+    var pendingSanctuaryIndex: Int? = null
 
     /**
      * The player selects a sanctuary card from the `sanctuaryChoice` list.
@@ -78,12 +79,9 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         }
         // Network Hook
         if (rootService.networkService.client != null && currentPlayer.playerType != PlayerType.ONLINE) {
-             val regionIndex = pendingRegionCardIndex
-             // Only send if we have a pending region card (meaning we are in Phase 2 flow)
-             if (regionIndex != null) {
-                 rootService.networkService.sendPhase2Message(regionIndex, indexSanctuary)
-                 pendingRegionCardIndex = null
-             }
+            // We chose a sanctuary, now we wait for the region choice.
+            // Store the sanctuary index for the PhaseTwoMessage.
+            pendingSanctuaryIndex = indexSanctuary
         }
     }
 
@@ -113,9 +111,12 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         val game = rootService.currentGame
         if (game != null && rootService.networkService.client != null) {
             val player = game.players[game.currentPlayer]
-             if (player.playerType != PlayerType.ONLINE) {
-                 rootService.networkService.sendSelectedRegionCardMessage(indexRegion)
-             }
+            if (player.playerType != PlayerType.ONLINE) {
+                // Send PhaseTwoMessage with current region index and potentially buffered sanctuary index
+                val sanctuaryIdx = pendingSanctuaryIndex
+                rootService.networkService.sendPhase2Message(indexRegion, sanctuaryIdx)
+                pendingSanctuaryIndex = null
+            }
         }
 
         val currentGame = rootService.currentGame
@@ -191,6 +192,12 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
 
         onAllRefreshables { refreshAfterRegionCardPlayed(cardToPlay,currentPlayer) }
 
+        // Network Hook
+        if (rootService.networkService.client != null && currentPlayer.playerType != PlayerType.ONLINE) {
+            // For Playing from Hands (Phase 1), we now send SelectedRegionCardMessage
+            rootService.networkService.sendSelectedRegionCardMessage(indexRegion)
+        }
+
         if (everyPlayerPlayed) {
             onAllRefreshables { refreshAfterRegionCardRevealed() }
 
@@ -204,18 +211,6 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         }
         else{
             rootService.gameService.nextPlayer()
-        }
-        // Network Hook
-        if (rootService.networkService.client != null && currentPlayer.playerType != PlayerType.ONLINE) {
-            // Check if we expect a sanctuary choice
-            // Rule: playedDiscoveryTime > oldDiscoveryTime
-            if (currentPlayer.playedDiscoveryTime > currentPlayer.oldDiscoveryTime) {
-                // Buffer the index and wait for chooseSanctuary
-                pendingRegionCardIndex = indexRegion
-            } else {
-                // No sanctuary expected, send immediately with null
-                rootService.networkService.sendPhase2Message(indexRegion, -1)
-            }
         }
     }
 

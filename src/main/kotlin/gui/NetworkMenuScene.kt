@@ -7,6 +7,7 @@ import tools.aqua.bgw.components.uicomponents.*
 import tools.aqua.bgw.core.Alignment
 import tools.aqua.bgw.core.MenuScene
 import tools.aqua.bgw.style.BorderRadius
+import tools.aqua.bgw.style.Cursor
 import tools.aqua.bgw.util.*
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
@@ -46,7 +47,8 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
         width = 150, height = 50,
         text = "Join Room",
         font = Font(size = 20, fontWeight = Font.FontWeight.BOLD),
-        visual = ColorVisual.WHITE.apply {  style.borderRadius = BorderRadius(18.0)}
+        visual = ColorVisual.WHITE.apply {  style.borderRadius = BorderRadius(18.0)
+            style.cursor = Cursor.POINTER}
     )
 
     val startGameButton = Button(
@@ -54,7 +56,8 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
         width = 250, height = 60,
         text = "Start game",
         font = Font(size = 20, fontWeight = Font.FontWeight.BOLD),
-        visual = ColorVisual.WHITE.apply {  style.borderRadius = BorderRadius(18.0)}
+        visual = ColorVisual.WHITE.apply {  style.borderRadius = BorderRadius(18.0)
+            style.cursor = Cursor.POINTER}
 
     )
 
@@ -63,7 +66,8 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
         width = 250, height = 60,
         text = "Exit",
         font = Font(size = 20, fontWeight = Font.FontWeight.BOLD),
-        visual = ColorVisual.WHITE.apply {  style.borderRadius = BorderRadius(18.0)}
+        visual = ColorVisual.WHITE.apply {  style.borderRadius = BorderRadius(18.0)
+            style.cursor = Cursor.POINTER}
 
     )
 
@@ -130,7 +134,7 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
 
     private val joinedPlayersLabel = Label(
         posX = 600, posY = 450,
-        width = 400, height = 300,
+        width = 400, height = 50,
         text = "Joined Players: \n",
         font = Font(size = 20),
         alignment = Alignment.TOP_LEFT
