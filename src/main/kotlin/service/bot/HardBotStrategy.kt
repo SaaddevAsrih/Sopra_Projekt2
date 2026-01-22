@@ -129,7 +129,7 @@ object HardBotStrategy : BotStrategy {
                 if (card.clue && game.roundCounter < 8) currentScore += 0.4
             }
 
-            val newSymbols = getSymbolsFromRegionCard(card)
+            val newSymbols = getSymbolsFromCard(card)
 
             // weight for fulfilling the prerequisites and requirements for cards from region pile
             for (ind in  currentPlayer.regionPile.size - 1 downTo 0) {
