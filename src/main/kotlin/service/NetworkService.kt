@@ -344,6 +344,11 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val game = rootService.currentGame
         checkNotNull(game) { "Game must be started" }
 
+        // Gegner bestimmen und aktiven Spieler setzen
+        val opponentIndex = game.players.indexOfFirst { it.playerType == PlayerType.ONLINE }
+        require(opponentIndex != -1) { "No opponent player found" }
+        game.currentPlayer = opponentIndex
+
         // Find the card from the message ID
         val cardId = message.selectedCard
         require(cardId in allRegions.indices) { "Invalid region card ID" }
@@ -407,6 +412,11 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val game = rootService.currentGame
         checkNotNull(game) { "Game must be started" }
 
+        // Gegner setzen
+        val opponentIndex = game.players.indexOfFirst { it.playerType == PlayerType.ONLINE }
+        require(opponentIndex != -1) { "No opponent player found" }
+        game.currentPlayer = opponentIndex
+
         // Find the card in the player's hand using the ID from the message
         val player = game.players[game.currentPlayer]
 
@@ -434,13 +444,14 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             rootService.playerActionService.chooseSanctuary(sanctuaryIndex)
         }
 
+        // nächsten Spieler setzen
+        game.currentPlayer = (game.currentPlayer + 1) % game.players.size
 
-
-        if (game.players[game.currentPlayer].playerType != PlayerType.ONLINE) { // Bedingung Phase 2 hinzufügen
+        if (game.players[game.currentPlayer].playerType != PlayerType.ONLINE) {
             updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
         } else {
-            updateConnectionState(ConnectionState.PLAYING_PHASE_TWO)
-        }
+            updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+        } // eventuell braucht man hier noch eine if, die abfragt, ob alle Spieler gespielt haben
     }
 
     companion object {
