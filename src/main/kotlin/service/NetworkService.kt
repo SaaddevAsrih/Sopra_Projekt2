@@ -431,13 +431,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         require(regionId in allRegions.indices) { "Invalid region card ID" }
         val regionCard = allRegions[regionId]
 
-        // Check if card is on the table
-        require(regionCard in game.regionChoice) { "Selected region card not found on table" }
-        val tableIndex = game.regionChoice.indexOf(regionCard)
+        require(regionCard in player.playerHand) { "Selected region card not found in player hand" }
+        val handIndex = player.playerHand.indexOf(regionCard)
 
-
-        rootService.playerActionService.chooseRegionFromTable(tableIndex)
-
+        rootService.playerActionService.playRegionFromHand(handIndex)
 
         if (game.players[game.currentPlayer].playerType != PlayerType.ONLINE) { // Bedingung Phase 2 hinzufügen
             updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
