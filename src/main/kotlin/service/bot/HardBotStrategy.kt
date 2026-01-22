@@ -242,7 +242,7 @@ object HardBotStrategy : BotStrategy {
                 currentScore += (card.questScore * 0.1)
             }
             // bestrafung
-            currentScore -= (card.explorationTime * 0.1)
+            currentScore -= (card.explorationTime * 0.3)
 
             if (currentScore > bestScore) {
                 bestScore = currentScore
