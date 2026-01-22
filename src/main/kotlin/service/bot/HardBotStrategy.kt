@@ -68,8 +68,9 @@ object HardBotStrategy : BotStrategy {
                 addWeightedSymbols(futureCollection, handSymbols, roundWeight)
             }
 
-            if (checkRequirementsSimulated(card, futureCollection)) {
-                currentScore += card.questScore.toDouble()
+            val checkRequirements = checkRequirementsSimulated(card, futureCollection)
+            if (checkRequirements > 0) {
+                currentScore += checkRequirements * card.questScore.toDouble()
             } else {
                 currentScore += (card.questScore * 0.1)
             }
@@ -235,9 +236,8 @@ object HardBotStrategy : BotStrategy {
                 addWeightedSymbols(futureCollection, handSymbols, roundWeight)
             }
 
-            if (checkPrerequisitesSimulated(card, futureCollection) &&
-                checkRequirementsSimulated(card, futureCollection)) {
-                currentScore += card.questScore.toDouble()
+            if (checkPrerequisitesSimulated(card, futureCollection)) {
+                currentScore += checkRequirementsSimulated(card, futureCollection) * card.questScore.toDouble()
             } else {
                 currentScore += (card.questScore * 0.1)
             }
@@ -275,7 +275,7 @@ object HardBotStrategy : BotStrategy {
             val simulatedCollection = countCollection(player, 0) // all region cards
             val currentlyMet = checkRequirementsSimulated(sanctuaryCard, simulatedCollection)
 
-            if (!currentlyMet) {
+            if (currentlyMet <= 0 ) {
                 currentScore += pointsForOldSanctuaryTasks(sanctuaryCard, simulatedCollection, newSymbols)
             }
         }
@@ -304,7 +304,7 @@ object HardBotStrategy : BotStrategy {
             val simulatedCollection = countCollection(player, 0) // all region cards
             val currentlyMet = checkRequirementsSimulated(sanctuaryCard, simulatedCollection)
 
-            if (!currentlyMet) {
+            if (currentlyMet <= 0) {
                 currentScore += pointsForOldSanctuaryTasks(sanctuaryCard, simulatedCollection, newSymbols)
             }
         }
@@ -320,8 +320,8 @@ object HardBotStrategy : BotStrategy {
         val wouldBeMetRequirements = checkRequirementsSimulated(oldCard, simulatedCollection)
         var currentScore = 0.0
 
-        if (wouldBeMetPrerequisites && wouldBeMetRequirements) {
-            currentScore += oldCard.questScore.toDouble()
+        if (wouldBeMetPrerequisites) {
+            currentScore += wouldBeMetRequirements * oldCard.questScore.toDouble()
         } else {
             val helpForPrerequisites = doesCardHelpForPrerequisites(oldCard, newSymbols)
             val helpForRequirements = doesCardHelpForRequirements(oldCard, newSymbols)
@@ -341,8 +341,8 @@ object HardBotStrategy : BotStrategy {
         val wouldBeMetRequirements = checkRequirementsSimulated(oldCard, simulatedCollection)
         var currentScore = 0.0
 
-        if (wouldBeMetRequirements) {
-            currentScore += oldCard.questScore.toDouble()
+        if (wouldBeMetRequirements > 0) {
+            currentScore += wouldBeMetRequirements * oldCard.questScore.toDouble()
         } else {
             val helpForRequirements = doesCardHelpForRequirements(oldCard, newSymbols)
 
@@ -522,87 +522,186 @@ object HardBotStrategy : BotStrategy {
         return true
     }
 
-    private fun checkRequirementsSimulated(card: RegionCard, pool: SimCollection): Boolean {
-        return checkWonderAndSymbolRequirements(card, pool) &&
-                checkColorRequirements(card, pool)
+    private fun checkRequirementsSimulated(card: RegionCard, pool: SimCollection): Int {
+        val pool = pool.copy()
+        val iterations = 10
+        return checkWonderAndSymbolRequirements(card, pool, iterations) +
+                checkColorRequirements(card, pool, iterations)
     }
 
-    private fun checkWonderAndSymbolRequirements(card: RegionCard, pool: SimCollection): Boolean {
+    private fun checkWonderAndSymbolRequirements(card: RegionCard, pool: SimCollection, iterations : Int): Int {
+        var iterations = iterations
+
+        if (iterations <= 0) return 0
+        iterations -= 1
 
         val neededMineral = card.requirementsWonder.count { it == Wonder.MINERAL }
         val neededAnimal = card.requirementsWonder.count { it == Wonder.ANIMAL }
         val neededPlant = card.requirementsWonder.count { it == Wonder.PLANT }
 
-        if (pool.mineral < neededMineral) return false
-        if (pool.animal < neededAnimal) return false
-        if (pool.plant < neededPlant) return false
+        if (pool.mineral >= neededMineral) {
+            pool.mineral -= 1
+            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
+        }
 
-        if (card.requirementsNight && pool.night < 1) return false
-        if (card.requirementsClue && pool.clue < 1) return false
+        if (pool.animal >= neededAnimal) {
+            pool.animal -= 1
+            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
+        }
 
-        return true
+        if (pool.plant >= neededPlant) {
+            pool.plant -= 1
+            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
+        }
+
+        if (card.requirementsNight && pool.night >= 1) {
+            pool.night -= 1
+            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
+        }
+
+        if (card.requirementsClue && pool.clue >= 1) {
+            pool.clue -= 1
+            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
+        }
+
+        return 0
     }
 
-    private fun checkColorRequirements(card: RegionCard, pool: SimCollection): Boolean {
+    private fun checkColorRequirements(card: RegionCard, pool: SimCollection, iterations: Int): Int {
+        var iterations = iterations
+
+        if (iterations <= 0) return 0
+        iterations -= 1
+
         val neededRed = card.requirementsColor.count { it == Color.RED }
         val neededBlue = card.requirementsColor.count { it == Color.BLUE }
         val neededYellow = card.requirementsColor.count { it == Color.YELLOW }
         val neededGreen = card.requirementsColor.count { it == Color.GREEN }
 
-        if (pool.red < neededRed) return false
-        if (pool.blue < neededBlue) return false
-        if (pool.yellow < neededYellow) return false
-        if (pool.green < neededGreen) return false
-
         if (card.requirementsQuartet) {
-            if (pool.red < 1) return false
-            if (pool.blue < 1) return false
-            if (pool.yellow < 1) return false
-            if (pool.green < 1) return false
+            if(pool.red >= neededRed && pool.blue >= neededBlue) {
+                if(pool.yellow >= neededYellow && pool.green >= neededGreen) {
+                    pool.red -= 1
+                    pool.blue -= 1
+                    pool.yellow -= 1
+                    pool.green -= 1
+
+                    return 1 + checkColorRequirements(card, pool, iterations)
+                }
+            }
         }
-        return true
+
+        else {
+            if (pool.red >= neededRed) {
+                pool.red -= 1
+                return 1 + checkColorRequirements(card, pool, iterations)
+            }
+            if (pool.blue >= neededBlue) {
+                pool.blue -= 1
+                return 1 + checkColorRequirements(card, pool, iterations)
+            }
+            if (pool.yellow >= neededYellow) {
+                pool.yellow -= 1
+                return 1 + checkColorRequirements(card, pool, iterations)
+            }
+            if (pool.green >= neededGreen) {
+                pool.green -= 1
+                return 1 + checkColorRequirements(card, pool, iterations)
+            }
+        }
+        return 0
     }
 
 
-    private fun checkRequirementsSimulated(card: SanctuaryCard, pool: SimCollection): Boolean {
-        return checkWonderAndSymbolRequirements(card, pool) &&
-                checkColorRequirements(card, pool)
+    private fun checkRequirementsSimulated(card: SanctuaryCard, pool: SimCollection): Int {
+        val pool = pool.copy()
+        val iterations = 10
+        return checkWonderAndSymbolRequirements(card, pool, iterations) +
+                checkColorRequirements(card, pool, iterations)
     }
 
-    private fun checkWonderAndSymbolRequirements(card: SanctuaryCard, pool: SimCollection): Boolean {
+    private fun checkWonderAndSymbolRequirements(card: SanctuaryCard, pool: SimCollection, iterations: Int): Int {
+
+        var iterations = iterations
+
+        if (iterations <= 0) return 0
+        iterations -= 1
 
         val neededMineral = card.requirementsWonder.count { it == Wonder.MINERAL }
         val neededAnimal = card.requirementsWonder.count { it == Wonder.ANIMAL }
         val neededPlant = card.requirementsWonder.count { it == Wonder.PLANT }
 
-        if (pool.mineral < neededMineral) return false
-        if (pool.animal < neededAnimal) return false
-        if (pool.plant < neededPlant) return false
+        if (pool.mineral >= neededMineral) {
+            pool.mineral -= 1
+            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
+        }
 
-        if (card.requirementsNight && pool.night < 1) return false
-        if (card.requirementsClue && pool.clue < 1) return false
+        if (pool.animal >= neededAnimal) {
+            pool.animal -= 1
+            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
+        }
 
-        return true
+        if (pool.plant >= neededPlant) {
+            pool.plant -= 1
+            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
+        }
+
+        if (card.requirementsNight && pool.night >= 1) {
+            pool.night -= 1
+            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
+        }
+
+        if (card.requirementsClue && pool.clue >= 1) {
+            pool.clue -= 1
+            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
+        }
+
+        return 0
     }
 
-    private fun checkColorRequirements(card: SanctuaryCard, pool: SimCollection): Boolean {
+    private fun checkColorRequirements(card: SanctuaryCard, pool: SimCollection, iterations: Int): Int {
+        var iterations = iterations
+
+        if (iterations <= 0) return 0
+        iterations -= 1
+
         val neededRed = card.requirementsColor.count { it == Color.RED }
         val neededBlue = card.requirementsColor.count { it == Color.BLUE }
         val neededYellow = card.requirementsColor.count { it == Color.YELLOW }
         val neededGreen = card.requirementsColor.count { it == Color.GREEN }
 
-        if (pool.red < neededRed) return false
-        if (pool.blue < neededBlue) return false
-        if (pool.yellow < neededYellow) return false
-        if (pool.green < neededGreen) return false
-
         if (card.requirementsQuartet) {
-            if (pool.red < 1) return false
-            if (pool.blue < 1) return false
-            if (pool.yellow < 1) return false
-            if (pool.green < 1) return false
+            if(pool.red >= neededRed && pool.blue >= neededBlue) {
+                if(pool.yellow >= neededYellow && pool.green >= neededGreen) {
+                    pool.red -= 1
+                    pool.blue -= 1
+                    pool.yellow -= 1
+                    pool.green -= 1
+
+                    return 1 + checkColorRequirements(card, pool, iterations)
+                }
+            }
         }
-        return true
+
+        else {
+            if (pool.red >= neededRed) {
+                pool.red -= 1
+                return 1 + checkColorRequirements(card, pool, iterations)
+            }
+            if (pool.blue >= neededBlue) {
+                pool.blue -= 1
+                return 1 + checkColorRequirements(card, pool, iterations)
+            }
+            if (pool.yellow >= neededYellow) {
+                pool.yellow -= 1
+                return 1 + checkColorRequirements(card, pool, iterations)
+            }
+            if (pool.green >= neededGreen) {
+                pool.green -= 1
+                return 1 + checkColorRequirements(card, pool, iterations)
+            }
+        }
+        return 0
     }
 
     private fun doesCardHelpForPrerequisites(card: RegionCard, newSym: SimCollection): Boolean {
