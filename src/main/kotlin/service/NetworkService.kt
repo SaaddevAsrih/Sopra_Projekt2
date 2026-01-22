@@ -443,6 +443,9 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
     }
 
+    /**
+     * Object for the Server insides
+     */
     companion object {
         /** URL of the BGW net server hosted for SoPra participants */
         const val SERVER_ADDRESS = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"
