@@ -310,13 +310,22 @@ object HardBotStrategy : BotStrategy {
 
         if (wouldBeMetPrerequisites && wouldBeMetRequirements > metRequirements) {
             currentScore += (wouldBeMetRequirements - metRequirements)* oldCard.questScore.toDouble()
-        } else {
+        }
+        else if (!wouldBeMetPrerequisites) {
             val helpForPrerequisites = doesCardHelpForPrerequisites(oldCard, newSymbols)
             val helpForRequirements = doesCardHelpForRequirements(oldCard, newSymbols)
 
             if (helpForPrerequisites || helpForRequirements) {
                 val partialBonus = oldCard.questScore * 0.20
                 currentScore += maxOf(1.0, partialBonus)
+            }
+        }
+        else {
+            val helpForRequirements = doesCardHelpForRequirements(oldCard, newSymbols)
+
+            if ( helpForRequirements) {
+                val partialBonus = oldCard.questScore * 0.20
+                currentScore += maxOf(3.0, partialBonus)
             }
         }
         return currentScore
