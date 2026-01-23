@@ -1,7 +1,6 @@
 package entity
 
 import kotlinx.serialization.Serializable
-//import kotlinx.serialization.Transient
 
 /**
  * [Game] represents the game, the class inherits from [SnapshotOfGame].
@@ -27,9 +26,3 @@ class Game(override val players : List<Player>,
            val redoStack: MutableList<SnapshotOfGame> = mutableListOf(),
            val undoStack: MutableList<SnapshotOfGame> = mutableListOf()
             ) : SnapshotOfGame()
-//    {
-    //@Transient
-    //val redoStack: MutableList<SnapshotOfGame> = mutableListOf()
-    //@Transient
-    //val undoStack: MutableList<SnapshotOfGame> = mutableListOf()
-//}
