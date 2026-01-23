@@ -538,17 +538,17 @@ object HardBotStrategy : BotStrategy {
         val neededAnimal = card.requirementsWonder.count { it == Wonder.ANIMAL }
         val neededPlant = card.requirementsWonder.count { it == Wonder.PLANT }
 
-        if (pool.mineral >= neededMineral) {
+        if (pool.mineral >= neededMineral && neededMineral > 0) {
             pool.mineral -= 1
             return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
         }
 
-        if (pool.animal >= neededAnimal) {
+        if (pool.animal >= neededAnimal && neededAnimal > 0) {
             pool.animal -= 1
             return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
         }
 
-        if (pool.plant >= neededPlant) {
+        if (pool.plant >= neededPlant && neededPlant > 0) {
             pool.plant -= 1
             return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
         }
@@ -577,9 +577,9 @@ object HardBotStrategy : BotStrategy {
         val neededYellow = card.requirementsColor.count { it == Color.YELLOW }
         val neededGreen = card.requirementsColor.count { it == Color.GREEN }
 
-        if (card.requirementsQuartet) {
-            if(pool.red >= neededRed && pool.blue >= neededBlue) {
-                if(pool.yellow >= neededYellow && pool.green >= neededGreen) {
+        if (card.requirementsQuartet && neededGreen > 0 && neededRed > 0) {
+            if(pool.red >= neededRed && pool.blue >= neededBlue && neededBlue > 0) {
+                if(pool.yellow >= neededYellow && pool.green >= neededGreen && neededYellow > 0) {
                     pool.red -= 1
                     pool.blue -= 1
                     pool.yellow -= 1
@@ -591,19 +591,19 @@ object HardBotStrategy : BotStrategy {
         }
 
         else {
-            if (pool.red >= neededRed) {
+            if (pool.red >= neededRed && neededRed > 0) {
                 pool.red -= 1
                 return 1 + checkColorRequirements(card, pool, iterations)
             }
-            if (pool.blue >= neededBlue) {
+            if (pool.blue >= neededBlue && neededBlue > 0) {
                 pool.blue -= 1
                 return 1 + checkColorRequirements(card, pool, iterations)
             }
-            if (pool.yellow >= neededYellow) {
+            if (pool.yellow >= neededYellow && neededYellow > 0) {
                 pool.yellow -= 1
                 return 1 + checkColorRequirements(card, pool, iterations)
             }
-            if (pool.green >= neededGreen) {
+            if (pool.green >= neededGreen && neededGreen > 0) {
                 pool.green -= 1
                 return 1 + checkColorRequirements(card, pool, iterations)
             }
@@ -630,17 +630,17 @@ object HardBotStrategy : BotStrategy {
         val neededAnimal = card.requirementsWonder.count { it == Wonder.ANIMAL }
         val neededPlant = card.requirementsWonder.count { it == Wonder.PLANT }
 
-        if (pool.mineral >= neededMineral) {
+        if (pool.mineral >= neededMineral && neededMineral > 0) {
             pool.mineral -= 1
             return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
         }
 
-        if (pool.animal >= neededAnimal) {
+        if (pool.animal >= neededAnimal && neededAnimal > 0) {
             pool.animal -= 1
             return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
         }
 
-        if (pool.plant >= neededPlant) {
+        if (pool.plant >= neededPlant && neededPlant > 0) {
             pool.plant -= 1
             return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
         }
@@ -669,9 +669,9 @@ object HardBotStrategy : BotStrategy {
         val neededYellow = card.requirementsColor.count { it == Color.YELLOW }
         val neededGreen = card.requirementsColor.count { it == Color.GREEN }
 
-        if (card.requirementsQuartet) {
-            if(pool.red >= neededRed && pool.blue >= neededBlue) {
-                if(pool.yellow >= neededYellow && pool.green >= neededGreen) {
+        if (card.requirementsQuartet && neededGreen > 0 && neededRed > 0) {
+            if(pool.red >= neededRed && pool.blue >= neededBlue && neededBlue > 0) {
+                if(pool.yellow >= neededYellow && pool.green >= neededGreen && neededYellow > 0) {
                     pool.red -= 1
                     pool.blue -= 1
                     pool.yellow -= 1
@@ -683,19 +683,19 @@ object HardBotStrategy : BotStrategy {
         }
 
         else {
-            if (pool.red >= neededRed) {
+            if (pool.red >= neededRed && neededRed > 0) {
                 pool.red -= 1
                 return 1 + checkColorRequirements(card, pool, iterations)
             }
-            if (pool.blue >= neededBlue) {
+            if (pool.blue >= neededBlue && neededBlue > 0) {
                 pool.blue -= 1
                 return 1 + checkColorRequirements(card, pool, iterations)
             }
-            if (pool.yellow >= neededYellow) {
+            if (pool.yellow >= neededYellow && neededYellow > 0) {
                 pool.yellow -= 1
                 return 1 + checkColorRequirements(card, pool, iterations)
             }
-            if (pool.green >= neededGreen) {
+            if (pool.green >= neededGreen && neededGreen > 0) {
                 pool.green -= 1
                 return 1 + checkColorRequirements(card, pool, iterations)
             }
