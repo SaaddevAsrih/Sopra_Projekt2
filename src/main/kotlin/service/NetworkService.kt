@@ -260,8 +260,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
 
         for (index in message.sanctuaryStack) {
-            if (index in allSanctuaries.indices) {
-                game.sanctuaryDrawPile.add(allSanctuaries[index])
+            if (index in 68..112) {
+                game.sanctuaryDrawPile.add(allSanctuaries[index - 68])
             }
         }
 
@@ -306,36 +306,33 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     /**
      * Sends the selected region card to the opponent and updates the state.
      */
-    fun sendSelectedRegionCardMessage(cardIndex: Int) {
+    fun sendSelectedRegionCardMessage(cardId: Int) {
         check(connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD ||
                 connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
-        val game = rootService.currentGame
-        checkNotNull(game) { "Game must be started" }
-        client?.sendGameActionMessage(SelectedRegionCardMessage(game.players[game.currentPlayer].playerHand[cardIndex].id))
+        /*val game = rootService.currentGame
+        checkNotNull(game) { "Game must be started" }*/
+        client?.sendGameActionMessage(SelectedRegionCardMessage(cardId))
 
-
-        if (opponentSelectedRegion) {
-            updateConnectionState(ConnectionState.PLAYING_PHASE_TWO)
-            opponentSelectedRegion = false // Reset for next round
-        } else {
-            updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
-        }
+        updateStateBasedOnTurn()
     }
 
     /**
      * Sends the Phase Two selection (Region + Sanctuary) to the opponent.
      */
-    fun sendPhase2Message(regionIndex: Int, sanctuaryIndex: Int?) {
+    fun sendPhase2Message(regionId: Int, sanctuaryId: Int?) {
         check(connectionState == ConnectionState.PLAYING_PHASE_TWO)
+        /*val game = rootService.currentGame
+        checkNotNull(game) { "Game must be started" }*/
+
         client?.sendGameActionMessage(
             PhaseTwoMessage(
-                selectedRegionCard = regionIndex,
-                selectedSanctuaryCard = sanctuaryIndex
+                selectedRegionCard = regionId,
+                selectedSanctuaryCard = sanctuaryId
             )
         )
 
-        // After sending, we wait for the next round or end game
-        updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+        // After sending, logic in PlayerActionService updates the game state.
+        updateStateBasedOnTurn()
     }
 
     /**
@@ -363,13 +360,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
         opponentSelectedRegion = true
 
-        // If I am waiting for opponent (meaning I already played), we move to Phase 2
-        if (connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT && !game.players[game.currentPlayer].playedRegionCard) {
-            updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
-            opponentSelectedRegion = false // Reset
-        } else if (connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT) {
-            updateConnectionState(ConnectionState.PLAYING_PHASE_TWO)
-        }
+        updateStateBasedOnTurn()
     }
 
     /**
@@ -417,32 +408,52 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         // If a sanctuary was selected, find it in the player's choices
         val sanctuaryId = message.selectedSanctuaryCard
         if (sanctuaryId != null) {
-            require(sanctuaryId in allSanctuaries.indices) { "Invalid sanctuary card ID" }
-            val sanctuaryCard = allSanctuaries[sanctuaryId]
+
+            require(sanctuaryId in 68..112) { "Invalid sanctuary card ID" }
+            val sanctuaryCard = allSanctuaries[sanctuaryId - 68]
 
             // Check if sanctuary is available
             require(sanctuaryCard in player.sanctuaryChoice) { "Selected sanctuary card not found in choice" }
             val sanctuaryIndex = player.sanctuaryChoice.indexOf(sanctuaryCard)
 
-            rootService.playerActionService.chooseSanctuary(sanctuaryIndex)
+        rootService.playerActionService.chooseSanctuary(sanctuaryIndex)
         }
 
-        val regionId = message.selectedRegionCard
-        require(regionId in allRegions.indices) { "Invalid region card ID" }
-        val regionCard = allRegions[regionId]
+        // In Round 8, there is no drafting (Phase 2 part 2).
+        if (game.roundCounter != 8) {
+            val regionId = message.selectedRegionCard
+            require(regionId in allRegions.indices) { "Invalid region card ID" }
+            val regionCard = allRegions[regionId]
 
-        // Check if card is on the table
-        require(regionCard in game.regionChoice) { "Selected region card not found on table" }
-        val tableIndex = game.regionChoice.indexOf(regionCard)
+            // Check if card is on the table
+            require(regionCard in game.regionChoice) { "Selected region card not found on table" }
+            val tableIndex = game.regionChoice.indexOf(regionCard)
 
 
-        rootService.playerActionService.chooseRegionFromTable(tableIndex)
+            rootService.playerActionService.chooseRegionFromTable(tableIndex)
+        }
 
+        updateStateBasedOnTurn()
+    }
 
-        if (game.players[game.currentPlayer].playerType != PlayerType.ONLINE) { // Bedingung Phase 2 hinzufügen
-            updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+    /**
+     * Updates the connection state based on whose turn it is and the current phase.
+     */
+    private fun updateStateBasedOnTurn() {
+        val game = rootService.currentGame ?: return
+        val player = game.players[game.currentPlayer]
+
+        if (player.playerType == PlayerType.ONLINE) {
+            updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
         } else {
-            updateConnectionState(ConnectionState.PLAYING_PHASE_TWO)
+            // It is my turn. 
+            // If I have already played my region card (Phase 1), I am now in Phase 2 (Drafting).
+            // If I haven't played my region card, I am in Phase 1.
+            if (player.playedRegionCard) {
+                updateConnectionState(ConnectionState.PLAYING_PHASE_TWO)
+            } else {
+                updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+            }
         }
     }
 
