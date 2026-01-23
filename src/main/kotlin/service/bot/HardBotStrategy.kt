@@ -53,7 +53,7 @@ object HardBotStrategy : BotStrategy {
             currentScore += pointsForOldTasks(game, card)
 
             val secureCollection = countCollectionOnlySanctuaries(player)
-            val handSymbols = countSymbolsInHand(hand, excludeIndex = 100) // dont exclude
+            val handSymbols = countSymbolsInHand(hand) // dont exclude
 
             val roundWeight = when(game.roundCounter) {
                 in 1..6 -> 1.0
@@ -135,7 +135,7 @@ object HardBotStrategy : BotStrategy {
 
 
             val secureCollection = countCollectionOnlySanctuaries(currentPlayer)
-            val handSymbols = countSymbolsInHand(currentPlayer.playerHand, excludeIndex = -1)
+            val handSymbols = countSymbolsInHand(currentPlayer.playerHand)
 
             val handWeight = when(game.roundCounter) {
                 in 1..6 -> 1.0
@@ -221,7 +221,7 @@ object HardBotStrategy : BotStrategy {
             currentScore += pointsForOldTasks(game, card)
 
             val secureCollection = countCollectionOnlySanctuaries(player)
-            val handSymbols = countSymbolsInHand(hand, excludeIndex = i)
+            val handSymbols = countSymbolsInHand(hand)
 
             val roundWeight = when(game.roundCounter) {
                 in 1..6 -> 1.0
@@ -263,21 +263,14 @@ object HardBotStrategy : BotStrategy {
         for (ind in  player.regionPile.size - 1 downTo 0) {
             val oldCard = player.regionPile[ind]
             val simulatedCollection = countCollection(player, ind)
-            val currentlyMet = checkPrerequisitesSimulated(oldCard, simulatedCollection)
 
-            if (!currentlyMet) {
-                currentScore += pointsForOldRegionTasks(oldCard, simulatedCollection, newSymbols)
-            }
+            currentScore += pointsForOldRegionTasks(oldCard, simulatedCollection, newSymbols)
         }
 
         // weight for fulfilling the requirements for cards from sanctuary pile
         for(sanctuaryCard in player.sanctuaryPile) {
             val simulatedCollection = countCollection(player, 0) // all region cards
-            val currentlyMet = checkRequirementsSimulated(sanctuaryCard, simulatedCollection)
-
-            if (currentlyMet <= 0 ) {
-                currentScore += pointsForOldSanctuaryTasks(sanctuaryCard, simulatedCollection, newSymbols)
-            }
+            currentScore += pointsForOldSanctuaryTasks(sanctuaryCard, simulatedCollection, newSymbols)
         }
         return currentScore
     }
@@ -292,21 +285,13 @@ object HardBotStrategy : BotStrategy {
         for (ind in  player.regionPile.size - 1 downTo 0) {
             val oldCard = player.regionPile[ind]
             val simulatedCollection = countCollection(player, ind)
-            val currentlyMet = checkPrerequisitesSimulated(oldCard, simulatedCollection)
-
-            if (!currentlyMet) {
-                currentScore += pointsForOldRegionTasks(oldCard, simulatedCollection, newSymbols)
-            }
+            currentScore += pointsForOldRegionTasks(oldCard, simulatedCollection, newSymbols)
         }
 
         // weight for fulfilling the requirements for cards from sanctuary pile
         for(sanctuaryCard in player.sanctuaryPile) {
             val simulatedCollection = countCollection(player, 0) // all region cards
-            val currentlyMet = checkRequirementsSimulated(sanctuaryCard, simulatedCollection)
-
-            if (currentlyMet <= 0) {
-                currentScore += pointsForOldSanctuaryTasks(sanctuaryCard, simulatedCollection, newSymbols)
-            }
+            currentScore += pointsForOldSanctuaryTasks(sanctuaryCard, simulatedCollection, newSymbols)
         }
 
         return currentScore
@@ -314,14 +299,17 @@ object HardBotStrategy : BotStrategy {
 
     private fun pointsForOldRegionTasks(oldCard: RegionCard, simulatedCollection: SimCollection,
                                         newSymbols: SimCollection) : Double{
+
+        val metRequirements = checkRequirementsSimulated(oldCard, simulatedCollection)
+
         addSymbolsToCollection(simulatedCollection, newSymbols)
 
         val wouldBeMetPrerequisites = checkPrerequisitesSimulated(oldCard, simulatedCollection)
         val wouldBeMetRequirements = checkRequirementsSimulated(oldCard, simulatedCollection)
         var currentScore = 0.0
 
-        if (wouldBeMetPrerequisites) {
-            currentScore += wouldBeMetRequirements * oldCard.questScore.toDouble()
+        if (wouldBeMetPrerequisites && wouldBeMetRequirements > metRequirements) {
+            currentScore += (wouldBeMetRequirements - metRequirements)* oldCard.questScore.toDouble()
         } else {
             val helpForPrerequisites = doesCardHelpForPrerequisites(oldCard, newSymbols)
             val helpForRequirements = doesCardHelpForRequirements(oldCard, newSymbols)
@@ -336,13 +324,16 @@ object HardBotStrategy : BotStrategy {
 
     private fun pointsForOldSanctuaryTasks(oldCard: SanctuaryCard, simulatedCollection: SimCollection,
                                         newSymbols: SimCollection) : Double{
+
+        val metRequirements = checkRequirementsSimulated(oldCard, simulatedCollection)
+
         addSymbolsToCollection(simulatedCollection, newSymbols)
 
         val wouldBeMetRequirements = checkRequirementsSimulated(oldCard, simulatedCollection)
         var currentScore = 0.0
 
-        if (wouldBeMetRequirements > 0) {
-            currentScore += wouldBeMetRequirements * oldCard.questScore.toDouble()
+        if (wouldBeMetRequirements > metRequirements) {
+            currentScore += (wouldBeMetRequirements-metRequirements) * oldCard.questScore.toDouble()
         } else {
             val helpForRequirements = doesCardHelpForRequirements(oldCard, newSymbols)
 
@@ -469,10 +460,9 @@ object HardBotStrategy : BotStrategy {
         return simCollection
     }
 
-    private fun countSymbolsInHand(hand: List<RegionCard>, excludeIndex: Int): SimCollection {
+    private fun countSymbolsInHand(hand: List<RegionCard>): SimCollection {
         val simCollection = SimCollection()
         for (i in hand.indices) {
-            if (i == excludeIndex) continue
             addSymbolsToCollection(simCollection, getSymbolsFromCard(hand[i]))
         }
         return simCollection
