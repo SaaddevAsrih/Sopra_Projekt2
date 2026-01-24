@@ -19,7 +19,13 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
      * The main game scene displayed in the application.
      */
     private val gameScene: GameScene = GameScene(rootService).apply { seeAllCardsButton.onMouseClicked={
-        this@SopraApplication.showGameScene(cardsScene)
+        val game = rootService.currentGame
+        checkNotNull(game) { "No active game found." }
+
+        val hasLocalHuman = game.players.any { it.playerType == entity.PlayerType.HOTSEAT }
+        if (hasLocalHuman) {
+            this@SopraApplication.showGameScene(cardsScene)
+        }
     } }
     private val startGameScene: StartGameScene= StartGameScene(rootService).apply {
         networkToggle.onSelectionChanged = { isSelected ->
@@ -51,7 +57,7 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
             this@SopraApplication.hideMenuScene()
             this@SopraApplication.showGameScene(gameScene)
         }
-        exitButton.onMouseClicked={
+        backButton.onMouseClicked={
             rootService.networkService.disconnect()
             this@SopraApplication.showMenuScene(startGameScene)
         }
@@ -73,8 +79,8 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
     }
 
     override fun refreshAfterGameStart() {
-            this.hideMenuScene()
-            this.showGameScene(gameScene)
+        this.hideMenuScene()
+        this.showGameScene(gameScene)
     }
 
     override fun refreshAfterGameLoad() {
@@ -87,8 +93,8 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
         checkNotNull(game) { "No active game found." }
 
         if (game.roundCounter > 1) {
-            val isBotsOnly = game.players.all { it.playerType.name.contains("BOT") }
-            if (!isBotsOnly) {
+            val hasLocalHuman = game.players.any { it.playerType == entity.PlayerType.HOTSEAT }
+            if (hasLocalHuman) {
                 nextRoundScene.updateRound(game.roundCounter)
                 this.showMenuScene(nextRoundScene)
             }
@@ -98,5 +104,4 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
     override fun refreshAfterGameEnd(playerList: List<entity.Player>) {
         this.showMenuScene(endGameScene)
     }
-
 }

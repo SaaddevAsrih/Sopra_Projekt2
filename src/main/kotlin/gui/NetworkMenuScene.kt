@@ -13,6 +13,7 @@ import tools.aqua.bgw.style.Cursor
 import tools.aqua.bgw.util.*
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
+import entity.PlayerType
 
 /**
  * scene displayed before the online game starts.
@@ -63,7 +64,7 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
 
     )
 
-    val exitButton = Button(
+    val backButton = Button(
         posX = 835, posY = 780,
         width = 250, height = 60,
         text = "Back",
@@ -176,17 +177,13 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
             rootService.networkService.hostRandomOrder = isSelected
         }
 
-        exitButton.onMouseClicked = {
-            rootService.networkService.disconnect()
-        }
-
         addComponents(
             sessionIdLabel, hostGameButton,
             sessionIdInput, joinButton,nameInput,
             easyBotLabel, hardBotLabel,
             hostEasyToggle, hostHardToggle,
             joinEasyToggle, joinHardToggle,
-            startGameButton, exitButton,
+            startGameButton, backButton,
             randomOrderToggle, randomOrderLabel,
             advancedVariantToggle, advancedVariantLabel,
             joinedPlayersLabel, joinedRoomLabel
@@ -196,6 +193,14 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
             generateNewCode()
             joinedPlayersLabel.isVisible = true
             joinedPlayersLabel.text = "Joined Players: \n"
+            
+            val type = when {
+                hostEasyToggle.isSelected -> PlayerType.EASY_BOT
+                hostHardToggle.isSelected -> PlayerType.HARD_BOT
+                else -> PlayerType.HOTSEAT
+            }
+            rootService.networkService.localPlayerType = type
+            
             rootService.networkService.hostGame("SoFarAway", nameInput.text,
                 sessionIdLabel.text)
         }
@@ -204,6 +209,14 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
             if (sessionIdInput.text.trim().isEmpty()) {
                 throw IllegalArgumentException("you must enter a valid session Id")
             }
+            
+            val type = when {
+                joinEasyToggle.isSelected -> PlayerType.EASY_BOT
+                joinHardToggle.isSelected -> PlayerType.HARD_BOT
+                else -> PlayerType.HOTSEAT
+            }
+            rootService.networkService.localPlayerType = type
+            
             rootService.networkService.joinGame("SoFarAway", nameInput.text,
                 sessionIdInput.text.uppercase())
         }
