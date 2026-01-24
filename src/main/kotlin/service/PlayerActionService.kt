@@ -23,7 +23,8 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
 
     val format = Json { serializersModule = module }
 
-    var pendingRegionCardIndex: Int? = null
+    // Buffer for online Phase 2 moves
+    var pendingSanctuaryId: Int? = null
 
     /**
      * The player selects a sanctuary card from the `sanctuaryChoice` list.
@@ -70,19 +71,26 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         // transition in case it is the last round
         if (currentGame.roundCounter == 8) {
             if(currentGame.playOrder.last() == currentGame.currentPlayer){
+                println("player chose a sanct and he is the last in the round")
                 rootService.gameService.nextRound()
             }
             else {
+                println("player chose a sanct and its the turn of the other player now")
                 rootService.gameService.nextPlayer()
             }
         }
         // Network Hook
         if (rootService.networkService.client != null && currentPlayer.playerType != PlayerType.ONLINE) {
-             val regionIndex = pendingRegionCardIndex
-             // Only send if we have a pending region card (meaning we are in Phase 2 flow)
-             if (regionIndex != null) {
-                 rootService.networkService.sendPhase2Message(regionIndex, indexSanctuary)
-                 pendingRegionCardIndex = null
+             if (currentGame.roundCounter == 8) {
+                 // Round 8: No Region Draft. Send message immediately.
+                 // We send a valid dummy region ID (e.g. 0) because receive side ignores it in Round 8.
+                 val dummyRegionId = if(currentGame.regionChoice.isNotEmpty()) currentGame.regionChoice[0].id else 0
+                 rootService.networkService.sendPhase2Message(dummyRegionId, cardToPlay.id)
+                 pendingSanctuaryId = null
+             } else {
+                 // We chose a sanctuary, now we wait for the region choice.
+                 // Store the sanctuary index for the PhaseTwoMessage.
+                 pendingSanctuaryId = cardToPlay.id
              }
         }
     }
@@ -109,19 +117,14 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
      * @throws IndexOutOfBoundsException If [indexRegion] is invalid.
      */
     fun chooseRegionFromTable(indexRegion: Int) {
-        // Network Hook
-        val game = rootService.currentGame
-        if (game != null && rootService.networkService.client != null) {
-            val player = game.players[game.currentPlayer]
-             if (player.playerType != PlayerType.ONLINE) {
-                 rootService.networkService.sendSelectedRegionCardMessage(indexRegion)
-             }
-        }
 
         val currentGame = rootService.currentGame
         checkNotNull(currentGame){"The game should not be null"}
 
         val currentPlayer = currentGame.players[currentGame.currentPlayer]
+        // Capture acting player for network check later
+        val actingPlayer = currentPlayer
+
         require(indexRegion in currentGame.regionChoice.indices){"The indexRegion $indexRegion is out of bounds"}
 
         if(currentGame.hotSeat) {
@@ -136,12 +139,21 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
 
         val currentOrderIdx = currentGame.playOrder.indexOf(currentGame.currentPlayer)
         if (currentOrderIdx == currentGame.playOrder.size - 1) {
+
             // Letzter Spieler war dran -> Neue Runde
             rootService.gameService.nextRound()
         }
 
         else {
             rootService.gameService.nextPlayer()
+        }
+
+        // Network Hook
+        if (rootService.networkService.client != null && actingPlayer.playerType != PlayerType.ONLINE) {
+            // Send PhaseTwoMessage with current region index and potentially buffered sanctuary index
+            val sanctuaryId = pendingSanctuaryId
+            rootService.networkService.sendPhase2Message(cardToChoose.id, sanctuaryId)
+            pendingSanctuaryId = null
         }
     }
 
@@ -191,7 +203,9 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
 
         onAllRefreshables { refreshAfterRegionCardPlayed(cardToPlay,currentPlayer) }
 
+
         if (everyPlayerPlayed) {
+            println("If every player played")
             onAllRefreshables { refreshAfterRegionCardRevealed() }
 
             rootService.gameService.determinePlayerOrder()
@@ -202,19 +216,48 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
 
             rootService.gameService.drawSanctuary()
         }
-        else{
+        else{println("else of If every player played")
             rootService.gameService.nextPlayer()
         }
+
+        // Round 8 Logic
+        val earnedSanctuary = currentPlayer.sanctuaryChoice.isNotEmpty()
+
         // Network Hook
         if (rootService.networkService.client != null && currentPlayer.playerType != PlayerType.ONLINE) {
-            // Check if we expect a sanctuary choice
-            // Rule: playedDiscoveryTime > oldDiscoveryTime
-            if (currentPlayer.playedDiscoveryTime > currentPlayer.oldDiscoveryTime) {
-                // Buffer the index and wait for chooseSanctuary
-                pendingRegionCardIndex = indexRegion
-            } else {
-                // No sanctuary expected, send immediately with null
-                rootService.networkService.sendPhase2Message(indexRegion, -1)
+            // For Playing from Hands (Phase 1), we now send SelectedRegionCardMessage
+            println("Network Hook first if")
+            rootService.networkService.sendSelectedRegionCardMessage(cardToPlay.id)
+
+            val realCurrentPlayer = currentGame.players[currentGame.currentPlayer]
+
+            if (currentGame.roundCounter == 8 && realCurrentPlayer == currentPlayer && !earnedSanctuary) {
+
+                // Round 8, No Sanctuary earned, No Draft. Turn is over.
+                println("Round 8 with no sanctuary earned")
+                val dummyRegionId = if (currentGame.regionChoice.isNotEmpty()) currentGame.regionChoice[0].id else 0
+                rootService.networkService.sendPhase2Message(dummyRegionId, null)
+
+                // Advance game state locally since we are auto-passing
+                val currentOrderIdx = currentGame.playOrder.indexOf(currentGame.currentPlayer)
+                if (currentOrderIdx == currentGame.playOrder.size - 1) {
+                    println("Last Player")
+                    rootService.gameService.nextRound()
+                } else {
+                    println("Not the last Player")
+                    rootService.gameService.nextPlayer()
+                }
+
+                // Update Network State for the new player
+                val nextPlayer = currentGame.players[currentGame.currentPlayer]
+                if (nextPlayer.playerType == PlayerType.ONLINE) {
+                    println("state waiting for opponent")
+                    rootService.networkService.updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+                } else {
+                    // Start of Round 8 Phase 2 for next local player
+                    println("playing phase two")
+                    rootService.networkService.updateConnectionState(ConnectionState.PLAYING_PHASE_TWO)
+                }
             }
         }
     }

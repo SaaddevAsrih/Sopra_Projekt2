@@ -120,9 +120,11 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         } else {
             currentPlayer.chosenSanctuary = true
             if (game.roundCounter == 8) {
-                if (game.players.last() == currentPlayer) {
+                if (game.playOrder.last() == game.currentPlayer) {
+                    println("last player has no card to draw in the last round")
                     nextRound()
                 } else {
+                    println("player has no card to draw and its the turn of the next player")
                     nextPlayer()
                 }
             }

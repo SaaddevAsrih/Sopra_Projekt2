@@ -5,11 +5,15 @@ import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.components.uicomponents.*
 import tools.aqua.bgw.core.Alignment
+import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.core.MenuScene
 import tools.aqua.bgw.style.BorderRadius
+
+import tools.aqua.bgw.style.Cursor
 import tools.aqua.bgw.util.*
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
+import entity.PlayerType
 
 /**
  * scene displayed before the online game starts.
@@ -46,7 +50,8 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
         width = 150, height = 50,
         text = "Join Room",
         font = Font(size = 20, fontWeight = Font.FontWeight.BOLD),
-        visual = ColorVisual.WHITE.apply {  style.borderRadius = BorderRadius(18.0)}
+        visual = ColorVisual.WHITE.apply {  style.borderRadius = BorderRadius(18.0)
+            style.cursor = Cursor.POINTER}
     )
 
     val startGameButton = Button(
@@ -54,16 +59,18 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
         width = 250, height = 60,
         text = "Start game",
         font = Font(size = 20, fontWeight = Font.FontWeight.BOLD),
-        visual = ColorVisual.WHITE.apply {  style.borderRadius = BorderRadius(18.0)}
+        visual = ColorVisual.WHITE.apply {  style.borderRadius = BorderRadius(18.0)
+            style.cursor = Cursor.POINTER}
 
     )
 
-    val exitButton = Button(
+    val backButton = Button(
         posX = 835, posY = 780,
         width = 250, height = 60,
-        text = "Exit",
+        text = "Back",
         font = Font(size = 20, fontWeight = Font.FontWeight.BOLD),
-        visual = ColorVisual.WHITE.apply {  style.borderRadius = BorderRadius(18.0)}
+        visual = ColorVisual.WHITE.apply {  style.borderRadius = BorderRadius(18.0)
+            style.cursor = Cursor.POINTER}
 
     )
 
@@ -130,15 +137,24 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
 
     private val joinedPlayersLabel = Label(
         posX = 600, posY = 450,
-        width = 400, height = 300,
+        width = 400, height = 50,
         text = "Joined Players: \n",
         font = Font(size = 20),
         alignment = Alignment.TOP_LEFT
     )
 
+    private val joinedRoomLabel = Label(
+        posX = 650, posY = 330, width = 800, height = 50,
+        text = "",
+        font = Font(size = 35, color = Color(0x362E47), fontWeight = Font.FontWeight.BOLD),
+        alignment = Alignment.CENTER
+    )
+
     init {
         joinedPlayersLabel.isVisible = false
+        joinedRoomLabel.isVisible = false
         background = ImageVisual("GameBackground.png")
+
         opacity = 1.0
 
         hostEasyToggle.onSelectionChanged = { isSelected ->
@@ -161,26 +177,30 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
             rootService.networkService.hostRandomOrder = isSelected
         }
 
-        exitButton.onMouseClicked = {
-            rootService.networkService.disconnect()
-        }
-
         addComponents(
             sessionIdLabel, hostGameButton,
             sessionIdInput, joinButton,nameInput,
             easyBotLabel, hardBotLabel,
             hostEasyToggle, hostHardToggle,
             joinEasyToggle, joinHardToggle,
-            startGameButton, exitButton,
+            startGameButton, backButton,
             randomOrderToggle, randomOrderLabel,
             advancedVariantToggle, advancedVariantLabel,
-            joinedPlayersLabel
+            joinedPlayersLabel, joinedRoomLabel
         )
 
         hostGameButton.onMouseClicked = {
             generateNewCode()
             joinedPlayersLabel.isVisible = true
             joinedPlayersLabel.text = "Joined Players: \n"
+            
+            val type = when {
+                hostEasyToggle.isSelected -> PlayerType.EASY_BOT
+                hostHardToggle.isSelected -> PlayerType.HARD_BOT
+                else -> PlayerType.HOTSEAT
+            }
+            rootService.networkService.localPlayerType = type
+            
             rootService.networkService.hostGame("SoFarAway", nameInput.text,
                 sessionIdLabel.text)
         }
@@ -189,6 +209,14 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
             if (sessionIdInput.text.trim().isEmpty()) {
                 throw IllegalArgumentException("you must enter a valid session Id")
             }
+            
+            val type = when {
+                joinEasyToggle.isSelected -> PlayerType.EASY_BOT
+                joinHardToggle.isSelected -> PlayerType.HARD_BOT
+                else -> PlayerType.HOTSEAT
+            }
+            rootService.networkService.localPlayerType = type
+            
             rootService.networkService.joinGame("SoFarAway", nameInput.text,
                 sessionIdInput.text.uppercase())
         }
@@ -211,15 +239,31 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
     }
 
     override fun refreshConnectionState(newState: ConnectionState) {
+        val client = rootService.networkService.client
+        
+        // Reset/Cleanup if disconnected or client is null
+        if (client == null || newState == ConnectionState.DISCONNECTED) {
+             joinedRoomLabel.isVisible = false
+             startGameButton.isDisabled = false
+             return
+        }
 
-            val client = rootService.networkService.client
-            if (client != null) {
-                val sessionID = client.sessionID
-                if (sessionID != null) {
-                    sessionIdLabel.text = "Session ID: $sessionID"
-                    sessionIdInput.text = sessionID
-                }
-            }
+        // Logic for active connection
+        val sessionID = client.sessionID
+        if (sessionID != null) {
+            sessionIdLabel.text = "Session ID: $sessionID"
+            sessionIdInput.text = sessionID
+        }
+        
+        if (newState == ConnectionState.WAITING_FOR_INIT) {
+            val hostName = client.otherPlayersNames?.firstOrNull() ?: "Unknown"
+            joinedRoomLabel.text = "You have joined the room of $hostName"
+            joinedRoomLabel.isVisible = true
+            startGameButton.isDisabled = true
+        } else {
+            joinedRoomLabel.isVisible = false
+            startGameButton.isDisabled = false
+        }
     }
 
     override fun refreshAfterPlayerJoined(sender: String) {
