@@ -10,7 +10,6 @@ import tools.aqua.bgw.components.uicomponents.Button
 import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.core.Alignment
 import tools.aqua.bgw.core.BoardGameScene
-import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.event.WheelDirection
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
@@ -330,7 +329,7 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         handLayout.clear()
         for (handCard in player.playerHand) {
             val cardView = createCardView(handCard)
-            cardView.showFront()
+            cardView.showBack()
             handLayout.add(cardView)
         }
 
@@ -401,6 +400,16 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
                     val cardView = layout.components[roundIndex]
                     cardView.showFront()
                 }
+            }
+        }
+
+        // Reveal all hands
+        val playerHandLayouts = listOf(
+            p1HandLayout, p2HandLayout, p3HandLayout, p4HandLayout, p5HandLayout, p6HandLayout
+        )
+        for (layout in playerHandLayouts) {
+            for (component in layout.components) {
+                    component.showFront()
             }
         }
     }

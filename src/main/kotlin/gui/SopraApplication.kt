@@ -52,7 +52,8 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
             this@SopraApplication.showGameScene(gameScene)
         }
         exitButton.onMouseClicked={
-            exit()
+            rootService.networkService.disconnect()
+            this@SopraApplication.showMenuScene(startGameScene)
         }
     }
 
