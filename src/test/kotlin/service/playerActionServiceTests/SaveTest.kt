@@ -73,4 +73,20 @@ class SaveTest {
 
     }
 
+
+    /**
+     * This function tests the save(), if the game is in Network mode.
+     */
+    @Test
+    fun gameIsInNetwork(){
+        val forParameter = true
+        val players1 = listOf(Player("Kevin", PlayerType.HOTSEAT), Player("Devin", PlayerType.HOTSEAT))
+        root.currentGame = Game(players1, false, forParameter,
+            forParameter)
+
+        val actual = assertFailsWith<IllegalStateException> { playerService.save() }
+        assertEquals("In network games save is forbidden.", actual.message)
+
+    }
+
 }

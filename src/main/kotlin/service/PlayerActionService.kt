@@ -223,11 +223,12 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
      * This function is for saving the game.
      *
      * refreshAfterGameSaved is called.
-     * @throws IllegalStateException if no game is running.
+     * @throws IllegalStateException if no game is running or if the game is in Network mode.
      */
     fun save() {
         val game = rootService.currentGame
         checkNotNull(game){"Game not started yet."}
+        check(game.hotSeat){"In network games save is forbidden."}
 
         val toSave = format.encodeToString(Game.serializer(), game)
         val savedGame = File("savedGame.json")
