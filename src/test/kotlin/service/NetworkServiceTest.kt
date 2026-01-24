@@ -20,6 +20,8 @@ class NetworkServiceTest {
 
     private lateinit var rootService: RootService
     private lateinit var networkService: NetworkService
+    private lateinit var rootServiceHost: RootService
+    private lateinit var rootServiceGuest: RootService
 
     /**
      * Sets up the test environment before each test.
@@ -27,6 +29,8 @@ class NetworkServiceTest {
     @BeforeTest
     fun setup() {
         rootService = RootService()
+        rootServiceHost = RootService()
+        rootServiceGuest = RootService()
         networkService = NetworkService(rootService)
     }
 
