@@ -14,6 +14,8 @@ import tools.aqua.bgw.event.WheelDirection
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
+import tools.aqua.bgw.animation.DelayAnimation
+import entity.PlayerType
 
 /**
  * Scene to show the cards
@@ -273,6 +275,7 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         // Setup Sanctuary Draw Pile (show top 5 cards)
         sanctuaryScrollOffset = 0
         updateSanctuaryStack()
+        checkAndTriggerBotMove()
     }
 
     private fun updateRegionStack() {
@@ -337,6 +340,7 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         val playedCardView = createSmallCardView(card)
         playedCardView.showBack()
         playedLayout.add(playedCardView)
+        checkAndTriggerBotMove()
     }
 
     override fun refreshAfterSanctuaryPlaced(card: entity.SanctuaryCard, player: Player) {
@@ -355,6 +359,7 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
                 playerCollectedLayouts[playerIndex].add(cardView)
             }
         }
+        checkAndTriggerBotMove()
     }
 
     override fun refreshAfterRegionCardDrawn(card: RegionCard, player: Player) {
@@ -372,6 +377,7 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
                  playerHandLayouts[playerIndex].add(cardView)
             }
         }
+        checkAndTriggerBotMove()
     }
 
     override fun refreshAfterSanctuaryDrawn() {
@@ -380,6 +386,7 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         checkNotNull(game) { "No active game found." }
 
         updateSanctuaryStack()
+        checkAndTriggerBotMove()
     }
 
     override fun refreshAfterRegionCardRevealed() {
@@ -463,5 +470,18 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         val isSanctuary = cardImageLoader.isSanctuary(id)
         val back = cardImageLoader.getBackside(isSanctuary)
         return CardView(height = 70, width = 70, front = front, back = back)
+    }
+
+    private fun checkAndTriggerBotMove() {
+        val game = rootService.currentGame ?: return
+        val currentPlayer = game.players[game.currentPlayer]
+
+        if (currentPlayer.playerType.name.contains("BOT")) {
+            val delay = DelayAnimation(duration = 1500)
+            delay.onFinished = {
+                rootService.botService.makeBotMove()
+            }
+            playAnimation(delay)
+        }
     }
 }

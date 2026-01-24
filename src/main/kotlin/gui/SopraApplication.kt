@@ -87,8 +87,11 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
         checkNotNull(game) { "No active game found." }
 
         if (game.roundCounter > 1) {
-            nextRoundScene.updateRound(game.roundCounter)
-            this.showMenuScene(nextRoundScene)
+            val isBotsOnly = game.players.all { it.playerType.name.contains("BOT") }
+            if (!isBotsOnly) {
+                nextRoundScene.updateRound(game.roundCounter)
+                this.showMenuScene(nextRoundScene)
+            }
         }
     }
 

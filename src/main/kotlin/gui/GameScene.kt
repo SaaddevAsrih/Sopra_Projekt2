@@ -244,7 +244,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
     private fun checkAndTriggerBotMove() {
         val game = rootService.currentGame ?: return
         val currentPlayer = game.players[game.currentPlayer]
-        
+
         if (currentPlayer.playerType.name.contains("BOT")) {
             val delay = DelayAnimation(duration = 1500)
             delay.onFinished = {
@@ -276,7 +276,6 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         clearGrid(tableCards)
         regionCardsStack.clear()
         sanctuaryCardsStack.clear()
-        
         regionCardViews.clear()
         sanctuaryCardViews.clear()
 
@@ -289,6 +288,12 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
                 if (success) {
                     cardView.isDraggable = false
                 }
+            }
+            cardView.onMouseEntered = {
+                cardView.scale = 1.2
+            }
+            cardView.onMouseExited = {
+                cardView.scale = 1.0
             }
             playerHand.add(cardView)
         }
@@ -344,8 +349,17 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
                     rootService.playerActionService.chooseRegionFromTable(index)
                 }
             }
-            checkAndTriggerBotMove()
+
+            // Hover Effect
+            cardView.onMouseEntered = {
+                cardView.opacity = 0.7
+            }
+            cardView.onMouseExited = {
+                cardView.opacity = 1.0
+            }
         }
+
+        checkAndTriggerBotMove()
 
         // Repopulate Sanctuary Choice if pending
         if (player.sanctuaryChoice.isNotEmpty()) {
@@ -357,6 +371,12 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
                         player.sanctuaryChoice.isNotEmpty()) {
                         rootService.playerActionService.chooseSanctuary(index)
                     }
+                }
+                cardView.onMouseEntered = {
+                    cardView.posY -= 20
+                }
+                cardView.onMouseExited = {
+                    cardView.posY += 20
                 }
                 sanctuaryChoice.add(cardView)
             }
@@ -407,6 +427,12 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
                     rootService.playerActionService.chooseSanctuary(index)
                 }
             }
+            cardView.onMouseEntered = {
+                cardView.posY -= 20
+            }
+            cardView.onMouseExited = {
+                cardView.posY += 20
+            }
             cardView.removeFromParent()
             sanctuaryChoice.add(cardView)
         }
@@ -432,11 +458,17 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         checkNotNull(game) { "No active game found." }
 
         val cardView = regionCardViews[card] ?: createCardView(card)
-        
+
+        // Remove hover effects when played
+        cardView.onMouseEntered = null
+        cardView.onMouseExited = null
+        cardView.scale = 1.0
+        cardView.opacity = 1.0
+
         if (playerHand.components.contains(cardView)) {
              playerHand.remove(cardView)
         }
-        
+
         // Show back (Face down until revealed)
         cardView.showBack()
 
@@ -447,7 +479,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
             grid[col, row] = cardView
         }
         updateInstructionLabel(player)
-        
+
         if (player.playerType.name.contains("BOT")) {
             botActionVisualDelayPending = true
         }
@@ -463,6 +495,9 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         cardView.showFront()
 
         cardView.removeFromParent()
+
+        cardView.onMouseEntered = null
+        cardView.onMouseExited = null
 
         // Find next empty spot or append
         sanctuaryCards.add(cardView)
@@ -492,10 +527,23 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
                 cardView.isDraggable = false
             }
         }
-        
+
+        // Remove previous listeners (from Table) to prevent bugs
+        cardView.onMouseClicked = null
+        cardView.opacity = 1.0 // Reset opacity from table effect
+
+        // Add Hand Hover Effect
+        cardView.onMouseEntered = {
+            cardView.scale = 1.2
+        }
+        cardView.onMouseExited = {
+            cardView.scale = 1.0
+        }
+        cardView.scale = 1.0
+
         // Remove from its previous location (table or stack) logic
         cardView.removeFromParent()
-        
+
         playerHand.add(cardView)
 
         updateInstructionLabel(player)
