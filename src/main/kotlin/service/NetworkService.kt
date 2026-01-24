@@ -301,8 +301,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
     }
 
-
-
     /**
      * Sends the selected region card to the opponent and updates the state.
      */
@@ -391,6 +389,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             }
         }
     }
+
     /**
      * Handles opponent's Phase Two actions (playing region and optional sanctuary).
      * Replicates moves locally via [PlayerActionService.playRegionFromHand] and [PlayerActionService.chooseSanctuary].

@@ -4,12 +4,14 @@ import edu.udo.cs.sopra.ntf.InitMessage
 import edu.udo.cs.sopra.ntf.PhaseTwoMessage
 import edu.udo.cs.sopra.ntf.SelectedRegionCardMessage
 import edu.udo.cs.sopra.ntf.SelectedStartingHandMessage
+import entity.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertFalse
 import kotlin.test.BeforeTest
+import kotlin.test.assertFailsWith
 
 /**
  * Test class for NetworkService
@@ -36,6 +38,7 @@ class NetworkServiceTest {
         assertEquals(ConnectionState.DISCONNECTED, networkService.connectionState)
         assertNull(networkService.client)
         assertFalse(networkService.hostAdvancedMode)
+        assertFalse(networkService.hostRandomOrder)
         assertEquals("sopra.cs.tu-dortmund.de:80/bgw-net/connect", NetworkService.SERVER_ADDRESS)
         assertEquals("FarAway", NetworkService.GAME_ID)
     }
@@ -48,7 +51,6 @@ class NetworkServiceTest {
         networkService.disconnect()
         assertEquals(ConnectionState.DISCONNECTED, networkService.connectionState)
         assertNull(networkService.client)
-
     }
 
     /**
@@ -56,7 +58,7 @@ class NetworkServiceTest {
      */
     @Test
     fun testSendMessagesWrongState() {
-        assertThrows<IllegalStateException> {
+        assertFailsWith<IllegalStateException> {
             networkService.sendInitMessage("Host", listOf("Guest"))
         }
 
@@ -70,10 +72,10 @@ class NetworkServiceTest {
     }
 
     /**
-     * Tests that receiving messages throws exceptions when in wrong state.
+     * Tests that receiving a init message in wrong state fails.
      */
     @Test
-    fun testReceiveMessagesWrongState() {
+    fun testOnInitReceivedWrongState() {
         val initMessage = InitMessage(
             players = listOf("Player1" to listOf(0, 1, 2)),
             drawStack = listOf(3, 4, 5),
@@ -84,14 +86,17 @@ class NetworkServiceTest {
         assertThrows<IllegalStateException> {
             networkService.onInitReceived(initMessage, "Player1")
         }
+    }
 
-        val phase2Message = PhaseTwoMessage(
-            selectedRegionCard = 0,
-            selectedSanctuaryCard = null
-        )
+    /**
+     * Tests that receiving a phase 2 message in wrong state fails.
+     */
+    @Test
+    fun testOnPhase2ReceivedWrongState() {
+        val message = PhaseTwoMessage(null, 0)
 
         assertThrows<IllegalStateException> {
-            networkService.onPhase2MessageReceived(phase2Message)
+            networkService.onPhase2MessageReceived(message)
         }
     }
 
@@ -118,6 +123,24 @@ class NetworkServiceTest {
                 PhaseTwoMessage(selectedRegionCard = 0, selectedSanctuaryCard = null)
             )
         }
+    }
+
+    /**
+     * test if the ConnectionState updates in a game correctly
+     */
+    @Test
+    fun testSendSelectedRegionUpdatesStateWithGame() {
+        val players = listOf(
+            Player("Anna", PlayerType.HOTSEAT),
+            Player("Bob", PlayerType.ONLINE)
+        )
+
+        rootService.gameService.startGame(players, false, false, false)
+
+        networkService.updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+        networkService.sendSelectedRegionCardMessage(0)
+
+        assertEquals(ConnectionState.PLAYING_WAITING_FOR_OPPONENT, networkService.connectionState)
     }
 
     /**
@@ -158,5 +181,23 @@ class NetworkServiceTest {
         networkService.updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
         networkService.sendSelectedRegionCardMessage(1)
         assertEquals(ConnectionState.PLAYING_WAITING_FOR_OPPONENT, networkService.connectionState)
+    }
+
+    /**
+     * test, if sending a Phase 2 message works without a client
+     */
+    @Test
+    fun testSendPhase2MessageNoClient() {
+        val players = listOf(
+            Player("Anna", PlayerType.HOTSEAT),
+            Player("Bob", PlayerType.ONLINE)
+        )
+
+        rootService.gameService.startGame(players, hotSeat = false, advancedMode = false, randomOrder = false)
+
+        networkService.updateConnectionState(ConnectionState.PLAYING_PHASE_TWO)
+
+        // sollte nicht crashen
+        networkService.sendPhase2Message(0, null)
     }
 }
