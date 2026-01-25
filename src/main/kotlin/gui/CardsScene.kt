@@ -15,7 +15,6 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 import tools.aqua.bgw.animation.DelayAnimation
-import entity.PlayerType
 
 /**
  * Scene to show the cards

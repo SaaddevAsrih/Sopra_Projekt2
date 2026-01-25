@@ -395,7 +395,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         val game = rootService.currentGame
         checkNotNull(game) { "No active game found." }
 
-        val hasLocalHuman = game.players.any { it.playerType == entity.PlayerType.HOTSEAT }
+        val hasLocalHuman = game.players.any { it.playerType == PlayerType.HOTSEAT }
 
         if (botActionVisualDelayPending || !hasLocalHuman) {
             botActionVisualDelayPending = false
@@ -437,7 +437,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         val game = rootService.currentGame
         checkNotNull(game) { "No active game found." }
 
-        val hasLocalHuman = game.players.any { it.playerType == entity.PlayerType.HOTSEAT }
+        val hasLocalHuman = game.players.any { it.playerType == PlayerType.HOTSEAT }
 
         if (botActionVisualDelayPending || !hasLocalHuman) {
              botActionVisualDelayPending = false

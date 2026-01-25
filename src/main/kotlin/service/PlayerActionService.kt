@@ -71,11 +71,11 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
         // transition in case it is the last round
         if (currentGame.roundCounter == 8) {
             if(currentGame.playOrder.last() == currentGame.currentPlayer){
-                println("player chose a sanct and he is the last in the round")
+                println("player chose a sanctuary and he is the last in the round")
                 rootService.gameService.nextRound()
             }
             else {
-                println("player chose a sanct and its the turn of the other player now")
+                println("player chose a sanctuary and its the turn of the other player now")
                 rootService.gameService.nextPlayer()
             }
         }

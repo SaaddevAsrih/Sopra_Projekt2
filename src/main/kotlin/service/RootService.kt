@@ -18,7 +18,7 @@ class RootService {
     val networkService = NetworkService(this)
 
     /**
-     * The current game can be null, if no game ist aktiv.
+     * The current game can be null, if no game ist active.
      */
     var currentGame : Game? = null
 

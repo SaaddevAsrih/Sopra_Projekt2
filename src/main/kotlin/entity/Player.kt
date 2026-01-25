@@ -62,7 +62,7 @@ class Player(val name : String, val playerType : PlayerType) {
     var oldDiscoveryTime = MAX_VALUE
     var playedDiscoveryTime = 0
     val collectionArray = mutableMapOf<TaskRequirement, Int>()
-    var playedRegionCard = false //wichtig für bot
+    var playedRegionCard = false
     var chosenSanctuary = false
     var chosenRegionCard = false
     val sanctuaryPile = mutableListOf<SanctuaryCard>()
