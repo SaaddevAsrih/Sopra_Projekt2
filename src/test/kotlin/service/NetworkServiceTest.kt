@@ -2,8 +2,6 @@ package service
 
 import edu.udo.cs.sopra.ntf.InitMessage
 import edu.udo.cs.sopra.ntf.PhaseTwoMessage
-import edu.udo.cs.sopra.ntf.SelectedRegionCardMessage
-import edu.udo.cs.sopra.ntf.SelectedStartingHandMessage
 import entity.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -11,6 +9,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.BeforeTest
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 
 /**
  * Test class for NetworkService.
