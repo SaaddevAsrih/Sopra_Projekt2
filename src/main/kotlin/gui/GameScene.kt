@@ -244,7 +244,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
     private fun checkAndTriggerBotMove() {
         val game = rootService.currentGame ?: return
         val currentPlayer = game.players[game.currentPlayer]
-        
+
         if (currentPlayer.playerType.name.contains("BOT")) {
             val delay = DelayAnimation(duration = 1500)
             delay.onFinished = {
@@ -276,7 +276,6 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         clearGrid(tableCards)
         regionCardsStack.clear()
         sanctuaryCardsStack.clear()
-        
         regionCardViews.clear()
         sanctuaryCardViews.clear()
 
@@ -289,6 +288,12 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
                 if (success) {
                     cardView.isDraggable = false
                 }
+            }
+            cardView.onMouseEntered = {
+                cardView.scale = 1.2
+            }
+            cardView.onMouseExited = {
+                cardView.scale = 1.0
             }
             playerHand.add(cardView)
         }
@@ -317,7 +322,6 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         game.regionDrawPile.reversed().forEach { card ->
             val cardView = createCardView(card)
             cardView.showFront()
-
             regionCardsStack.add(cardView)
         }
 
@@ -345,6 +349,15 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
                     rootService.playerActionService.chooseRegionFromTable(index)
                 }
             }
+            
+            // Hover Effect
+            cardView.onMouseEntered = {
+                cardView.opacity = 0.7
+            }
+            cardView.onMouseExited = {
+                cardView.opacity = 1.0
+            }
+
             checkAndTriggerBotMove()
         }
 
@@ -352,7 +365,6 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         if (player.sanctuaryChoice.isNotEmpty()) {
             player.sanctuaryChoice.forEachIndexed { index, card ->
                 val cardView = createCardView(card)
-                cardView.showFront()
                 cardView.showFront()
                 cardView.onMouseClicked = {
                     if (!player.playerType.name.contains("BOT") && player.playerType != PlayerType.ONLINE &&
@@ -380,7 +392,12 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
 
 
     override fun refreshAfterRoundStart() {
-        if (botActionVisualDelayPending) {
+        val game = rootService.currentGame
+        checkNotNull(game) { "No active game found." }
+
+        val hasLocalHuman = game.players.any { it.playerType == PlayerType.HOTSEAT }
+
+        if (botActionVisualDelayPending || !hasLocalHuman) {
             botActionVisualDelayPending = false
             val delay = DelayAnimation(duration = 3000)
             delay.onFinished = {
@@ -403,7 +420,6 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         player.sanctuaryChoice.forEachIndexed { index, card ->
             val cardView = createCardView(card)
             cardView.showFront()
-            cardView.showFront()
             cardView.onMouseClicked = {
                 if (!player.playerType.name.contains("BOT") && player.playerType != PlayerType.ONLINE &&
                     player.sanctuaryChoice.isNotEmpty()) {
@@ -418,7 +434,12 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
     }
 
     override fun refreshAfterNextTurn() {
-        if (botActionVisualDelayPending) {
+        val game = rootService.currentGame
+        checkNotNull(game) { "No active game found." }
+
+        val hasLocalHuman = game.players.any { it.playerType == PlayerType.HOTSEAT }
+
+        if (botActionVisualDelayPending || !hasLocalHuman) {
              botActionVisualDelayPending = false
              val delay = DelayAnimation(duration = 3000)
              delay.onFinished = {
@@ -435,6 +456,12 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         checkNotNull(game) { "No active game found." }
 
         val cardView = regionCardViews[card] ?: createCardView(card)
+        
+        // Remove hover effects when played
+        cardView.onMouseEntered = null
+        cardView.onMouseExited = null
+        cardView.scale = 1.0
+        cardView.opacity = 1.0
         
         if (playerHand.components.contains(cardView)) {
              playerHand.remove(cardView)
@@ -465,7 +492,9 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         val cardView = sanctuaryCardViews[card] ?: createCardView(card)
         cardView.showFront()
 
-        cardView.removeFromParent()
+        if (cardView.parent != null) {
+            cardView.removeFromParent()
+        }
 
         // Find next empty spot or append
         sanctuaryCards.add(cardView)
@@ -496,8 +525,23 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
             }
         }
         
+        // Remove previous listeners (from Table) to prevent bugs
+        cardView.onMouseClicked = null
+        cardView.opacity = 1.0 // Reset opacity from table effect
+        
+        // Add Hand Hover Effect
+        cardView.onMouseEntered = {
+            cardView.scale = 1.2
+        }
+        cardView.onMouseExited = {
+            cardView.scale = 1.0
+        }
+        cardView.scale = 1.0
+        
         // Remove from its previous location (table or stack) logic
-        cardView.removeFromParent()
+        if (cardView.parent != null) {
+            cardView.removeFromParent()
+        }
         
         playerHand.add(cardView)
 

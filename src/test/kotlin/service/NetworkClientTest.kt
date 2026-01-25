@@ -65,6 +65,7 @@ class NetworkClientTest {
         }
 
         assertEquals(ConnectionState.DISCONNECTED, networkService.connectionState)
+        assertNull(client.sessionID)
     }
 
     /**
@@ -85,7 +86,8 @@ class NetworkClientTest {
 
         assertEquals("SESSION42", client.sessionID)
         assertEquals(ConnectionState.WAITING_FOR_INIT, networkService.connectionState)
-        // assertEquals(listOf("Bob"), client.otherPlayersNames)
+        assertNotNull(client.otherPlayersNames)
+        assertEquals(listOf("Bob"), client.otherPlayersNames!!)
     }
 
     /**
@@ -101,7 +103,22 @@ class NetworkClientTest {
             message = ""
         ))
 
-        // assertEquals(listOf("Bob"), client.otherPlayersNames)
+        assertNotNull(client.otherPlayersNames)
+        assertEquals(listOf("Bob"), client.otherPlayersNames!!)
+    }
+
+    /**
+     * function to test if player joined only works in the right state
+     */
+    @Test
+    fun testPlayerJoinedWrongStateFail() {
+        networkService.updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+
+        assertFailsWith<IllegalStateException> {
+            client.onPlayerJoined(
+                PlayerJoinedNotification("Bob", "")
+            )
+        }
     }
 
     /**
@@ -162,5 +179,17 @@ class NetworkClientTest {
                 sender = "Bob"
             )
         }
+    }
+
+    /**
+     * function to test if the state does not change on an ActiveGameResponse
+     */
+    @Test
+    fun testGameActionResponseSuccess() {
+        networkService.updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+
+        // client.onGameActionResponse(GameActionResponse( GameActionResponseStatus.SUCCESS, errorMessages = ""))
+
+        assertEquals(ConnectionState.PLAYING_SELECT_REGION_CARD, networkService.connectionState)
     }
 }

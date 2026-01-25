@@ -19,7 +19,7 @@ import kotlinx.serialization.Serializable
  * @property requirementsColor The required color  for this quest's requirement
  */
 @Serializable
-class SanctuaryCard(
+data class SanctuaryCard(
     val id: Int = -1,
     val night: Boolean,
     val questScore: Int,

@@ -1,11 +1,16 @@
 package service
 
 import edu.udo.cs.sopra.ntf.InitMessage
+import edu.udo.cs.sopra.ntf.PhaseTwoMessage
+import edu.udo.cs.sopra.ntf.SelectedRegionCardMessage
+import edu.udo.cs.sopra.ntf.SelectedStartingHandMessage
+import entity.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.BeforeTest
+import kotlin.test.assertFailsWith
 
 /**
  * Test class for NetworkService.
@@ -33,6 +38,10 @@ class NetworkServiceTest {
     fun testInitialState() {
         assertEquals(ConnectionState.DISCONNECTED, networkService.connectionState)
         assertNull(networkService.client)
+        assertFalse(networkService.hostAdvancedMode)
+        assertFalse(networkService.hostRandomOrder)
+        assertEquals("sopra.cs.tu-dortmund.de:80/bgw-net/connect", NetworkService.SERVER_ADDRESS)
+        assertEquals("FarAway", NetworkService.GAME_ID)
     }
 
     /**
@@ -50,18 +59,18 @@ class NetworkServiceTest {
      * Tests that sendInitMessage throws exception when not in correct state.
      */
     @Test
-    fun testSendInitMessageWrongState() {
-        assertThrows<IllegalStateException> {
+    fun testSendMessagesWrongState() {
+        assertFailsWith<IllegalStateException> {
             networkService.sendInitMessage("Host", listOf("Guest"))
         }
     }
 
     /**
-     * Tests that onInitReceived throws exception when not waiting for init.
+     * Tests that receiving a init message in wrong state fails.
      */
     @Test
     fun testOnInitReceivedWrongState() {
-        val message = InitMessage(
+        val initMessage = InitMessage(
             players = listOf("Player1" to listOf(0, 1, 2)),
             drawStack = listOf(3, 4, 5),
             sanctuaryStack = listOf(0, 1, 2),
@@ -69,17 +78,19 @@ class NetworkServiceTest {
         )
 
         assertThrows<IllegalStateException> {
-            networkService.onInitReceived(message, "Player1", "Player2")
+            networkService.onInitReceived(initMessage, "Player1")
         }
     }
 
     /**
-     * Tests that sendSelectedRegionCardMessage throws exception when not in correct state.
+     * Tests that receiving a phase 2 message in wrong state fails.
      */
     @Test
-    fun testSendSelectedRegionCardMessageWrongState() {
+    fun testOnPhase2ReceivedWrongState() {
+        val message = PhaseTwoMessage(null, 0)
+
         assertThrows<IllegalStateException> {
-            networkService.sendSelectedRegionCardMessage(0)
+            networkService.onPhase2MessageReceived(message)
         }
     }
 
@@ -93,7 +104,25 @@ class NetworkServiceTest {
         }
     }
     /**
-     * Tests that SERVER_ADDRESS constant is correctly set.
+     * test if the ConnectionState updates in a game correctly
+     */
+    @Test
+    fun testSendSelectedRegionUpdatesStateWithGame() {
+        val players = listOf(
+            Player("Anna", PlayerType.ONLINE),
+            Player("Bob", PlayerType.ONLINE)
+        )
+
+        rootService.gameService.startGame(players, false, false, false)
+
+        networkService.updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+        networkService.sendSelectedRegionCardMessage(0)
+
+        assertEquals(ConnectionState.PLAYING_WAITING_FOR_OPPONENT, networkService.connectionState)
+    }
+
+    /**
+     * Tests hostAdvancedMode property.
      */
     @Test
     fun testServerAddressConstant() {
@@ -104,7 +133,45 @@ class NetworkServiceTest {
      * Tests that GAME_ID constant is correctly set.
      */
     @Test
-    fun testGameIdConstant() {
-        assertEquals("FarAway", NetworkService.GAME_ID)
+    fun testSendSelectedRegionCardStateTransition() {
+        networkService.updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+
+        networkService.sendSelectedRegionCardMessage(0)
+
+        assertEquals(ConnectionState.PLAYING_SELECT_REGION_CARD, networkService.connectionState)
+    }
+
+    /**
+     * Tests that sendSelectedRegionCardMessage works in both valid states.
+     */
+    @Test
+    fun testSendSelectedRegionCardValidStates() {
+        // Test from PLAYING_SELECT_REGION_CARD
+        networkService.updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+        networkService.sendSelectedRegionCardMessage(0)
+        assertEquals(ConnectionState.PLAYING_SELECT_REGION_CARD, networkService.connectionState)
+
+        // Test from PLAYING_WAITING_FOR_OPPONENT
+        networkService.updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+        networkService.sendSelectedRegionCardMessage(1)
+        assertEquals(ConnectionState.PLAYING_WAITING_FOR_OPPONENT, networkService.connectionState)
+    }
+
+    /**
+     * test, if sending a Phase 2 message works without a client
+     */
+    @Test
+    fun testSendPhase2MessageNoClient() {
+        val players = listOf(
+            Player("Anna", PlayerType.HOTSEAT),
+            Player("Bob", PlayerType.ONLINE)
+        )
+
+        rootService.gameService.startGame(players, hotSeat = false, advancedMode = false, randomOrder = false)
+
+        networkService.updateConnectionState(ConnectionState.PLAYING_PHASE_TWO)
+
+        // sollte nicht crashen
+        networkService.sendPhase2Message(0, null)
     }
 }
