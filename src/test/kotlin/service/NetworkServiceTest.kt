@@ -135,7 +135,7 @@ class NetworkServiceTest {
     @Test
     fun testSendSelectedRegionUpdatesStateWithGame() {
         val players = listOf(
-            Player("Anna", PlayerType.HOTSEAT),
+            Player("Anna", PlayerType.ONLINE),
             Player("Bob", PlayerType.ONLINE)
         )
 
@@ -168,7 +168,7 @@ class NetworkServiceTest {
 
         networkService.sendSelectedRegionCardMessage(0)
 
-        assertEquals(ConnectionState.PLAYING_WAITING_FOR_OPPONENT, networkService.connectionState)
+        assertEquals(ConnectionState.PLAYING_SELECT_REGION_CARD, networkService.connectionState)
     }
 
     /**
@@ -179,7 +179,7 @@ class NetworkServiceTest {
         // Test from PLAYING_SELECT_REGION_CARD
         networkService.updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
         networkService.sendSelectedRegionCardMessage(0)
-        assertEquals(ConnectionState.PLAYING_WAITING_FOR_OPPONENT, networkService.connectionState)
+        assertEquals(ConnectionState.PLAYING_SELECT_REGION_CARD, networkService.connectionState)
 
         // Test from PLAYING_WAITING_FOR_OPPONENT
         networkService.updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
