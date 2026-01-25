@@ -454,6 +454,9 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         } // eventuell braucht man hier noch eine if, die abfragt, ob alle Spieler gespielt haben
     }
 
+    /**
+     * Object for the Server insides
+     */
     companion object {
         /** URL of the BGW net server hosted for SoPra participants */
         const val SERVER_ADDRESS = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"

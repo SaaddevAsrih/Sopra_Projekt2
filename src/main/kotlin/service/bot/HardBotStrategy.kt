@@ -484,7 +484,8 @@ object HardBotStrategy : BotStrategy {
     private fun doesCardHelpForRequirements(card: RegionCard, newSym: SimCollection): Boolean {
         if (card.requirementsNight && newSym.night > 0) return true
         if (card.requirementsClue && newSym.clue > 0) return true
-        if (card.requirementsQuartet && (newSym.red>0 || newSym.blue>0 || newSym.yellow>0 || newSym.green>0)) return true
+        if (card.requirementsQuartet && (newSym.red>0 || newSym.blue>0 || newSym.yellow>0 || newSym.green>0))
+            return true
 
         if (card.requirementsWonder.contains(Wonder.MINERAL) && newSym.mineral > 0) return true
         if (card.requirementsWonder.contains(Wonder.ANIMAL) && newSym.animal > 0) return true
