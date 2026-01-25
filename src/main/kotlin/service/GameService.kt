@@ -357,8 +357,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * @throws IllegalStateException if [RootService.currentGame] is null.
      */
     fun nextRound() {
-        val game = rootService.currentGame
-        if (game == null) return
+        val game = rootService.currentGame ?: return
 
         if (game.roundCounter >= 8) {
             endGame()
@@ -401,8 +400,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      *
      */
     fun nextPlayer() {
-        val currentGame = rootService.currentGame
-        if (currentGame == null) return
+        val currentGame = rootService.currentGame ?: return
 
         val currentPlayOrder = currentGame.playOrder
         val currentPlayerId = currentGame.currentPlayer

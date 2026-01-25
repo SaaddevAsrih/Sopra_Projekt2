@@ -110,7 +110,7 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
     val advancedLabel = Label(
         posX = 1400, posY = 770,
         width = 330, height = 60,
-        text = "Advanced variant\n(5 startcards)",
+        text = "Advanced variant\n(5 starting cards)",
         alignment = Alignment.CENTER_RIGHT,
         font = labelFont
     )

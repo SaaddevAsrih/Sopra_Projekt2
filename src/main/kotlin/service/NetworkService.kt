@@ -226,7 +226,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             throw IllegalStateException("not waiting for game init message. ")
         }
 
-        // Determine correct Hotseat/Online player assignment
+        // Determine correct hotSeat/Online player assignment
         val allPlayers = mutableListOf<Player>()
 
         // Use the order from the message to ensure consistent player order
@@ -283,7 +283,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
     /**
      * Updates the [connectionState] to [newState] and notifies
-     * all refreshables via [Refreshable.refreshConnectionState]
+     * all Refreshables via [Refreshable.refreshConnectionState]
      */
     fun updateConnectionState(newState: ConnectionState) {
         this.connectionState = newState
@@ -293,7 +293,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     /**
-     * Notify refreshables that a player joined.
+     * Notify Refreshables that a player joined.
      */
     fun onPlayerJoined(sender: String) {
         onAllRefreshables {
