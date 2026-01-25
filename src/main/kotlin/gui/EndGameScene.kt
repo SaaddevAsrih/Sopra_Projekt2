@@ -8,6 +8,7 @@ import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.core.Alignment
 import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.core.MenuScene
+import tools.aqua.bgw.style.BorderRadius
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
@@ -57,7 +58,7 @@ class EndGameScene(private val rootService: RootService) : MenuScene(1920, 1080)
         posY = 1000,
         width = 300,
         height = 80,
-        text = "Back to Start Game",
+        text = "Back to Start",
         font = Font(
             size = 40,
             color = Color(0x6D5D8E),
@@ -67,17 +68,17 @@ class EndGameScene(private val rootService: RootService) : MenuScene(1920, 1080)
         ),
         alignment = Alignment.CENTER,
         isWrapText = false,
-        visual = ColorVisual.WHITE
+        visual = ColorVisual.WHITE.apply { style.borderRadius= BorderRadius(18.0) }
     )
 
 
     val closeButton = Button(
-        posX = 1800, posY = 50,
+        posX = 1850, posY = 20,
         width = 60, height = 60,
         text = "X",
-        font = Font(size = 30)
+        font = Font(size = 40)
     ).apply {
-        visual = ColorVisual.WHITE
+        visual = ColorVisual.WHITE.apply { transparency = 0.0 }
     }
 
     init {

@@ -10,10 +10,11 @@ import tools.aqua.bgw.components.uicomponents.Button
 import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.core.Alignment
 import tools.aqua.bgw.core.BoardGameScene
-import tools.aqua.bgw.core.Color
+import tools.aqua.bgw.event.WheelDirection
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
+import tools.aqua.bgw.animation.DelayAnimation
 
 /**
  * Scene to show the cards
@@ -21,6 +22,11 @@ import tools.aqua.bgw.visual.ImageVisual
 class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 1080), Refreshable {
 
     private val cardImageLoader = CardImageLoader()
+    
+    // Scroll offsets
+    private var regionScrollOffset = 0
+    private var sanctuaryScrollOffset = 0
+
 
     val backButton = Button(
         posX = 1880, posY = 0,
@@ -169,7 +175,43 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
             p5CollectedCards, p5PlayedCards, p5HandLayout, p5NameLabel,
             p6CollectedCards, p6PlayedCards, p6HandLayout, p6NameLabel
         )
+
+        // Add Scroll Listeners
+        regionCardsStack1.onMouseWheel = {
+            val game = rootService.currentGame
+            if (game != null) {
+                if (it.direction == WheelDirection.DOWN) { // Scroll Down -> Show Next
+                     if (regionScrollOffset + 5 < game.regionDrawPile.size) {
+                         regionScrollOffset++
+                         updateRegionStack()
+                     }
+                } else if (it.direction == WheelDirection.UP) { // Scroll Up -> Show Previous
+                    if (regionScrollOffset > 0) {
+                        regionScrollOffset--
+                        updateRegionStack()
+                    }
+                }
+            }
+        }
+
+        sanctuaryCards2.onMouseWheel = {
+            val game = rootService.currentGame
+            if (game != null) {
+                if (it.direction == WheelDirection.DOWN) {
+                     if (sanctuaryScrollOffset + 5 < game.sanctuaryDrawPile.size) {
+                         sanctuaryScrollOffset++
+                         updateSanctuaryStack()
+                     }
+                } else if (it.direction == WheelDirection.UP) {
+                    if (sanctuaryScrollOffset > 0) {
+                        sanctuaryScrollOffset--
+                        updateSanctuaryStack()
+                    }
+                }
+            }
+        }
     }
+
 
     override fun refreshAfterGameStart() {
         val game = rootService.currentGame
@@ -226,31 +268,45 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         }
 
         // Setup Region Draw Pile (show top 5 cards)
-        regionCardsStack1.clear()
-
-        val rPileSize = game.regionDrawPile.size
-        val rLimit = if (rPileSize < 5) rPileSize else 5
-        for (i in 0 until rLimit) {
-            val card = game.regionDrawPile[i]
-            val cardView = createCardView(card)
-            cardView.showFront() // Required to be face up
-            regionCardsStack1.add(cardView)
-        }
-
+        regionScrollOffset = 0
+        updateRegionStack()
 
         // Setup Sanctuary Draw Pile (show top 5 cards)
-        sanctuaryCards2.clear()
-        
-        val sPileSize = game.sanctuaryDrawPile.size
-        val sLimit = if (sPileSize < 5) sPileSize else 5
-        for (i in 0 until sLimit) {
-            val card = game.sanctuaryDrawPile[i]
-            val cardView = createCardView(card)
-            cardView.showFront()
-            sanctuaryCards2.add(cardView)
-        }
-
+        sanctuaryScrollOffset = 0
+        updateSanctuaryStack()
+        checkAndTriggerBotMove()
     }
+
+    private fun updateRegionStack() {
+        val game = rootService.currentGame ?: return
+        regionCardsStack1.clear()
+        
+        val pile = game.regionDrawPile
+        val limit = minOf(pile.size, regionScrollOffset + 5)
+        
+        for (i in regionScrollOffset until limit) {
+             val card = pile[i]
+             val cardView = createCardView(card)
+             cardView.showFront()
+             regionCardsStack1.add(cardView)
+        }
+    }
+
+    private fun updateSanctuaryStack() {
+        val game = rootService.currentGame ?: return
+        sanctuaryCards2.clear()
+
+        val pile = game.sanctuaryDrawPile
+        val limit = minOf(pile.size, sanctuaryScrollOffset + 5)
+
+        for (i in sanctuaryScrollOffset until limit) {
+             val card = pile[i]
+             val cardView = createCardView(card)
+             cardView.showFront()
+             sanctuaryCards2.add(cardView)
+        }
+    }
+
     
     override fun refreshAfterRegionCardPlayed(card: RegionCard, player: Player) {
         val game = rootService.currentGame
@@ -275,7 +331,7 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         handLayout.clear()
         for (handCard in player.playerHand) {
             val cardView = createCardView(handCard)
-            cardView.showFront()
+            cardView.showBack()
             handLayout.add(cardView)
         }
 
@@ -283,6 +339,7 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         val playedCardView = createSmallCardView(card)
         playedCardView.showBack()
         playedLayout.add(playedCardView)
+        checkAndTriggerBotMove()
     }
 
     override fun refreshAfterSanctuaryPlaced(card: entity.SanctuaryCard, player: Player) {
@@ -301,6 +358,7 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
                 playerCollectedLayouts[playerIndex].add(cardView)
             }
         }
+        checkAndTriggerBotMove()
     }
 
     override fun refreshAfterRegionCardDrawn(card: RegionCard, player: Player) {
@@ -318,6 +376,7 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
                  playerHandLayouts[playerIndex].add(cardView)
             }
         }
+        checkAndTriggerBotMove()
     }
 
     override fun refreshAfterSanctuaryDrawn() {
@@ -325,16 +384,8 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
         val game = rootService.currentGame
         checkNotNull(game) { "No active game found." }
 
-        sanctuaryCards2.clear()
-
-        val sPileSize = game.sanctuaryDrawPile.size
-        val sLimit = if (sPileSize < 5) sPileSize else 5
-        for (i in 0 until sLimit) {
-            val card = game.sanctuaryDrawPile[i]
-            val cardView = createCardView(card)
-            cardView.showFront()
-            sanctuaryCards2.add(cardView)
-        }
+        updateSanctuaryStack()
+        checkAndTriggerBotMove()
     }
 
     override fun refreshAfterRegionCardRevealed() {
@@ -357,22 +408,23 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
                 }
             }
         }
+
+        // Reveal all hands
+        val playerHandLayouts = listOf(
+            p1HandLayout, p2HandLayout, p3HandLayout, p4HandLayout, p5HandLayout, p6HandLayout
+        )
+        for (layout in playerHandLayouts) {
+            for (component in layout.components) {
+                    component.showFront()
+            }
+        }
     }
 
     override fun refreshAfterRoundStart() {
         val game = rootService.currentGame
         checkNotNull(game) { "No active game found." }
 
-        regionCardsStack1.clear()
-
-        val rPileSize = game.regionDrawPile.size
-        val rLimit = if (rPileSize < 5) rPileSize else 5
-        for (i in 0 until rLimit) {
-            val card = game.regionDrawPile[i]
-            val cardView = createCardView(card)
-            cardView.showFront() // Required to be face up
-            regionCardsStack1.add(cardView)
-        }
+        updateRegionStack()
     }
 
     override fun refreshAfterUndo() {
@@ -398,7 +450,8 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
     private fun createSmallSanctuaryCardView(card: entity.SanctuaryCard): CardView {
         val id = card.id
         val front = cardImageLoader.getCardImage(id)
-        val back = ImageVisual("sanctuary-back.jpg", 50, 70)
+        val isSanctuary = cardImageLoader.isSanctuary(id)
+        val back = cardImageLoader.getBackside(isSanctuary)
         return CardView(height = 70, width = 50, front = front, back = back)
     }
 
@@ -413,7 +466,21 @@ class CardsScene(private val rootService: RootService) : BoardGameScene(1920, 10
     private fun createSmallCardView(card: RegionCard): CardView {
         val id = card.explorationTime - 1
         val front = cardImageLoader.getCardImage(id)
-        val back = ImageVisual("region-back.jpg", 1139, 1139)
+        val isSanctuary = cardImageLoader.isSanctuary(id)
+        val back = cardImageLoader.getBackside(isSanctuary)
         return CardView(height = 70, width = 70, front = front, back = back)
+    }
+
+    private fun checkAndTriggerBotMove() {
+        val game = rootService.currentGame ?: return
+        val currentPlayer = game.players[game.currentPlayer]
+
+        if (currentPlayer.playerType.name.contains("BOT")) {
+            val delay = DelayAnimation(duration = 1500)
+            delay.onFinished = {
+                rootService.botService.makeBotMove()
+            }
+            playAnimation(delay)
+        }
     }
 }

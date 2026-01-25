@@ -19,7 +19,13 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
      * The main game scene displayed in the application.
      */
     private val gameScene: GameScene = GameScene(rootService).apply { seeAllCardsButton.onMouseClicked={
-        this@SopraApplication.showGameScene(cardsScene)
+        val game = rootService.currentGame
+        checkNotNull(game) { "No active game found." }
+
+        val hasLocalHuman = game.players.any { it.playerType == entity.PlayerType.HOTSEAT }
+        if (hasLocalHuman) {
+            this@SopraApplication.showGameScene(cardsScene)
+        }
     } }
     private val startGameScene: StartGameScene= StartGameScene(rootService).apply {
         networkToggle.onSelectionChanged = { isSelected ->
@@ -45,14 +51,16 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
         }
     }
     private val networkMenuScene= NetworkMenuScene(rootService).apply {
+        val originalStartGameClick = startGameButton.onMouseClicked
         startGameButton.onMouseClicked={
+            originalStartGameClick?.invoke(it)
             this@SopraApplication.hideMenuScene()
             this@SopraApplication.showGameScene(gameScene)
         }
-        exitButton.onMouseClicked={
-            exit()
+        backButton.onMouseClicked={
+            rootService.networkService.disconnect()
+            this@SopraApplication.showMenuScene(startGameScene)
         }
-
     }
 
     private val cardsScene = CardsScene(rootService).apply {
@@ -85,13 +93,15 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
         checkNotNull(game) { "No active game found." }
 
         if (game.roundCounter > 1) {
-            nextRoundScene.updateRound(game.roundCounter)
-            this.showMenuScene(nextRoundScene)
+            val hasLocalHuman = game.players.any { it.playerType == entity.PlayerType.HOTSEAT }
+            if (hasLocalHuman) {
+                nextRoundScene.updateRound(game.roundCounter)
+                this.showMenuScene(nextRoundScene)
+            }
         }
     }
 
     override fun refreshAfterGameEnd(playerList: List<entity.Player>) {
         this.showMenuScene(endGameScene)
     }
-
 }

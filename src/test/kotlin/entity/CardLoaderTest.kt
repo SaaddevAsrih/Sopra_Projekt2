@@ -3,8 +3,14 @@ package entity
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
+/**
+ * class to test if loading all cards works
+ */
 class CardLoaderTest {
 
+    /**
+     * test if all cards can be extracted
+     */
     @Test
     fun testLoadAllCardsExactContent() {
         val (regionCards, sanctuaryCards) = CardLoaderNew.loadAllCards()
