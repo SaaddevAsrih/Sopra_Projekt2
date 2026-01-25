@@ -194,7 +194,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                         val yellow = player.collectionArray[TaskRequirement.YELLOW] ?: 0
                         val green = player.collectionArray[TaskRequirement.GREEN] ?: 0
                         if (blue > 0 && red > 0 && yellow > 0 && green > 0) {
-                            count += 1
+                            count += minOf(blue, red, yellow, green)
                         }
                     }
 
@@ -254,7 +254,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                         val greenCount = player.collectionArray[TaskRequirement.GREEN] ?: 0
 
                         if (blueCount > 0 && redCount > 0 && yellowCount > 0 && greenCount > 0) {
-                            multiplier += 1
+                            multiplier += minOf(blueCount, redCount, yellowCount, greenCount)
                         }
                     }
 
