@@ -125,7 +125,8 @@ class StartGameTest {
      */
     @Test
     fun testEqualNames() {
-        val list = listOf(Player("Anna", PlayerType.HOTSEAT), Player("Bob", PlayerType.HOTSEAT))
+        val list = listOf(Player("Anna", PlayerType.HOTSEAT),
+            Player("Anna", PlayerType.HOTSEAT), Player("Bob", PlayerType.HOTSEAT))
 
         assertThrows< IllegalArgumentException> {
             gameService.startGame(playerList = list)
