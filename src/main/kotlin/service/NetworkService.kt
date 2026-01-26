@@ -317,7 +317,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     /**
      * Sends the Phase Two selection (Region + Sanctuary) to the opponent.
      */
-    fun sendPhase2Message(regionId: Int, sanctuaryId: Int?) {
+    fun sendPhase2Message(regionId: Int?, sanctuaryId: Int?) {
         check(connectionState == ConnectionState.PLAYING_PHASE_TWO)
         /*val game = rootService.currentGame
         checkNotNull(game) { "Game must be started" }*/
