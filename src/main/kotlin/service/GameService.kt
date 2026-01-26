@@ -159,9 +159,53 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 // update collectionArray
                 updateCollectionArray(player, evaluatedRegions)
 
-                // check if requirements are met
-                if (checkRequirements(region, player)) {
-                    totalScore += region.questScore
+                if (checkRequirements(region, player) && region.questScore > 0) {
+                    var count = 0
+
+                    // Count how many times requirements are fulfilled
+                    for (wonder in region.requirementsWonder) {
+                        when (wonder) {
+                            Wonder.MINERAL -> count += player.collectionArray[TaskRequirement.MINERAL] ?: 0
+                            Wonder.ANIMAL -> count += player.collectionArray[TaskRequirement.ANIMAL] ?: 0
+                            Wonder.PLANT -> count += player.collectionArray[TaskRequirement.PLANT] ?: 0
+                            Wonder.NONE -> {}
+                        }
+                    }
+
+                    for (color in region.requirementsColor) {
+                        when (color) {
+                            Color.BLUE -> count += player.collectionArray[TaskRequirement.BLUE] ?: 0
+                            Color.RED -> count += player.collectionArray[TaskRequirement.RED] ?: 0
+                            Color.YELLOW -> count += player.collectionArray[TaskRequirement.YELLOW] ?: 0
+                            Color.GREEN -> count += player.collectionArray[TaskRequirement.GREEN] ?: 0
+                            else -> {}
+                        }
+                    }
+
+                    if (region.requirementsNight) {
+                        count += player.collectionArray[TaskRequirement.NIGHT] ?: 0
+                    }
+
+                    if (region.requirementsClue) {
+                        count += player.collectionArray[TaskRequirement.CLUE] ?: 0
+                    }
+
+                    if (region.requirementsQuartet) {
+                        val blue = player.collectionArray[TaskRequirement.BLUE] ?: 0
+                        val red = player.collectionArray[TaskRequirement.RED] ?: 0
+                        val yellow = player.collectionArray[TaskRequirement.YELLOW] ?: 0
+                        val green = player.collectionArray[TaskRequirement.GREEN] ?: 0
+                        if (blue > 0 && red > 0 && yellow > 0 && green > 0) {
+                            count += minOf(blue, red, yellow, green)
+                        }
+                    }
+
+                    // If no requirements at all, just add questScore
+                    if (count == 0) {
+                        totalScore += region.questScore
+                    } else {
+                        totalScore += region.questScore * count
+                    }
                 }
                 // add region to evaluatedRegions
                 evaluatedRegions.add(region)
@@ -169,9 +213,64 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             // update collectionArray with ALL regions for sanctuary scoring
             updateCollectionArray(player, player.regionPile)
 
-            // score all sanctuaries
             for (sanctuary in player.sanctuaryPile) {
-                totalScore += sanctuary.questScore
+                if (sanctuary.questScore > 0) {
+                    var multiplier = 0
+
+                    // Count fulfilled Wonder requirements
+                    for (requiredWonder in sanctuary.requirementsWonder) {
+                        when (requiredWonder) {
+                            Wonder.MINERAL -> multiplier += player.collectionArray[TaskRequirement.MINERAL] ?: 0
+                            Wonder.ANIMAL -> multiplier += player.collectionArray[TaskRequirement.ANIMAL] ?: 0
+                            Wonder.PLANT -> multiplier += player.collectionArray[TaskRequirement.PLANT] ?: 0
+                            Wonder.NONE -> {}
+                        }
+                    }
+
+                    // Count fulfilled Color requirements
+                    for (requiredColor in sanctuary.requirementsColor) {
+                        when (requiredColor) {
+                            Color.BLUE -> multiplier += player.collectionArray[TaskRequirement.BLUE] ?: 0
+                            Color.RED -> multiplier += player.collectionArray[TaskRequirement.RED] ?: 0
+                            Color.YELLOW -> multiplier += player.collectionArray[TaskRequirement.YELLOW] ?: 0
+                            Color.GREEN -> multiplier += player.collectionArray[TaskRequirement.GREEN] ?: 0
+                            else -> {}
+                        }
+                    }
+
+                    // Count Night symbols
+                    if (sanctuary.requirementsNight) {
+                        multiplier += player.collectionArray[TaskRequirement.NIGHT] ?: 0
+                    }
+
+                    // Count Clue symbols
+                    if (sanctuary.requirementsClue) {
+                        multiplier += player.collectionArray[TaskRequirement.CLUE] ?: 0
+                    }
+
+                    // Check Quartet
+                    if (sanctuary.requirementsQuartet) {
+                        val blueCount = player.collectionArray[TaskRequirement.BLUE] ?: 0
+                        val redCount = player.collectionArray[TaskRequirement.RED] ?: 0
+                        val yellowCount = player.collectionArray[TaskRequirement.YELLOW] ?: 0
+                        val greenCount = player.collectionArray[TaskRequirement.GREEN] ?: 0
+
+                        if (blueCount > 0 && redCount > 0 && yellowCount > 0 && greenCount > 0) {
+                            multiplier += minOf(blueCount, redCount, yellowCount, greenCount)
+                        }
+                    }
+
+                    // If no requirements, give fixed points
+                    if (sanctuary.requirementsWonder.isEmpty() &&
+                        sanctuary.requirementsColor.isEmpty() &&
+                        !sanctuary.requirementsNight &&
+                        !sanctuary.requirementsClue &&
+                        !sanctuary.requirementsQuartet) {
+                        totalScore += sanctuary.questScore
+                    } else {
+                        totalScore += sanctuary.questScore * multiplier
+                    }
+                }
             }
 
             player.score = totalScore
@@ -250,10 +349,23 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     }
 
     /**
-     * Checks if the requirements of a card are met.
+     * Checks if the prerequisites and requirements of a card are met.
      */
     private fun checkRequirements(card: RegionCard, player: Player): Boolean {
-        // no requirements -> return points
+        // Check prerequisites
+        val neededMineral = card.prerequisite.count { it == Wonder.MINERAL }
+        val neededAnimal = card.prerequisite.count { it == Wonder.ANIMAL }
+        val neededPlant = card.prerequisite.count { it == Wonder.PLANT }
+
+        val hasMineral = (player.collectionArray[TaskRequirement.MINERAL] ?: 0) >= neededMineral
+        val hasAnimal = (player.collectionArray[TaskRequirement.ANIMAL] ?: 0) >= neededAnimal
+        val hasPlant = (player.collectionArray[TaskRequirement.PLANT] ?: 0) >= neededPlant
+
+        if (!hasMineral || !hasAnimal || !hasPlant) {
+            return false
+        }
+
+        //Check requirements
         if (card.requirementsWonder.isEmpty() &&
             card.requirementsColor.isEmpty() &&
             !card.requirementsNight &&
@@ -264,48 +376,80 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         }
 
         // check for Wonder-Requirements
+        var hasAtLeastOne = false
+
         for (requiredWonder in card.requirementsWonder) {
             when (requiredWonder) {
                 Wonder.MINERAL -> {
-                    if (player.collectionArray[TaskRequirement.MINERAL] == 0) return false
+                    if ((player.collectionArray[TaskRequirement.MINERAL] ?: 0) > 0) {
+                        hasAtLeastOne = true
+                    }
                 }
-
                 Wonder.ANIMAL -> {
-                    if (player.collectionArray[TaskRequirement.ANIMAL] == 0) return false
+                    if ((player.collectionArray[TaskRequirement.ANIMAL] ?: 0) > 0) {
+                        hasAtLeastOne = true
+                    }
                 }
-
                 Wonder.PLANT -> {
-                    if (player.collectionArray[TaskRequirement.PLANT] == 0) return false
+                    if ((player.collectionArray[TaskRequirement.PLANT] ?: 0) > 0) {
+                        hasAtLeastOne = true
+                    }
                 }
-
                 Wonder.NONE -> {}
             }
         }
 
         // check Color-Requirements
         for (requiredColor in card.requirementsColor) {
-            val requirement = when (requiredColor) {
-                Color.BLUE -> TaskRequirement.BLUE
-                Color.RED -> TaskRequirement.RED
-                Color.YELLOW -> TaskRequirement.YELLOW
-                Color.GREEN -> TaskRequirement.GREEN
-                else -> continue
+            when (requiredColor) {
+                Color.BLUE -> {
+                    if ((player.collectionArray[TaskRequirement.BLUE] ?: 0) > 0) {
+                        hasAtLeastOne = true
+                    }
+                }
+                Color.RED -> {
+                    if ((player.collectionArray[TaskRequirement.RED] ?: 0) > 0) {
+                        hasAtLeastOne = true
+                    }
+                }
+                Color.YELLOW -> {
+                    if ((player.collectionArray[TaskRequirement.YELLOW] ?: 0) > 0) {
+                        hasAtLeastOne = true
+                    }
+                }
+                Color.GREEN -> {
+                    if ((player.collectionArray[TaskRequirement.GREEN] ?: 0) > 0) {
+                        hasAtLeastOne = true
+                    }
+                }
+                else -> {}
             }
-            if (player.collectionArray[requirement] == 0) return false
         }
 
-        if (card.requirementsNight && player.collectionArray[TaskRequirement.NIGHT] == 0) return false
-        if (card.requirementsClue && player.collectionArray[TaskRequirement.CLUE] == 0) return false
+        if (card.requirementsNight) {
+            if ((player.collectionArray[TaskRequirement.NIGHT] ?: 0) > 0) {
+                hasAtLeastOne = true
+            }
+        }
+
+        if (card.requirementsClue) {
+            if ((player.collectionArray[TaskRequirement.CLUE] ?: 0) > 0) {
+                hasAtLeastOne = true
+            }
+        }
 
         // check Quartet-Requirement
         if (card.requirementsQuartet) {
-            val blueCount = player.collectionArray[TaskRequirement.BLUE]
-            val redCount = player.collectionArray[TaskRequirement.RED]
-            val yellowCount = player.collectionArray[TaskRequirement.YELLOW]
-            val greenCount = player.collectionArray[TaskRequirement.GREEN]
-            if (blueCount == 0 || redCount == 0 || yellowCount == 0 || greenCount == 0) return false
+            val blueCount = player.collectionArray[TaskRequirement.BLUE] ?: 0
+            val redCount = player.collectionArray[TaskRequirement.RED] ?: 0
+            val yellowCount = player.collectionArray[TaskRequirement.YELLOW] ?: 0
+            val greenCount = player.collectionArray[TaskRequirement.GREEN] ?: 0
+
+            if (blueCount > 0 && redCount > 0 && yellowCount > 0 && greenCount > 0) {
+                hasAtLeastOne = true
+            }
         }
-        return true
+        return hasAtLeastOne
     }
 
     /**

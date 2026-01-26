@@ -343,6 +343,11 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val game = rootService.currentGame
         checkNotNull(game) { "Game must be started" }
 
+        // Gegner bestimmen und aktiven Spieler setzen
+        val opponentIndex = game.players.indexOfFirst { it.playerType == PlayerType.ONLINE }
+        require(opponentIndex != -1) { "No opponent player found" }
+        game.currentPlayer = opponentIndex
+
         // Find the card from the message ID
         val cardId = message.selectedCard
         require(cardId in allRegions.indices) { "Invalid region card ID" }

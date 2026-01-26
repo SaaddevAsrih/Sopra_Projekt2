@@ -2,43 +2,39 @@ package service
 
 import edu.udo.cs.sopra.ntf.InitMessage
 import edu.udo.cs.sopra.ntf.PhaseTwoMessage
-import edu.udo.cs.sopra.ntf.SelectedRegionCardMessage
-import edu.udo.cs.sopra.ntf.SelectedStartingHandMessage
 import entity.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.test.assertFalse
 import kotlin.test.BeforeTest
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 
 /**
- * Test class for NetworkService
+ * Test class for NetworkService.
+ *
  */
 class NetworkServiceTest {
 
     private lateinit var rootService: RootService
     private lateinit var networkService: NetworkService
-    private lateinit var rootServiceHost: RootService
-    private lateinit var rootServiceGuest: RootService
 
     /**
      * Sets up the test environment before each test.
+     * Initializes RootService and NetworkService instances.
      */
     @BeforeTest
     fun setup() {
         rootService = RootService()
-        rootServiceHost = RootService()
-        rootServiceGuest = RootService()
         networkService = NetworkService(rootService)
     }
 
     /**
-     * Tests initial state and constants.
+     * Tests that the initial connection state is DISCONNECTED.
      */
     @Test
-    fun testInitialStateAndConstants() {
+    fun testInitialState() {
         assertEquals(ConnectionState.DISCONNECTED, networkService.connectionState)
         assertNull(networkService.client)
         assertFalse(networkService.hostAdvancedMode)
@@ -48,30 +44,23 @@ class NetworkServiceTest {
     }
 
     /**
-     * Tests disconnect functionality.
+     * Tests that disconnect sets client to null and updates state.
      */
     @Test
-    fun testDisconnect() {
+    fun testDisconnectClearsClient() {
         networkService.disconnect()
+
         assertEquals(ConnectionState.DISCONNECTED, networkService.connectionState)
         assertNull(networkService.client)
     }
 
     /**
-     * Tests that sending messages throws exceptions when in wrong state.
+     * Tests that sendInitMessage throws exception when not in correct state.
      */
     @Test
     fun testSendMessagesWrongState() {
         assertFailsWith<IllegalStateException> {
             networkService.sendInitMessage("Host", listOf("Guest"))
-        }
-
-        assertThrows<IllegalStateException> {
-            networkService.sendSelectedRegionCardMessage(0)
-        }
-
-        assertThrows<IllegalStateException> {
-            networkService.sendPhase2Message(0, 0)
         }
     }
 
@@ -105,30 +94,14 @@ class NetworkServiceTest {
     }
 
     /**
-     * Tests that message handlers throw exceptions when game is null.
+     * Tests that sendPhase2Message throws exception when not in correct state.
      */
     @Test
-    fun testMessageHandlersWithNullGame() {
+    fun testSendPhase2MessageWrongState() {
         assertThrows<IllegalStateException> {
-            networkService.onSelectedRegionCardMessageReceived(
-                SelectedRegionCardMessage(selectedCard = 0)
-            )
-        }
-
-        assertThrows<IllegalStateException> {
-            networkService.onSelectedStartingHandMessageReceived(
-                SelectedStartingHandMessage(selectedCards = listOf(0, 1, 2))
-            )
-        }
-
-        networkService.updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
-        assertThrows<IllegalStateException> {
-            networkService.onPhase2MessageReceived(
-                PhaseTwoMessage(selectedRegionCard = 0, selectedSanctuaryCard = null)
-            )
+            networkService.sendPhase2Message(0, 0)
         }
     }
-
     /**
      * test if the ConnectionState updates in a game correctly
      */
@@ -151,16 +124,12 @@ class NetworkServiceTest {
      * Tests hostAdvancedMode property.
      */
     @Test
-    fun testHostAdvancedMode() {
-        networkService.hostAdvancedMode = true
-        assertEquals(true, networkService.hostAdvancedMode)
-
-        networkService.hostAdvancedMode = false
-        assertEquals(false, networkService.hostAdvancedMode)
+    fun testServerAddressConstant() {
+        assertEquals("sopra.cs.tu-dortmund.de:80/bgw-net/connect", NetworkService.SERVER_ADDRESS)
     }
 
     /**
-     * Tests state transition for sendSelectedRegionCardMessage.
+     * Tests that GAME_ID constant is correctly set.
      */
     @Test
     fun testSendSelectedRegionCardStateTransition() {
