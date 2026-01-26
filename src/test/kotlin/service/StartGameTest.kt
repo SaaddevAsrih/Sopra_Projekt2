@@ -104,4 +104,32 @@ class StartGameTest {
         assertEquals(5, game.players[0].playerHand.size)
         assertEquals(3, game.regionChoice.size)
     }
+
+    /**
+     * test if starting does not work if another game is already started
+     */
+    @Test
+    fun testCurrentGame() {
+        val list = listOf(Player("Anna", PlayerType.HOTSEAT),
+            Player("Anna", PlayerType.HOTSEAT), Player("Bob", PlayerType.HOTSEAT))
+        gameService.startGame(playerList = list)
+        checkNotNull(rootService.currentGame)
+
+        assertThrows<IllegalStateException> {
+            gameService.startGame(playerList = list)
+        }
+    }
+
+    /**
+     * test if staring a game fails when two persons have the same name
+     */
+    @Test
+    fun testEqualNames() {
+        val list = listOf(Player("Anna", PlayerType.HOTSEAT),
+            Player("Anna", PlayerType.HOTSEAT), Player("Bob", PlayerType.HOTSEAT))
+
+        assertThrows< IllegalArgumentException> {
+            gameService.startGame(playerList = list)
+        }
+    }
 }
