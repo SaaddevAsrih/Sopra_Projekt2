@@ -1,15 +1,10 @@
 package service
 
-import edu.udo.cs.sopra.ntf.InitMessage
-import edu.udo.cs.sopra.ntf.PhaseTwoMessage
+import edu.udo.cs.sopra.ntf.*
 import entity.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
-import kotlin.test.BeforeTest
-import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
+import kotlin.test.*
 
 /**
  * Test class for NetworkService.
@@ -112,7 +107,7 @@ class NetworkServiceTest {
             Player("Bob", PlayerType.ONLINE)
         )
 
-        rootService.gameService.startGame(players, false, false, false)
+        rootService.gameService.startGame(players, hotSeat = false, advancedMode = false, randomOrder = false)
 
         networkService.updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
         networkService.sendSelectedRegionCardMessage(0)
@@ -129,7 +124,7 @@ class NetworkServiceTest {
     }
 
     /**
-     * Tests that GAME_ID constant is correctly set.
+     * Tests that [NetworkService.sendSelectedRegionCardMessage] updates state correctly.
      */
     @Test
     fun testSendSelectedRegionCardStateTransition() {
@@ -157,7 +152,7 @@ class NetworkServiceTest {
     }
 
     /**
-     * test, if sending a Phase 2 message works without a client
+     * Tests that [NetworkService.sendPhase2Message] does not crash when client is null.
      */
     @Test
     fun testSendPhase2MessageNoClient() {
@@ -173,4 +168,100 @@ class NetworkServiceTest {
         // sollte nicht crashen
         networkService.sendPhase2Message(0, null)
     }
+
+    /**
+     * Tests that a received SelectedRegionCardMessage updates the game state correctly.
+     */
+
+    @Test
+    fun testOnSelectedRegionCardMessageReceived() {
+        val players = listOf(
+            Player("Anna", PlayerType.HOTSEAT),
+            Player("Bob", PlayerType.ONLINE)
+        )
+        // Set up game
+        rootService.gameService.startGame(players, hotSeat = false, advancedMode = false, randomOrder = false)
+        networkService.updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+
+        val game = checkNotNull(rootService.currentGame) { "Game must be started" }
+
+        val bob = game.players[1]
+
+        val bobHandCard = bob.playerHand[0]
+        val cardId = networkService.allRegions.indexOf(bobHandCard)
+
+        networkService.onSelectedRegionCardMessageReceived(SelectedRegionCardMessage(cardId))
+
+        // 1. Bob should have played the card
+        assertTrue(bob.playedRegionCard, "Bob sent message, so he should have played the card")
+        assertEquals(bobHandCard, bob.regionPile.last(), "The card should be in Bob's region pile")
+        assertFalse(bob.playerHand.contains(bobHandCard), "The card should no longer be in Bob's hand")
+
+        // 2. Connection State should update
+        assertEquals(ConnectionState.PLAYING_SELECT_REGION_CARD, networkService.connectionState)
+    }
+
+    /**
+     * Tests that [NetworkService.onSelectedStartingHandMessageReceived] updates the opponent's hand.
+     */
+    @Test
+    fun testOnSelectedStartingHandMessageReceived() {
+         val players = listOf(
+            Player("Anna", PlayerType.HOTSEAT),
+            Player("Bob", PlayerType.ONLINE)
+        )
+        rootService.gameService.startGame(players, hotSeat = false, advancedMode = false, randomOrder = false)
+        networkService.updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+        
+        // Pick 3 arbitrary indices
+        val selectedIndices = listOf(0, 1, 2)
+        
+        networkService.onSelectedStartingHandMessageReceived(SelectedStartingHandMessage(selectedIndices))
+        
+        val game = checkNotNull(rootService.currentGame) { "Game must be started" }
+        val bob = game.players[1]
+        
+
+        assertEquals(3, bob.playerHand.size)
+        assertEquals(networkService.allRegions[0], bob.playerHand[0])
+        assertEquals(networkService.allRegions[1], bob.playerHand[1])
+        assertEquals(networkService.allRegions[2], bob.playerHand[2])
+    }
+
+    /**
+     * Tests that [NetworkService.onPhase2MessageReceived] updates game state.
+     */
+    @Test
+    fun testOnPhase2MessageReceived() {
+        val players = listOf(
+            Player("Anna", PlayerType.HOTSEAT),
+            Player("Bob", PlayerType.ONLINE)
+        )
+        // Start game (Round 1)
+        rootService.gameService.startGame(players, hotSeat = false, advancedMode = false, randomOrder = false)
+        networkService.updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+        
+        val game = checkNotNull(rootService.currentGame) { "Game must be started" }
+
+        val bobIndex = 1
+        game.currentPlayer = bobIndex
+
+        // Pick a region from table
+        val regionInTable = game.regionChoice[0]
+        val regionId = networkService.allRegions.indexOf(regionInTable)
+
+        networkService.onPhase2MessageReceived(PhaseTwoMessage(selectedRegionCard = regionId,
+            selectedSanctuaryCard = null))
+
+        val bob = game.players[bobIndex]
+        assertTrue(bob.playerHand.contains(regionInTable), "Bob should have the chosen card in hand")
+        assertFalse(game.regionChoice.contains(regionInTable), "Table should not have the chosen card")
+
+        // Verify Round Counter increased (since Bob was last in playOrder [0, 1], and he finished turn)
+        assertEquals(2, game.roundCounter, "Round should increment after last player finishes turn")
+        
+        // Check: New round start Anna (0) is current player -> SELECT_REGION_CARD
+        assertEquals(ConnectionState.PLAYING_SELECT_REGION_CARD, networkService.connectionState)
+    }
+
 }

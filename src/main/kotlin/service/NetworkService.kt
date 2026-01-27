@@ -12,8 +12,8 @@ import entity.*
 class NetworkService(private val rootService: RootService) : AbstractRefreshingService() {
 
     // Load cards once to have a shared reference for IDs (index in list)
-    private val allRegions: List<RegionCard>
-    private val allSanctuaries: List<SanctuaryCard>
+    val allRegions: List<RegionCard>
+    val allSanctuaries: List<SanctuaryCard>
 
     // State tracking for synchronization
     private var opponentSelectedRegion: Boolean = false
