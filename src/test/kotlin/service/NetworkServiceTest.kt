@@ -10,7 +10,6 @@ import kotlin.test.assertNull
 import kotlin.test.BeforeTest
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 
 /**
  * Test class for NetworkService.
@@ -176,28 +175,26 @@ class NetworkServiceTest {
     }
 
     /**
-     * test if hosting a game works
+     * test if hosting a game does not work without a connection
      */
     @Test
-    fun testHostGame() {
+    fun testHostGameFail() {
         networkService.connectionState = ConnectionState.DISCONNECTED
-
-        networkService.hostGame(secret = "secret", name = "Anna", sessionID = null)
-
-        assertEquals(ConnectionState.WAITING_FOR_HOST_CONFIRMATION, networkService.connectionState)
-        assertNotNull(networkService.client)
+        // korrekte Durchführung könnte nur mit einer echter Connection getestet werden
+        assertThrows<IllegalStateException> {
+            networkService.hostGame(secret = "secret", name = "Anna", sessionID = null)
+        }
     }
 
     /**
-     * test if joining a game works
+     * test if joining a game does not work without a connection
      */
     @Test
-    fun testJoinGame() {
+    fun testJoinGameFail() {
         networkService.connectionState = ConnectionState.DISCONNECTED
-
-        networkService.joinGame(secret = "secret", name = "Bob", sessionID = "SESSION123")
-
-        assertEquals(ConnectionState.WAITING_FOR_JOIN_CONFIRMATION, networkService.connectionState)
-        assertNotNull(networkService.client)
+        // korrekte Durchführung könnte nur mit einer echter Connection getestet werden
+        assertThrows<IllegalStateException> {
+            networkService.joinGame(secret = "secret", name = "Bob", sessionID = "SESSION123")
+        }
     }
 }
