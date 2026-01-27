@@ -84,8 +84,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
              if (currentGame.roundCounter == 8) {
                  // Round 8: No Region Draft. Send message immediately.
                  // We send a valid dummy region ID (e.g. 0) because receive side ignores it in Round 8.
-                 val dummyRegionId = if(currentGame.regionChoice.isNotEmpty()) currentGame.regionChoice[0].id else 0
-                 rootService.networkService.sendPhase2Message(dummyRegionId, cardToPlay.id)
+                 rootService.networkService.sendPhase2Message(null, cardToPlay.id)
                  pendingSanctuaryId = null
              } else {
                  // We chose a sanctuary, now we wait for the region choice.
@@ -235,8 +234,7 @@ class PlayerActionService(private val rootService: RootService): AbstractRefresh
 
                 // Round 8, No Sanctuary earned, No Draft. Turn is over.
                 println("Round 8 with no sanctuary earned")
-                val dummyRegionId = if (currentGame.regionChoice.isNotEmpty()) currentGame.regionChoice[0].id else 0
-                rootService.networkService.sendPhase2Message(dummyRegionId, null)
+                rootService.networkService.sendPhase2Message(null, null)
 
                 // Advance game state locally since we are auto-passing
                 val currentOrderIdx = currentGame.playOrder.indexOf(currentGame.currentPlayer)

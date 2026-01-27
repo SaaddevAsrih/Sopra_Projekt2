@@ -110,8 +110,7 @@ class StartGameTest {
      */
     @Test
     fun testCurrentGame() {
-        val list = listOf(Player("Anna", PlayerType.HOTSEAT),
-            Player("Anna", PlayerType.HOTSEAT), Player("Bob", PlayerType.HOTSEAT))
+        val list = listOf(Player("Anna", PlayerType.HOTSEAT), Player("Bob", PlayerType.HOTSEAT))
         gameService.startGame(playerList = list)
         checkNotNull(rootService.currentGame)
 
