@@ -40,7 +40,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * current state of the connection in a network game.
      */
     var connectionState: ConnectionState = ConnectionState.DISCONNECTED
-        private set
 
     /**
      * Connects to server and creates a new game session.
