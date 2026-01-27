@@ -10,6 +10,8 @@ import kotlin.test.assertNull
 import kotlin.test.BeforeTest
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 /**
  * Test class for NetworkService.
@@ -196,5 +198,229 @@ class NetworkServiceTest {
         assertThrows<IllegalStateException> {
             networkService.joinGame(secret = "secret", name = "Bob", sessionID = "SESSION123")
         }
+    }
+
+    /**
+     * Tests that disconnect works even when client is connected.
+     */
+    @Test
+    fun testDisconnectWithActiveClient() {
+        networkService.updateConnectionState(ConnectionState.CONNECTED)
+
+        networkService.disconnect()
+
+        assertEquals(ConnectionState.DISCONNECTED, networkService.connectionState)
+        assertNull(networkService.client)
+    }
+    /**
+     * Tests that disconnect can be called multiple times safely.
+     */
+    @Test
+    fun testMultipleDisconnects() {
+        networkService.disconnect()
+        networkService.disconnect()
+        networkService.disconnect()
+
+        assertEquals(ConnectionState.DISCONNECTED, networkService.connectionState)
+        assertNull(networkService.client)
+    }
+    /**
+     * Tests sendInitMessage throws when not in WAITING_FOR_GUEST state.
+     */
+    @Test
+    fun testSendInitMessageWrongState() {
+        assertThrows<IllegalStateException> {
+            networkService.sendInitMessage("Host", listOf("Guest"))
+        }
+    }
+    /**
+     * Tests sendInitMessage with empty guest list fails at startGame.
+     */
+    @Test
+    fun testSendInitMessageEmptyGuestList() {
+        networkService.updateConnectionState(ConnectionState.WAITING_FOR_GUEST)
+
+        assertThrows<Exception> {
+            networkService.sendInitMessage("Host", emptyList())
+        }
+    }
+
+    /**
+     * Tests sendInitMessage with single guest completes without error.
+     */
+    @Test
+    fun testSendInitMessageSingleGuest() {
+        networkService.updateConnectionState(ConnectionState.WAITING_FOR_GUEST)
+
+        networkService.sendInitMessage("HostPlayer", listOf("GuestPlayer"))
+
+        assertNotNull(rootService.currentGame)
+    }
+
+
+    /**
+    * Tests sendInitMessage with multiple guests completes without error.
+    */
+    @Test
+    fun testSendInitMessageMultipleGuests() {
+        networkService.updateConnectionState(ConnectionState.WAITING_FOR_GUEST)
+
+        networkService.sendInitMessage("Host", listOf("Guest1", "Guest2"))
+
+        assertNotNull(rootService.currentGame)
+        assertEquals(3, rootService.currentGame?.players?.size) // Host + 2 Guests
+    }
+
+    /**
+     * Tests sendInitMessage respects hostAdvancedMode setting.
+     */
+    @Test
+    fun testSendInitMessageWithAdvancedMode() {
+        networkService.updateConnectionState(ConnectionState.WAITING_FOR_GUEST)
+        networkService.hostAdvancedMode = true
+
+        assertTrue(networkService.hostAdvancedMode)
+
+        networkService.sendInitMessage("Host", listOf("Guest"))
+
+        assertNotNull(rootService.currentGame)
+        assertTrue(rootService.currentGame!!.advancedMode)
+        assertEquals(ConnectionState.SELECT_ADVANCED_MODE_CARDS, networkService.connectionState)
+    }
+
+    /**
+     * Tests sendInitMessage without advanced mode.
+     */
+    @Test
+    fun testSendInitMessageWithoutAdvancedMode() {
+        networkService.updateConnectionState(ConnectionState.WAITING_FOR_GUEST)
+        networkService.hostAdvancedMode = false
+
+        assertFalse(networkService.hostAdvancedMode)
+        networkService.sendInitMessage("Host", listOf("Guest"))
+
+        assertNotNull(rootService.currentGame)
+        assertFalse(rootService.currentGame!!.advancedMode)
+
+        assertTrue(
+            networkService.connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD ||
+                    networkService.connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT
+        )
+    }
+
+    /**
+     * Tests sendInitMessage with random order enabled.
+     */
+    @Test
+    fun testSendInitMessageWithRandomOrder() {
+        networkService.updateConnectionState(ConnectionState.WAITING_FOR_GUEST)
+        networkService.hostRandomOrder = true
+
+        assertTrue(networkService.hostRandomOrder)
+
+        networkService.sendInitMessage("Host", listOf("Guest"))
+
+        assertNotNull(rootService.currentGame)
+        assertTrue(rootService.currentGame!!.randomOrder)
+    }
+
+    /**
+     * Tests sendInitMessage without random order.
+     */
+    @Test
+    fun testSendInitMessageWithoutRandomOrder() {
+        networkService.updateConnectionState(ConnectionState.WAITING_FOR_GUEST)
+        networkService.hostRandomOrder = false
+
+        assertFalse(networkService.hostRandomOrder)
+
+        networkService.sendInitMessage("Host", listOf("Guest"))
+
+        assertNotNull(rootService.currentGame)
+        assertFalse(rootService.currentGame!!.randomOrder)
+    }
+
+    /**
+     * Tests onInitReceived creates game with correct players.
+     */
+    @Test
+    fun testOnInitReceivedCreatesPlayers() {
+        networkService.updateConnectionState(ConnectionState.WAITING_FOR_INIT)
+
+        val message = InitMessage(
+            players = listOf(
+                "Host" to listOf(0, 1, 2),
+                "Guest" to listOf(3, 4, 5)
+            ),
+            drawStack = listOf(6, 7, 8, 9, 10),
+            sanctuaryStack = listOf(68, 69, 70),
+            isAdvanced = false
+        )
+
+        networkService.onInitReceived(message, "Guest")
+
+        val game = rootService.currentGame
+        assertNotNull(game)
+        assertEquals(2, game.players.size)
+
+        assertEquals("Host", game.players[0].name)
+        assertEquals(PlayerType.ONLINE, game.players[0].playerType)
+
+        assertEquals("Guest", game.players[1].name)
+        assertEquals(PlayerType.HOTSEAT, game.players[1].playerType)
+    }
+
+    /**
+     * Tests onInitReceived sets up game with advanced mode.
+     */
+    @Test
+    fun testOnInitReceivedWithAdvancedMode() {
+        networkService.updateConnectionState(ConnectionState.WAITING_FOR_INIT)
+
+        val message = InitMessage(
+            players = listOf(
+                "Player1" to listOf(0, 1, 2),
+                "Player2" to listOf(3, 4, 5)
+            ),
+            drawStack = listOf(6, 7, 8),
+            sanctuaryStack = listOf(68, 69, 70),
+            isAdvanced = true  // Advanced mode!
+        )
+
+        networkService.onInitReceived(message, "Player2")
+
+        val game = rootService.currentGame
+        assertNotNull(game)
+        assertTrue(game.advancedMode)
+        assertEquals(ConnectionState.SELECT_ADVANCED_MODE_CARDS, networkService.connectionState)
+    }
+
+    /**
+     * Tests onInitReceived sets up game without advanced mode.
+     */
+    @Test
+    fun testOnInitReceivedWithoutAdvancedMode() {
+        networkService.updateConnectionState(ConnectionState.WAITING_FOR_INIT)
+
+        val message = InitMessage(
+            players = listOf(
+                "Player1" to listOf(0, 1, 2),
+                "Player2" to listOf(3, 4, 5)
+            ),
+            drawStack = listOf(6, 7, 8),
+            sanctuaryStack = listOf(68, 69, 70),
+            isAdvanced = false  // No advanced mode
+        )
+
+        networkService.onInitReceived(message, "Player1")
+
+        val game = rootService.currentGame
+        assertNotNull(game)
+        assertFalse(game.advancedMode)
+
+        assertTrue(
+            networkService.connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD ||
+                    networkService.connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT
+        )
     }
 }
