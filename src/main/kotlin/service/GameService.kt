@@ -521,6 +521,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             player.playedRegionCard = false
         }
 
+        game.regionChoice.clear()
         refillRegionTable()
 
         game.currentPlayer = game.playOrder[0]
