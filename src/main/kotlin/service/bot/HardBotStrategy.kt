@@ -131,7 +131,19 @@ object HardBotStrategy : BotStrategy {
             }
 
             // weight for fulfilling the prerequisites and requirements for cards from region pile
-            currentScore += pointsForOldTasks(game, card)
+            currentScore += pointsForOldTasks(card, currentPlayer)
+
+
+            val currentPlayOrder = game.playOrder
+            val currentPlayerId = game.currentPlayer
+            val currentIndexInPlayOrder = currentPlayOrder.indexOf(currentPlayerId)
+            val nextIndexInPlayOrder = (currentIndexInPlayOrder + 1) % currentPlayOrder.size
+
+            // weight for how good the card is for the next player
+            if(nextIndexInPlayOrder != 0){
+                val nextPlayer = game.players[nextIndexInPlayOrder]
+                currentScore += 0.2 * pointsForOldTasks(card, nextPlayer)
+            }
 
 
             val secureCollection = countCollectionOnlySanctuaries(currentPlayer)
@@ -218,7 +230,8 @@ object HardBotStrategy : BotStrategy {
             }
 
             // weight for fulfilling the prerequisites and requirements for cards from region pile
-            currentScore += pointsForOldTasks(game, card)
+            val currentPlayer = game.players[game.currentPlayer]
+            currentScore += pointsForOldTasks(card, currentPlayer)
 
             val secureCollection = countCollectionOnlySanctuaries(player)
             val handSymbols = countSymbolsInHand(hand)
@@ -253,8 +266,7 @@ object HardBotStrategy : BotStrategy {
         return bestCardIndex
     }
 
-    private fun pointsForOldTasks(game: Game, card : RegionCard) : Double {
-        val player = game.players[game.currentPlayer]
+    private fun pointsForOldTasks(card : RegionCard, player : Player) : Double {
         var currentScore = 0.0
 
         val newSymbols = getSymbolsFromCard(card)
