@@ -11,6 +11,7 @@ import kotlin.test.assertNull
 import kotlin.test.BeforeTest
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 
 /**
  * Test class for NetworkService.
@@ -223,5 +224,29 @@ class NetworkServiceTest {
         assertThrows<IllegalStateException> {
             networkService.onInitReceived(message, "Anna")
         }
+    /**
+     * test if hosting a game works
+     */
+    @Test
+    fun testHostGame() {
+        networkService.connectionState = ConnectionState.DISCONNECTED
+
+        networkService.hostGame(secret = "secret", name = "Anna", sessionID = null)
+
+        assertEquals(ConnectionState.WAITING_FOR_HOST_CONFIRMATION, networkService.connectionState)
+        assertNotNull(networkService.client)
+    }
+
+    /**
+     * test if joining a game works
+     */
+    @Test
+    fun testJoinGame() {
+        networkService.connectionState = ConnectionState.DISCONNECTED
+
+        networkService.joinGame(secret = "secret", name = "Bob", sessionID = "SESSION123")
+
+        assertEquals(ConnectionState.WAITING_FOR_JOIN_CONFIRMATION, networkService.connectionState)
+        assertNotNull(networkService.client)
     }
 }
