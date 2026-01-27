@@ -426,7 +426,9 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
                     rootService.playerActionService.chooseSanctuary(index)
                 }
             }
-            cardView.removeFromParent()
+            if (cardView.parent!=null){
+                cardView.removeFromParent()
+            }
             sanctuaryChoice.add(cardView)
         }
         updateInstructionLabel(player)
