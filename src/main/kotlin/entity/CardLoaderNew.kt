@@ -18,7 +18,7 @@ object CardLoaderNew {
      * @throws IllegalStateException if resource file is wrong
      */
     fun loadAllCards(): Pair<List<RegionCard>, List<SanctuaryCard>> {
-        val jsonString = this::class.java.getResource("/faraway_cards.json")?.readText()
+        val jsonString = this::class.java.getResource("/faraway_cards_v2.json")?.readText()
             ?: error("resource not found")
 
         val cardDtos: List<CardDtoNew> = Json.Default.decodeFromString(jsonString)

@@ -40,7 +40,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * current state of the connection in a network game.
      */
     var connectionState: ConnectionState = ConnectionState.DISCONNECTED
-        private set
 
     /**
      * Connects to server and creates a new game session.
@@ -317,7 +316,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     /**
      * Sends the Phase Two selection (Region + Sanctuary) to the opponent.
      */
-    fun sendPhase2Message(regionId: Int, sanctuaryId: Int?) {
+    fun sendPhase2Message(regionId: Int?, sanctuaryId: Int?) {
         check(connectionState == ConnectionState.PLAYING_PHASE_TWO)
         /*val game = rootService.currentGame
         checkNotNull(game) { "Game must be started" }*/
@@ -427,7 +426,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         if (game.roundCounter != 8) {
             val regionId = message.selectedRegionCard
             require(regionId in allRegions.indices) { "Invalid region card ID" }
-            val regionCard = allRegions[regionId]
+            val regionCard = allRegions[regionId!!]
 
             // Check if card is on the table
             require(regionCard in game.regionChoice) { "Selected region card not found on table" }
