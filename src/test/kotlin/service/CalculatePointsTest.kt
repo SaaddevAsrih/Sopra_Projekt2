@@ -343,4 +343,378 @@ class CalculatePointsTest {
 
             assertEquals(10, player.score, "Player should have 10 points (quartet complete)")
         }
+    /**
+     * Tests that prerequisites must be met before scoring region.
+     */
+    @Test
+    fun `calculatePoints should not score region when prerequisites not met`() {
+        val player = Player("TestPlayer", PlayerType.HOTSEAT)
+
+        // Region requires MINERAL prerequisite but player has none
+        val region = RegionCard(
+            night = false,
+            questScore = 15,
+            clue = false,
+            color = Color.BLUE,
+            wonder = Wonder.NONE,
+            requirementsNight = false,
+            requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(),
+            requirementsColor = emptyList(),
+            explorationTime = 10,
+            prerequisite = listOf(Wonder.MINERAL)
+        )
+
+        player.regionPile.add(region)
+
+        val game = Game(
+            players = listOf(player),
+            hotSeat = true,
+            advancedMode = false,
+            randomOrder = false
+        )
+        game.roundCounter = 8
+        player.chosenSanctuary = true
+
+        rootService.currentGame = game
+
+        gameService.calculatePoints()
+
+        assertEquals(0, player.score, "Player should have 0 points (prerequisite not met)")
     }
+
+    /**
+     * Tests scoring with multiple prerequisites (2 ANIMAL + 1 PLANT).
+     */
+    @Test
+    fun `calculatePoints should handle multiple prerequisites correctly`() {
+        val player = Player("TestPlayer", PlayerType.HOTSEAT)
+
+        // Provide 2 ANIMAL and 1 PLANT
+        val region1 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.BLUE, wonder = Wonder.ANIMAL,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 5, prerequisite = emptyList()
+        )
+
+        val region2 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.RED, wonder = Wonder.ANIMAL,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 6, prerequisite = emptyList()
+        )
+
+        val region3 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.GREEN, wonder = Wonder.PLANT,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 7, prerequisite = emptyList()
+        )
+
+        // Requires 2 ANIMAL and 1 PLANT
+        val region4 = RegionCard(
+            night = false, questScore = 20, clue = false,
+            color = Color.YELLOW, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 10,
+            prerequisite = listOf(Wonder.ANIMAL, Wonder.ANIMAL, Wonder.PLANT)
+        )
+
+        player.regionPile.add(region4)
+        player.regionPile.add(region3)
+        player.regionPile.add(region2)
+        player.regionPile.add(region1)
+
+        val game = Game(
+            players = listOf(player),
+            hotSeat = true,
+            advancedMode = false,
+            randomOrder = false
+        )
+        game.roundCounter = 8
+        player.chosenSanctuary = true
+
+        rootService.currentGame = game
+
+        gameService.calculatePoints()
+
+        assertEquals(20, player.score, "Player should have 20 points (all prerequisites met)")
+    }
+
+    /**
+     * Tests color requirement with multiplication (2 RED + 3 YELLOW).
+     */
+    @Test
+    fun `calculatePoints should multiply points by number of color cards`() {
+        val player = Player("TestPlayer", PlayerType.HOTSEAT)
+
+        // Provide 2 RED and 3 YELLOW
+        val red1 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.RED, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 1, prerequisite = emptyList()
+        )
+
+        val red2 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.RED, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 2, prerequisite = emptyList()
+        )
+
+        val yellow1 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.YELLOW, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 3, prerequisite = emptyList()
+        )
+
+        val yellow2 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.YELLOW, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 4, prerequisite = emptyList()
+        )
+
+        val yellow3 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.YELLOW, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 5, prerequisite = emptyList()
+        )
+
+        // Requires RED OR YELLOW, gives 2 points each
+        val scoringRegion = RegionCard(
+            night = false, questScore = 2, clue = false,
+            color = Color.GREEN, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(),
+            requirementsColor = listOf(Color.RED, Color.YELLOW),
+            explorationTime = 10, prerequisite = emptyList()
+        )
+
+        player.regionPile.add(scoringRegion)
+        player.regionPile.add(yellow3)
+        player.regionPile.add(yellow2)
+        player.regionPile.add(yellow1)
+        player.regionPile.add(red2)
+        player.regionPile.add(red1)
+
+        val game = Game(
+            players = listOf(player),
+            hotSeat = true,
+            advancedMode = false,
+            randomOrder = false
+        )
+        game.roundCounter = 8
+        player.chosenSanctuary = true
+
+        rootService.currentGame = game
+
+        gameService.calculatePoints()
+
+        assertEquals(10, player.score, "Player should have 10 points (2+3=5 colors × 2)")
+    }
+
+    /**
+     * Tests Night requirement scoring with multiplication.
+     */
+    @Test
+    fun `calculatePoints should score Night requirement correctly`() {
+        val player = Player("TestPlayer", PlayerType.HOTSEAT)
+
+        // Provide 2 Night symbols
+        val region1 = RegionCard(
+            night = true, questScore = 0, clue = false,
+            color = Color.BLUE, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 5, prerequisite = emptyList()
+        )
+
+        val region2 = RegionCard(
+            night = true, questScore = 0, clue = false,
+            color = Color.RED, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 6, prerequisite = emptyList()
+        )
+
+        // Requires Night, gives 4 points per Night
+        val scoringRegion = RegionCard(
+            night = false, questScore = 4, clue = false,
+            color = Color.GREEN, wonder = Wonder.NONE,
+            requirementsNight = true, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 10, prerequisite = emptyList()
+        )
+
+        player.regionPile.add(scoringRegion)
+        player.regionPile.add(region2)
+        player.regionPile.add(region1)
+
+        val game = Game(
+            players = listOf(player),
+            hotSeat = true,
+            advancedMode = false,
+            randomOrder = false
+        )
+        game.roundCounter = 8
+        player.chosenSanctuary = true
+
+        rootService.currentGame = game
+
+        gameService.calculatePoints()
+
+        assertEquals(8, player.score, "Player should have 8 points (2 Night × 4)")
+    }
+
+    /**
+     * Tests Clue requirement scoring with multiplication.
+     */
+    @Test
+    fun `calculatePoints should score Clue requirement correctly`() {
+        val player = Player("TestPlayer", PlayerType.HOTSEAT)
+
+        // Provide 3 Clue symbols
+        val region1 = RegionCard(
+            night = false, questScore = 0, clue = true,
+            color = Color.BLUE, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 1, prerequisite = emptyList()
+        )
+
+        val region2 = RegionCard(
+            night = false, questScore = 0, clue = true,
+            color = Color.RED, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 2, prerequisite = emptyList()
+        )
+
+        val region3 = RegionCard(
+            night = false, questScore = 0, clue = true,
+            color = Color.YELLOW, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 3, prerequisite = emptyList()
+        )
+
+        // Requires Clue, gives 5 points per Clue
+        val scoringRegion = RegionCard(
+            night = false, questScore = 5, clue = false,
+            color = Color.GREEN, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = true,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 10, prerequisite = emptyList()
+        )
+
+        player.regionPile.add(scoringRegion)
+        player.regionPile.add(region3)
+        player.regionPile.add(region2)
+        player.regionPile.add(region1)
+
+        val game = Game(
+            players = listOf(player),
+            hotSeat = true,
+            advancedMode = false,
+            randomOrder = false
+        )
+        game.roundCounter = 8
+        player.chosenSanctuary = true
+
+        rootService.currentGame = game
+
+        gameService.calculatePoints()
+
+        assertEquals(15, player.score, "Player should have 15 points (3 Clue × 5)")
+    }
+
+    /**
+     * Tests Wonder PLANT requirement with multiplication.
+     */
+    @Test
+    fun `calculatePoints should score Wonder PLANT requirement correctly`() {
+        val player = Player("TestPlayer", PlayerType.HOTSEAT)
+
+        // Provide 2 PLANT wonders
+        val region1 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.BLUE, wonder = Wonder.PLANT,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 5, prerequisite = emptyList()
+        )
+
+        val region2 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.RED, wonder = Wonder.PLANT,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 6, prerequisite = emptyList()
+        )
+
+        // Requires PLANT, gives 6 points per PLANT
+        val scoringRegion = RegionCard(
+            night = false, questScore = 6, clue = false,
+            color = Color.GREEN, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = listOf(Wonder.PLANT),
+            requirementsColor = emptyList(),
+            explorationTime = 10, prerequisite = emptyList()
+        )
+
+        player.regionPile.add(scoringRegion)
+        player.regionPile.add(region2)
+        player.regionPile.add(region1)
+
+        val game = Game(
+            players = listOf(player),
+            hotSeat = true,
+            advancedMode = false,
+            randomOrder = false
+        )
+        game.roundCounter = 8
+        player.chosenSanctuary = true
+
+        rootService.currentGame = game
+
+        gameService.calculatePoints()
+
+        assertEquals(12, player.score, "Player should have 12 points (2 PLANT × 6)")
+    }
+
+}
