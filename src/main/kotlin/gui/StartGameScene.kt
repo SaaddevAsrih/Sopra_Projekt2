@@ -137,7 +137,7 @@ class StartGameScene (private val rootService: RootService): MenuScene(1920,1080
     private val inputYOffset = 65
 
     init {
-        background = ImageVisual("GameBackground.png").apply { filters.blur = BlurFilter(5.0) }
+        background = ImageVisual("gameBackground.png").apply { filters.blur = BlurFilter(5.0) }
         opacity = 1.0
 
 
