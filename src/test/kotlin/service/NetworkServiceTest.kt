@@ -176,6 +176,55 @@ class NetworkServiceTest {
     }
 
     /**
+     * test, if receiving an [InitMessage] works
+     */
+    @Test
+    fun testOnInitReceived() {
+        networkService.connectionState = ConnectionState.WAITING_FOR_INIT
+
+        val message = InitMessage(players = listOf("Anna" to listOf(0, 1, 2), "Bob" to listOf(3, 4, 5)),
+            drawStack = listOf(6, 7, 8), sanctuaryStack = listOf(68, 69), isAdvanced = false)
+
+        networkService.onInitReceived(message = message, playerName = "Anna")
+
+        val game = rootService.currentGame
+        requireNotNull(game)
+
+        // Player attributes
+        assertEquals(2, game.players.size)
+        assertEquals("Anna", game.players[0].name)
+        assertEquals(PlayerType.HOTSEAT, game.players[0].playerType)
+        assertEquals("Bob", game.players[1].name)
+        assertEquals(PlayerType.ONLINE, game.players[1].playerType)
+
+        // hand cards
+        assertEquals(3, game.players[0].playerHand.size)
+        assertEquals(3, game.players[1].playerHand.size)
+
+        // Draw piles
+        assertEquals(3, game.regionDrawPile.size)
+        assertEquals(2, game.sanctuaryDrawPile.size)
+
+        // ConnectionState
+        assertTrue(networkService.connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD ||
+                    networkService.connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+    }
+
+    /**
+     * test if onInitReceived fails in the wrong [ConnectionState]
+     */
+    @Test
+    fun testOnInitReceivedFail() {
+        networkService.connectionState = ConnectionState.CONNECTED
+
+        val message = InitMessage(players = listOf("Anna" to listOf(0, 1, 2), "Bob" to listOf(3, 4, 5)),
+            drawStack = listOf(6, 7, 8), sanctuaryStack = listOf(68, 69), isAdvanced = false)
+
+        assertThrows<IllegalStateException> {
+            networkService.onInitReceived(message, "Anna")
+        }
+
+    /**
      * test if hosting a game does not work without a connection
      */
     @Test
