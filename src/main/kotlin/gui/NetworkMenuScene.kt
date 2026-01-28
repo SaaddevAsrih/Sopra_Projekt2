@@ -154,7 +154,7 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
     init {
         joinedPlayersLabel.isVisible = false
         joinedRoomLabel.isVisible = false
-        background = ImageVisual("GameBackground.png")
+        background = ImageVisual("gameBackground.png")
 
         opacity = 1.0
 
