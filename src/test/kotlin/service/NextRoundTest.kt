@@ -33,6 +33,8 @@ class NextRoundTest {
         assertNotNull(currentGame, "Game should not be null")
 
         currentGame.roundCounter = 1
+        currentGame.playOrder.addAll(listOf(0, 1))
+        
 
     }
 
@@ -72,5 +74,31 @@ class NextRoundTest {
             assertEquals(false, player.playedRegionCard)
             assertEquals(false, player.chosenSanctuary)
         }
+    }
+
+    /**
+     * Tests that [GameService.nextRound] removes remaining cards from table before refilling.
+     */
+    @Test
+    fun testNextRoundRemovesRemainingCards() {
+        val game = checkNotNull(rootServiceGame.currentGame)
+        
+        rootServiceGame.gameService.refillRegionTable()
+        assertTrue(game.regionChoice.isNotEmpty(), "Table should have cards initially")
+        
+        val oldCard = game.regionChoice[0]
+        
+        game.roundCounter = 1
+        
+        rootServiceGame.gameService.nextRound()
+        
+        assertEquals(2, game.roundCounter)
+        
+        // The old card should be gone from the table
+        assertFalse(game.regionChoice.contains(oldCard),
+            "Old remaining card should be removed from table")
+        
+        // Table size should be correct (Players + 1)
+        assertEquals(3, game.regionChoice.size, "Table should be refilled to correct size (Players + 1)")
     }
 }
