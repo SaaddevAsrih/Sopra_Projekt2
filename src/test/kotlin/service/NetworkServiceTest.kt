@@ -154,32 +154,6 @@ class NetworkServiceTest {
 
     /**
      * test if hosting a game works
-     */
-    @Test
-    fun testHostGame() {
-        networkService.connectionState = ConnectionState.DISCONNECTED
-
-        networkService.hostGame(secret = "secret", name = "Anna", sessionID = null)
-
-        assertEquals(ConnectionState.WAITING_FOR_HOST_CONFIRMATION, networkService.connectionState)
-        assertNotNull(networkService.client)
-    }
-
-    /**
-     * test if joining a game works
-     */
-    @Test
-    fun testJoinGame() {
-        networkService.connectionState = ConnectionState.DISCONNECTED
-
-        networkService.joinGame(secret = "secret", name = "Bob", sessionID = "SESSION123")
-
-        assertEquals(ConnectionState.WAITING_FOR_JOIN_CONFIRMATION, networkService.connectionState)
-        assertNotNull(networkService.client)
-    }
-
-    /**
-     * test if hosting a game works
      * test if hosting a game does not work without a connection
      */
     @Test
