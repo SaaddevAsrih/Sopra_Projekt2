@@ -2,6 +2,7 @@ package service
 
 import edu.udo.cs.sopra.ntf.*
 import entity.*
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import kotlin.test.*
