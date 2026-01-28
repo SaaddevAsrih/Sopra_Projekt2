@@ -89,7 +89,10 @@ class EndGameScene(private val rootService: RootService) : MenuScene(1920, 1080)
     }
 
     override fun refreshAfterGameEnd(playerList: List<Player>) {
-        val sortedPlayers = playerList.sortedByDescending { it.score }
+        val sortedPlayers = playerList.sortedWith(
+            compareByDescending<Player> { it.score }
+                .thenBy { it.regionPile.minOfOrNull { card -> card.explorationTime } ?: Int.MAX_VALUE }
+        )
         playerLabels.forEach { it.text = "" }
 
         sortedPlayers.forEachIndexed { index, player ->
