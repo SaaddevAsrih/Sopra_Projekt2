@@ -30,6 +30,7 @@ import tools.aqua.bgw.visual.ImageVisual
 class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080), Refreshable {
 
     private var botActionVisualDelayPending = false
+    val delay = DelayAnimation(duration = 3000).apply { onFinished = { refreshAfterGameStart() } }
 
     /**
      * saveButton to save the current state of the game
@@ -398,11 +399,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         val hasLocalHuman = game.players.any { it.playerType == PlayerType.HOTSEAT }
 
         if (botActionVisualDelayPending || !hasLocalHuman) {
+            println("delay running")
             botActionVisualDelayPending = false
-            val delay = DelayAnimation(duration = 3000)
-            delay.onFinished = {
-                refreshAfterGameStart()
-            }
             playAnimation(delay)
         } else {
             refreshAfterGameStart()
@@ -426,7 +424,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
                     rootService.playerActionService.chooseSanctuary(index)
                 }
             }
-            if (cardView.parent!=null){
+            if (cardView.parent != null) {
                 cardView.removeFromParent()
             }
             sanctuaryChoice.add(cardView)
@@ -442,11 +440,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         val hasLocalHuman = game.players.any { it.playerType == PlayerType.HOTSEAT }
 
         if (botActionVisualDelayPending || !hasLocalHuman) {
+            println("delay running")
              botActionVisualDelayPending = false
-             val delay = DelayAnimation(duration = 3000)
-             delay.onFinished = {
-                 refreshAfterGameStart()
-             }
              playAnimation(delay)
         } else {
              refreshAfterGameStart()
@@ -481,6 +476,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         updateInstructionLabel(player)
         
         if (player.playerType.name.contains("BOT")) {
+            println("is bot")
             botActionVisualDelayPending = true
         }
     }
@@ -508,6 +504,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         checkAndTriggerBotMove()
 
         if (player.playerType.name.contains("BOT")) {
+            println("is bot")
             botActionVisualDelayPending = true
         }
     }
@@ -550,6 +547,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         updateInstructionLabel(player)
 
         if (player.playerType.name.contains("BOT")) {
+            println("is bot")
             botActionVisualDelayPending = true
         }
     }
