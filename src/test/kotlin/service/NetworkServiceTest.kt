@@ -153,6 +153,58 @@ class NetworkServiceTest {
     }
 
     /**
+     * test if hosting a game works
+     */
+    @Test
+    fun testHostGame() {
+        networkService.connectionState = ConnectionState.DISCONNECTED
+
+        networkService.hostGame(secret = "secret", name = "Anna", sessionID = null)
+
+        assertEquals(ConnectionState.WAITING_FOR_HOST_CONFIRMATION, networkService.connectionState)
+        assertNotNull(networkService.client)
+    }
+
+    /**
+     * test if joining a game works
+     */
+    @Test
+    fun testJoinGame() {
+        networkService.connectionState = ConnectionState.DISCONNECTED
+
+        networkService.joinGame(secret = "secret", name = "Bob", sessionID = "SESSION123")
+
+        assertEquals(ConnectionState.WAITING_FOR_JOIN_CONFIRMATION, networkService.connectionState)
+        assertNotNull(networkService.client)
+    }
+
+    /**
+     * test if hosting a game works
+     * test if hosting a game does not work without a connection
+     */
+    @Test
+    fun testHostGameFail() {
+        networkService.connectionState = ConnectionState.DISCONNECTED
+        // korrekte Durchführung könnte nur mit einer echter Connection getestet werden
+        assertThrows<IllegalStateException> {
+            networkService.hostGame(secret = "secret", name = "Anna", sessionID = null)
+        }
+    }
+
+    /**
+     * test if joining a game does not work without a connection
+     */
+    @Test
+    fun testJoinGameFail() {
+        networkService.connectionState = ConnectionState.DISCONNECTED
+        // korrekte Durchführung könnte nur mit einer echter Connection getestet werden
+        assertThrows<IllegalStateException> {
+            networkService.joinGame(secret = "secret", name = "Bob", sessionID = "SESSION123")
+        }
+    }
+
+
+    /**
      * Tests that [NetworkService.sendPhase2Message] does not crash when client is null.
      */
     @Test
@@ -173,7 +225,6 @@ class NetworkServiceTest {
     /**
      * Tests that a received SelectedRegionCardMessage updates the game state correctly.
      */
-
     @Test
     fun testOnSelectedRegionCardMessageReceived() {
         val players = listOf(
@@ -265,4 +316,55 @@ class NetworkServiceTest {
         assertEquals(ConnectionState.PLAYING_SELECT_REGION_CARD, networkService.connectionState)
     }
 
+    /**
+     * test, if receiving an [InitMessage] works
+     */
+    @Test
+    fun testOnInitReceived() {
+        networkService.connectionState = ConnectionState.WAITING_FOR_INIT
+
+        val message = InitMessage(players = listOf("Anna" to listOf(0, 1, 2), "Bob" to listOf(3, 4, 5)),
+            drawStack = listOf(6, 7, 8), sanctuaryStack = listOf(68, 69), isAdvanced = false)
+
+        networkService.onInitReceived(message = message, playerName = "Anna")
+
+        val game = rootService.currentGame
+        requireNotNull(game)
+
+        // Player attributes
+        assertEquals(2, game.players.size)
+        assertEquals("Anna", game.players[0].name)
+        assertEquals(PlayerType.HOTSEAT, game.players[0].playerType)
+        assertEquals("Bob", game.players[1].name)
+        assertEquals(PlayerType.ONLINE, game.players[1].playerType)
+
+        // hand cards
+        assertEquals(3, game.players[0].playerHand.size)
+        assertEquals(3, game.players[1].playerHand.size)
+
+        // Draw piles
+        assertEquals(3, game.regionDrawPile.size)
+        assertEquals(2, game.sanctuaryDrawPile.size)
+
+        // ConnectionState
+        assertTrue(networkService.connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD ||
+                networkService.connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+    }
+
+    /**
+     * test if onInitReceived fails in the wrong [ConnectionState]
+     */
+    @Test
+    fun testOnInitReceivedFail() {
+        networkService.connectionState = ConnectionState.CONNECTED
+
+        val message = InitMessage(
+            players = listOf("Anna" to listOf(0, 1, 2), "Bob" to listOf(3, 4, 5)),
+            drawStack = listOf(6, 7, 8), sanctuaryStack = listOf(68, 69), isAdvanced = false
+        )
+
+        assertThrows<IllegalStateException> {
+            networkService.onInitReceived(message, "Anna")
+        }
+    }
 }
