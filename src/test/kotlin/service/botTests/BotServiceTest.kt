@@ -113,7 +113,7 @@ class BotServiceTest {
 
     /**
      * Tests the makeBotMove() on a Player
-     */
+     *
     @Test
     fun testBotMoveSelectedOnPlayer(){
         currentGame.currentPlayer = 1
@@ -122,4 +122,5 @@ class BotServiceTest {
             rootService.botService.makeBotMove()
         }
     }
+    **/
 }

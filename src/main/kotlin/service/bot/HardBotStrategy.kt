@@ -131,7 +131,19 @@ object HardBotStrategy : BotStrategy {
             }
 
             // weight for fulfilling the prerequisites and requirements for cards from region pile
-            currentScore += pointsForOldTasks(game, card)
+            currentScore += pointsForOldTasks(card, currentPlayer)
+
+
+            val currentPlayOrder = game.playOrder
+            val currentPlayerId = game.currentPlayer
+            val currentIndexInPlayOrder = currentPlayOrder.indexOf(currentPlayerId)
+            val nextIndexInPlayOrder = (currentIndexInPlayOrder + 1) % currentPlayOrder.size
+
+            // weight for how good the card is for the next player
+            if(nextIndexInPlayOrder != 0){
+                val nextPlayer = game.players[nextIndexInPlayOrder]
+                currentScore += 0.2 * pointsForOldTasks(card, nextPlayer)
+            }
 
 
             val secureCollection = countCollectionOnlySanctuaries(currentPlayer)
@@ -218,7 +230,8 @@ object HardBotStrategy : BotStrategy {
             }
 
             // weight for fulfilling the prerequisites and requirements for cards from region pile
-            currentScore += pointsForOldTasks(game, card)
+            val currentPlayer = game.players[game.currentPlayer]
+            currentScore += pointsForOldTasks(card, currentPlayer)
 
             val secureCollection = countCollectionOnlySanctuaries(player)
             val handSymbols = countSymbolsInHand(hand)
@@ -253,8 +266,7 @@ object HardBotStrategy : BotStrategy {
         return bestCardIndex
     }
 
-    private fun pointsForOldTasks(game: Game, card : RegionCard) : Double {
-        val player = game.players[game.currentPlayer]
+    private fun pointsForOldTasks(card : RegionCard, player : Player) : Double {
         var currentScore = 0.0
 
         val newSymbols = getSymbolsFromCard(card)
@@ -529,10 +541,8 @@ object HardBotStrategy : BotStrategy {
     }
 
     private fun checkWonderAndSymbolRequirements(card: RegionCard, pool: SimCollection, iterations : Int): Int {
-        var iterations = iterations
 
         if (iterations <= 0) return 0
-        iterations -= 1
 
         val neededMineral = card.requirementsWonder.count { it == Wonder.MINERAL }
         val neededAnimal = card.requirementsWonder.count { it == Wonder.ANIMAL }
@@ -540,37 +550,72 @@ object HardBotStrategy : BotStrategy {
 
         if (pool.mineral >= neededMineral && neededMineral > 0) {
             pool.mineral -= 1
-            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
+            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations - 1)
         }
 
         if (pool.animal >= neededAnimal && neededAnimal > 0) {
             pool.animal -= 1
-            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
+            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations - 1)
         }
 
         if (pool.plant >= neededPlant && neededPlant > 0) {
             pool.plant -= 1
-            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
+            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations - 1)
         }
 
         if (card.requirementsNight && pool.night >= 1) {
             pool.night -= 1
-            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
+            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations - 1)
         }
 
         if (card.requirementsClue && pool.clue >= 1) {
             pool.clue -= 1
-            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
+            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations - 1)
         }
 
         return 0
     }
 
     private fun checkColorRequirements(card: RegionCard, pool: SimCollection, iterations: Int): Int {
-        var iterations = iterations
+        return checkColorRecursiveQuartet(card, pool, iterations) + checkColorRecursiveNoQuartet(card, pool,iterations)
+
+
+    }
+
+    private fun checkColorRecursiveNoQuartet(card: RegionCard, pool: SimCollection, iterations: Int) : Int{
 
         if (iterations <= 0) return 0
-        iterations -= 1
+
+        val neededRed = card.requirementsColor.count { it == Color.RED }
+        val neededBlue = card.requirementsColor.count { it == Color.BLUE }
+        val neededYellow = card.requirementsColor.count { it == Color.YELLOW }
+        val neededGreen = card.requirementsColor.count { it == Color.GREEN }
+
+        if(card.requirementsQuartet == false) {
+            if (pool.red >= neededRed && neededRed > 0) {
+                pool.red -= 1
+                return 1 + checkColorRecursiveNoQuartet(card, pool, iterations - 1)
+            }
+            if (pool.blue >= neededBlue && neededBlue > 0) {
+                pool.blue -= 1
+                return 1 + checkColorRecursiveNoQuartet(card, pool, iterations - 1)
+            }
+            if (pool.yellow >= neededYellow && neededYellow > 0) {
+                pool.yellow -= 1
+                return 1 + checkColorRecursiveNoQuartet(card, pool, iterations - 1)
+            }
+            if (pool.green >= neededGreen && neededGreen > 0) {
+                pool.green -= 1
+                return 1 + checkColorRecursiveNoQuartet(card, pool, iterations - 1)
+            }
+        }
+        return 0
+
+    }
+
+    private fun checkColorRecursiveQuartet(card: RegionCard, pool: SimCollection, iterations: Int) : Int{
+
+        if (iterations <= 0) return 0
 
         val neededRed = card.requirementsColor.count { it == Color.RED }
         val neededBlue = card.requirementsColor.count { it == Color.BLUE }
@@ -585,27 +630,8 @@ object HardBotStrategy : BotStrategy {
                     pool.yellow -= 1
                     pool.green -= 1
 
-                    return 1 + checkColorRequirements(card, pool, iterations)
+                    return 1 + checkColorRecursiveQuartet(card, pool, iterations - 1)
                 }
-            }
-        }
-
-        else {
-            if (pool.red >= neededRed && neededRed > 0) {
-                pool.red -= 1
-                return 1 + checkColorRequirements(card, pool, iterations)
-            }
-            if (pool.blue >= neededBlue && neededBlue > 0) {
-                pool.blue -= 1
-                return 1 + checkColorRequirements(card, pool, iterations)
-            }
-            if (pool.yellow >= neededYellow && neededYellow > 0) {
-                pool.yellow -= 1
-                return 1 + checkColorRequirements(card, pool, iterations)
-            }
-            if (pool.green >= neededGreen && neededGreen > 0) {
-                pool.green -= 1
-                return 1 + checkColorRequirements(card, pool, iterations)
             }
         }
         return 0
@@ -621,10 +647,8 @@ object HardBotStrategy : BotStrategy {
 
     private fun checkWonderAndSymbolRequirements(card: SanctuaryCard, pool: SimCollection, iterations: Int): Int {
 
-        var iterations = iterations
 
         if (iterations <= 0) return 0
-        iterations -= 1
 
         val neededMineral = card.requirementsWonder.count { it == Wonder.MINERAL }
         val neededAnimal = card.requirementsWonder.count { it == Wonder.ANIMAL }
@@ -632,37 +656,72 @@ object HardBotStrategy : BotStrategy {
 
         if (pool.mineral >= neededMineral && neededMineral > 0) {
             pool.mineral -= 1
-            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
+            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations - 1)
         }
 
         if (pool.animal >= neededAnimal && neededAnimal > 0) {
             pool.animal -= 1
-            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
+            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations - 1)
         }
 
         if (pool.plant >= neededPlant && neededPlant > 0) {
             pool.plant -= 1
-            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
+            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations - 1)
         }
 
         if (card.requirementsNight && pool.night >= 1) {
             pool.night -= 1
-            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
+            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations - 1)
         }
 
         if (card.requirementsClue && pool.clue >= 1) {
             pool.clue -= 1
-            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations)
+            return 1 + checkWonderAndSymbolRequirements(card, pool, iterations - 1)
         }
 
         return 0
     }
 
     private fun checkColorRequirements(card: SanctuaryCard, pool: SimCollection, iterations: Int): Int {
-        var iterations = iterations
+        return checkColorRecursiveQuartet(card, pool, iterations) + checkColorRecursiveNoQuartet(card, pool,iterations)
+
+
+    }
+
+    private fun checkColorRecursiveNoQuartet(card: SanctuaryCard, pool: SimCollection, iterations: Int) : Int{
 
         if (iterations <= 0) return 0
-        iterations -= 1
+
+        val neededRed = card.requirementsColor.count { it == Color.RED }
+        val neededBlue = card.requirementsColor.count { it == Color.BLUE }
+        val neededYellow = card.requirementsColor.count { it == Color.YELLOW }
+        val neededGreen = card.requirementsColor.count { it == Color.GREEN }
+
+        if(card.requirementsQuartet == false) {
+            if (pool.red >= neededRed && neededRed > 0) {
+                pool.red -= 1
+                return 1 + checkColorRecursiveNoQuartet(card, pool, iterations - 1)
+            }
+            if (pool.blue >= neededBlue && neededBlue > 0) {
+                pool.blue -= 1
+                return 1 + checkColorRecursiveNoQuartet(card, pool, iterations - 1)
+            }
+            if (pool.yellow >= neededYellow && neededYellow > 0) {
+                pool.yellow -= 1
+                return 1 + checkColorRecursiveNoQuartet(card, pool, iterations - 1)
+            }
+            if (pool.green >= neededGreen && neededGreen > 0) {
+                pool.green -= 1
+                return 1 + checkColorRecursiveNoQuartet(card, pool, iterations - 1)
+            }
+        }
+        return 0
+
+    }
+
+    private fun checkColorRecursiveQuartet(card: SanctuaryCard, pool: SimCollection, iterations: Int) : Int{
+
+        if (iterations <= 0) return 0
 
         val neededRed = card.requirementsColor.count { it == Color.RED }
         val neededBlue = card.requirementsColor.count { it == Color.BLUE }
@@ -677,27 +736,8 @@ object HardBotStrategy : BotStrategy {
                     pool.yellow -= 1
                     pool.green -= 1
 
-                    return 1 + checkColorRequirements(card, pool, iterations)
+                    return 1 + checkColorRecursiveQuartet(card, pool, iterations - 1)
                 }
-            }
-        }
-
-        else {
-            if (pool.red >= neededRed && neededRed > 0) {
-                pool.red -= 1
-                return 1 + checkColorRequirements(card, pool, iterations)
-            }
-            if (pool.blue >= neededBlue && neededBlue > 0) {
-                pool.blue -= 1
-                return 1 + checkColorRequirements(card, pool, iterations)
-            }
-            if (pool.yellow >= neededYellow && neededYellow > 0) {
-                pool.yellow -= 1
-                return 1 + checkColorRequirements(card, pool, iterations)
-            }
-            if (pool.green >= neededGreen && neededGreen > 0) {
-                pool.green -= 1
-                return 1 + checkColorRequirements(card, pool, iterations)
             }
         }
         return 0

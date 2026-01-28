@@ -61,8 +61,9 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
         font = Font(size = 20, fontWeight = Font.FontWeight.BOLD),
         visual = ColorVisual.WHITE.apply {  style.borderRadius = BorderRadius(18.0)
             style.cursor = Cursor.POINTER}
-
-    )
+    ).apply {
+        isDisabled = true
+    }
 
     val backButton = Button(
         posX = 835, posY = 780,
@@ -75,23 +76,23 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
     )
 
     private val randomOrderToggle = ToggleButton(
-        posX = 1800, posY = 860,
+        posX = 1700, posY = 860,
         width = 50, height = 30
     )
     private val randomOrderLabel = Label(
-        posX = 1500, posY = 860,
-        width = 350, height = 30,
+        posX = 1400, posY = 860,
+        width =300, height = 30,
         text = "Randomized start order",
         font = Font(size = 14)
     )
 
     private val advancedVariantToggle = ToggleButton(
-        posX = 1800, posY = 915,
+        posX = 1700, posY = 915,
         width = 50, height = 30
     )
     private val advancedVariantLabel = Label(
-        posX = 1500, posY = 900,
-        width = 350, height = 60,
+        posX = 1400, posY = 900,
+        width = 300, height = 60,
         text = "Advanced variant (5 starting cards)",
         font = Font(size = 14)
     )
@@ -153,7 +154,7 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
     init {
         joinedPlayersLabel.isVisible = false
         joinedRoomLabel.isVisible = false
-        background = ImageVisual("GameBackground.png")
+        background = ImageVisual("gameBackground.png")
 
         opacity = 1.0
 
@@ -244,7 +245,7 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
         // Reset/Cleanup if disconnected or client is null
         if (client == null || newState == ConnectionState.DISCONNECTED) {
              joinedRoomLabel.isVisible = false
-             startGameButton.isDisabled = false
+             startGameButton.isDisabled = true
              return
         }
 
@@ -260,9 +261,12 @@ class NetworkMenuScene(private val rootService: RootService) : MenuScene(1920,10
             joinedRoomLabel.text = "You have joined the room of $hostName"
             joinedRoomLabel.isVisible = true
             startGameButton.isDisabled = true
-        } else {
+        } else if (newState == ConnectionState.WAITING_FOR_GUEST) {
             joinedRoomLabel.isVisible = false
             startGameButton.isDisabled = false
+        } else {
+            joinedRoomLabel.isVisible = false
+            startGameButton.isDisabled = true
         }
     }
 

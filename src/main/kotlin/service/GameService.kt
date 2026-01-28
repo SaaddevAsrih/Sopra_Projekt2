@@ -82,6 +82,40 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     }
 
     /**
+     * Discards two selected [RegionCard] from the player Hand in the advanced game-mode,
+     * puts them back in the [SnapshotOfGame.regionDrawPile] and shuffles it
+     *
+     * @param indices A list of two indices referring to the current player's hand
+     */
+    fun discardStartingHandCards(indices: List<Int>) {
+        val game = checkNotNull(rootService.currentGame) { "No Game running" }
+        require(game.advancedMode) { "advancedMode must be active" }
+        require(game.roundCounter == 1) { "Only callable in first Round" }
+
+        val player = game.players[game.currentPlayer]
+
+        require(player.playerHand.size == 5) { "Starting hand must be size 5" }
+        require(indices.size == 2) { "2 Cards need to be selected" }
+
+        val distinct = indices.distinct()
+        require(distinct.size == 2) { "needs two different cards" }
+        require(distinct.all { it in 0 until player.playerHand.size }) { "invalid index" }
+
+        // Hotseat only
+        if (game.hotSeat) saveUndo()
+
+        // bigger index first to avoid problems
+        val removedCards = distinct.sortedDescending().map { idx ->
+            player.playerHand.removeAt(idx)
+        }
+
+        game.regionDrawPile.addAll(removedCards)
+        game.regionDrawPile.shuffle()
+
+        onAllRefreshables { refreshAfterGameStart() }
+    }
+
+    /**
      * Lets the current player draw Sanctuary cards if they're allowed to, otherwise not
      *
      * number of cards drawn is always 1 + number of clues on the cards the player played
@@ -521,6 +555,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             player.playedRegionCard = false
         }
 
+        game.regionChoice.clear()
         refillRegionTable()
 
         game.currentPlayer = game.playOrder[0]
