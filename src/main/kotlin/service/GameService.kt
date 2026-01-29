@@ -657,7 +657,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
             playOrder.addAll(
                 currentGame.players.withIndex()
-                    .sortedByDescending { it.value.playedDiscoveryTime }
+                    .sortedBy { it.value.playedDiscoveryTime }
                     .map { it.index }
             )
         } else {

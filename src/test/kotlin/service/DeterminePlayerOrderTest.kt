@@ -92,7 +92,7 @@ class DeterminePlayerOrderTest {
         players[0].playedRegionCard = true
         players[1].playedRegionCard = true
         gameService.determinePlayerOrder()
-        assertEquals(players[1],players[playerOrder[0]])
-        assertEquals(players[0], players[playerOrder[1]])
+        assertEquals(players[0],players[playerOrder[0]])
+        assertEquals(players[1], players[playerOrder[1]])
     }
 }
