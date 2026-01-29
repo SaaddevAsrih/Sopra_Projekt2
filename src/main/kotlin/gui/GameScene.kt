@@ -222,14 +222,24 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         saveButton.onMouseClicked = {
             rootService.playerActionService.save()
         }
-        
+
         discardButton.onMouseClicked = {
             val game = rootService.currentGame
             if (game != null && selectedDiscardIndices.size == 2) {
-                 rootService.gameService.discardStartingHandCards(selectedDiscardIndices)
-                 rootService.gameService.nextPlayer()
-                 selectedDiscardIndices.clear()
-                 discardButton.isVisible = true
+                val currentPlayer = game.players[game.currentPlayer]
+
+                // Execute Local Logic
+                rootService.gameService.discardStartingHandCards(selectedDiscardIndices)
+
+                // Network Hook
+                if (rootService.networkService.client != null && currentPlayer.playerType != PlayerType.ONLINE) {
+                    val keptCardIds = currentPlayer.playerHand.map { it.id }
+                    rootService.networkService.sendSelectedStartingHandMessage(keptCardIds)
+                }
+
+                rootService.gameService.nextPlayer()
+                selectedDiscardIndices.clear()
+                discardButton.isVisible = true
             }
         }
         
@@ -315,7 +325,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
             if (game.advancedMode && game.roundCounter == 1 &&
                 player.playerHand.size == 5 &&
                 player == game.players[game.currentPlayer] &&
-                !player.playerType.name.contains("BOT")
+                !player.playerType.name.contains("BOT") &&
+                player.playerType != PlayerType.ONLINE
             ) {
                  cardView.isDraggable = false // selection mode instead of drag
                  
@@ -358,7 +369,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         
         // Show Discard Button if active
          if (game.advancedMode && game.roundCounter == 1 && player.playerHand.size == 5
-                                                                    && !player.playerType.name.contains("BOT")) {
+                                                                    && !player.playerType.name.contains("BOT")
+                                                                    && player.playerType != PlayerType.ONLINE) {
              discardButton.isVisible = true
              discardButton.text = "Discard Selected (${selectedDiscardIndices.size}/2)"
               instructionLabel.text = "Select 2 cards to discard!"
