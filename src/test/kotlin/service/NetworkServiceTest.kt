@@ -565,4 +565,25 @@ class NetworkServiceTest {
                     networkService.connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT
         )
     }
+
+    /**
+     * Tests that [NetworkService.sendSelectedStartingHandMessage] updates state correctly.
+     */
+    @Test
+    fun testSendSelectedStaringHand() {
+        networkService.updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
+
+        networkService.sendSelectedStartingHandMessage(listOf(0,2,3))
+
+        assertEquals(ConnectionState.PLAYING_WAITING_FOR_OPPONENT, networkService.connectionState)
+    }
+
+    /**
+     * Tests that [NetworkService.sendSelectedStartingHandMessage] works only in the valid state.
+     */
+    @Test
+    fun testSendSelectedStaringHandNotValidStates() {
+        networkService.updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+        assertThrows<IllegalStateException> { networkService.sendSelectedStartingHandMessage(listOf(0,1,2)) }
+    }
 }
