@@ -352,6 +352,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     fun onSelectedRegionCardMessageReceived(message: SelectedRegionCardMessage) {
         val game = rootService.currentGame
         checkNotNull(game) { "Game must be started" }
+        require(connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
 
         // Gegner bestimmen und aktiven Spieler setzen
         val opponentIndex = game.players.indexOfFirst { it.playerType == PlayerType.ONLINE }
@@ -363,10 +364,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         require(cardId in allRegions.indices) { "Invalid region card ID" }
         val card = allRegions[cardId]
 
-        // Check if the card is in the player's hand
         val player = game.players[game.currentPlayer]
-        require(card in player.playerHand) { "Selected region card not found in player hand" }
-
         val handIndex = player.playerHand.indexOf(card)
 
         rootService.playerActionService.playRegionFromHand(handIndex)
