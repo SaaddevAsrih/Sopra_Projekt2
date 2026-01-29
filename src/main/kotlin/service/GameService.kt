@@ -177,7 +177,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * @throws IllegalStateException if game isn't running
      */
     fun calculatePoints() {
-
         val game = checkNotNull(rootService.currentGame) {
             "Current Game should not be null"
         }
