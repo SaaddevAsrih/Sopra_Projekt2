@@ -7,6 +7,18 @@ import entity.Game
  */
 object EasyBotStrategy : BotStrategy {
 
+
+    /**
+     * Picks 2 random [entity.SanctuaryCard] from the player's [entity.Player.playerHand]
+     * and uses it to invoke [service.GameService.discardStartingHandCards].
+     *
+     * @param game The current Game
+     * @return Two random card indices
+     */
+    override fun calculateDiscardStartingHandCards(game: Game): List<Int> {
+        return (0..4).shuffled().take(2)
+    }
+
     /**
      * Picks a random [entity.SanctuaryCard] from the player's [entity.Player.sanctuaryChoice]
      * and uses it to invoke [service.PlayerActionService.chooseSanctuary].
