@@ -12,8 +12,97 @@ import entity.Wonder
  */
 object HardBotStrategy : BotStrategy {
 
+    /**
+     * Calculates 2 cards that should be discarded in advanced mode.
+     *
+     * It calculates the score for each card in the player hand and chooses the worst 2.
+     *
+     *      * Score is influenced by:
+     *      * - the amount of clues;
+     *      * - the chances that the card that is played will have its requirements fulfilled.
+     *
+     * @param game The current Game
+     * @return The chosen card's indices
+     *
+     */
     override fun calculateDiscardStartingHandCards(game: Game): List<Int> {
-        TODO("Not yet implemented")
+        val player = game.players[game.currentPlayer]
+        val hand = player.playerHand
+
+        var worstCardIndex1 = 0
+        var worstCardIndex2 = 0
+        var worstScore = Double.MAX_VALUE
+
+        //decide how much weight the card would get and choose the min one
+        for (firstIndex in hand.indices) {
+                val card = hand[firstIndex]
+                var currentScore = 0.0
+
+                // weight for clue without sanctuary discovery ()
+                if (card.clue && game.roundCounter < 8) currentScore += 2.0
+
+                val handSymbols = countSymbolsInHand(hand)
+
+                val roundWeight = 1.0
+
+                //calculate if hand will be able to fulfill the card that is about to be played
+                val futureCollection = SimCollection()
+
+                addWeightedSymbols(futureCollection, handSymbols, roundWeight)
+
+                if (checkPrerequisitesSimulated(card, futureCollection)) {
+                    currentScore += checkRequirementsSimulated(card, futureCollection) * card.questScore.toDouble()
+                } else {
+                    currentScore += (card.questScore * 0.1)
+                }
+                // bestrafung
+                currentScore -= (card.explorationTime * 0.4)
+
+                if (currentScore < worstScore) {
+                    worstScore = currentScore
+                    worstCardIndex1 = firstIndex
+                }
+        }
+
+        //decide how much weight the card would get and choose the min one
+        for (secondIndex in hand.indices) {
+            if(secondIndex == worstCardIndex1) {continue}
+            val card = hand[secondIndex]
+            var currentScore = 0.0
+
+            // weight for clue without sanctuary discovery ()
+            if (card.clue && game.roundCounter < 8) currentScore += 2.0
+
+            val handWithoutFirstCard = hand.toMutableList()
+            handWithoutFirstCard.removeAt(worstCardIndex1)
+
+            val handSymbols = countSymbolsInHand(handWithoutFirstCard)
+
+            val roundWeight = 1.0
+
+            //calculate if hand will be able to fulfill the card that is about to be played
+            val futureCollection = SimCollection()
+
+            addWeightedSymbols(futureCollection, handSymbols, roundWeight)
+
+            if (checkPrerequisitesSimulated(card, futureCollection)) {
+                currentScore += checkRequirementsSimulated(card, futureCollection) * card.questScore.toDouble()
+            } else {
+                currentScore += (card.questScore * 0.1)
+            }
+            // bestrafung
+            currentScore -= (card.explorationTime * 0.4)
+
+            if (currentScore < worstScore) {
+                worstScore = currentScore
+                worstCardIndex2 = secondIndex
+            }
+        }
+
+
+
+        val worstCardsList = mutableListOf<Int>(worstCardIndex1, worstCardIndex2)
+        return worstCardsList
     }
 
     /**
