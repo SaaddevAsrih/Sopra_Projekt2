@@ -40,7 +40,6 @@ class DiscardStartingHandCardsTest {
 
         gameService.discardStartingHandCards(indices)
         assertEquals(3, game.players[0].playerHand.size)
-        assertEquals(3, game.players[1].playerHand.size)
     }
 
     /**

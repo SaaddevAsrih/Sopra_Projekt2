@@ -534,6 +534,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         require(game.roundCounter == 8) {
             "Cannot end game: Current round is ${game.roundCounter}"
         }
+        require(game.players[game.currentPlayer].chosenSanctuary)
+        {"Last player did not chose a sanctuary card"}
 
         calculatePoints()
         onAllRefreshables {refreshAfterGameEnd(game.players)}
@@ -658,7 +660,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
             playOrder.addAll(
                 currentGame.players.withIndex()
-                    .sortedBy { it.value.playedDiscoveryTime }
+                    .sortedByDescending { it.value.playedDiscoveryTime }
                     .map { it.index }
             )
         } else {
