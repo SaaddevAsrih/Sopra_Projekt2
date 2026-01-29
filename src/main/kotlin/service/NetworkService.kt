@@ -301,6 +301,17 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     /**
+     * function to send the chosen hand cards in advanced mode
+     */
+    fun sendSelectedStartHandMessage(cards: List<Int>) {
+        check(connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS)
+
+        client?.sendGameActionMessage(SelectedStartingHandMessage(cards))
+
+        updateStateBasedOnTurn()
+    }
+
+    /**
      * Sends the selected region card to the opponent and updates the state.
      */
     fun sendSelectedRegionCardMessage(cardId: Int) {
@@ -441,7 +452,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         if (game.roundCounter != 8) {
             val regionId = message.selectedRegionCard
             require(regionId in allRegions.indices) { "Invalid region card ID" }
-            val regionCard = allRegions[regionId!!]
+            checkNotNull(regionId)
+            val regionCard = allRegions[regionId]
 
             // Check if card is on the table
             require(regionCard in game.regionChoice) { "Selected region card not found on table" }

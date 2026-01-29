@@ -36,7 +36,7 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
         }
     }
 
-    private val endGameScene= EndGameScene(rootService).apply {
+    private val endGameScene= EndGameScene().apply {
         closeButton.onMouseClicked={
             exit()
         }
@@ -44,7 +44,7 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
             this@SopraApplication.showMenuScene(startGameScene)
         }
     }
-    private val nextRoundScene = NextRoundScene(rootService).apply {
+    private val nextRoundScene = NextRoundScene().apply {
         promptButton.onMouseClicked={
             this@SopraApplication.hideMenuScene()
             this@SopraApplication.showGameScene(gameScene)
