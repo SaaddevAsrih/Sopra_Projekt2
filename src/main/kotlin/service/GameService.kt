@@ -177,143 +177,162 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * @throws IllegalStateException if game isn't running
      */
     fun calculatePoints() {
-
         val game = checkNotNull(rootService.currentGame) {
             "Current Game should not be null"
         }
+
         for (player in game.players) {
             var totalScore = 0
 
-            //create list of already evaluated regions
-            val evaluatedRegions = mutableListOf<RegionCard>()
-
-            // score regions right to left
-            val regionsReversed = player.regionPile.reversed()
-            for (region in regionsReversed) {
-                // update collectionArray
-                updateCollectionArray(player, evaluatedRegions)
-
-                if (checkRequirements(region, player) && region.questScore > 0) {
-                    var count = 0
-
-                    // Count how many times requirements are fulfilled
-                    for (wonder in region.requirementsWonder) {
-                        when (wonder) {
-                            Wonder.MINERAL -> count += player.collectionArray[TaskRequirement.MINERAL] ?: 0
-                            Wonder.ANIMAL -> count += player.collectionArray[TaskRequirement.ANIMAL] ?: 0
-                            Wonder.PLANT -> count += player.collectionArray[TaskRequirement.PLANT] ?: 0
-                            Wonder.NONE -> {}
-                        }
-                    }
-
-                    for (color in region.requirementsColor) {
-                        when (color) {
-                            Color.BLUE -> count += player.collectionArray[TaskRequirement.BLUE] ?: 0
-                            Color.RED -> count += player.collectionArray[TaskRequirement.RED] ?: 0
-                            Color.YELLOW -> count += player.collectionArray[TaskRequirement.YELLOW] ?: 0
-                            Color.GREEN -> count += player.collectionArray[TaskRequirement.GREEN] ?: 0
-                            else -> {}
-                        }
-                    }
-
-                    if (region.requirementsNight) {
-                        count += player.collectionArray[TaskRequirement.NIGHT] ?: 0
-                    }
-
-                    if (region.requirementsClue) {
-                        count += player.collectionArray[TaskRequirement.CLUE] ?: 0
-                    }
-
-                    if (region.requirementsQuartet) {
-                        val blue = player.collectionArray[TaskRequirement.BLUE] ?: 0
-                        val red = player.collectionArray[TaskRequirement.RED] ?: 0
-                        val yellow = player.collectionArray[TaskRequirement.YELLOW] ?: 0
-                        val green = player.collectionArray[TaskRequirement.GREEN] ?: 0
-                        if (blue > 0 && red > 0) {
-                            if (yellow > 0 && green > 0) {
-                                count += minOf(blue, red, yellow, green)
-                            }
-                        }
-                    }
-
-                    // If no requirements at all, just add questScore
-                    if (count == 0) {
-                        totalScore += region.questScore
-                    } else {
-                        totalScore += region.questScore * count
-                    }
-                }
-                // add region to evaluatedRegions
-                evaluatedRegions.add(region)
-            }
-            // update collectionArray with ALL regions for sanctuary scoring
-            updateCollectionArray(player, player.regionPile)
-
-            for (sanctuary in player.sanctuaryPile) {
-                if (sanctuary.questScore > 0) {
-                    var multiplier = 0
-
-                    // Count fulfilled Wonder requirements
-                    for (requiredWonder in sanctuary.requirementsWonder) {
-                        when (requiredWonder) {
-                            Wonder.MINERAL -> multiplier += player.collectionArray[TaskRequirement.MINERAL] ?: 0
-                            Wonder.ANIMAL -> multiplier += player.collectionArray[TaskRequirement.ANIMAL] ?: 0
-                            Wonder.PLANT -> multiplier += player.collectionArray[TaskRequirement.PLANT] ?: 0
-                            Wonder.NONE -> {}
-                        }
-                    }
-
-                    // Count fulfilled Color requirements
-                    for (requiredColor in sanctuary.requirementsColor) {
-                        when (requiredColor) {
-                            Color.BLUE -> multiplier += player.collectionArray[TaskRequirement.BLUE] ?: 0
-                            Color.RED -> multiplier += player.collectionArray[TaskRequirement.RED] ?: 0
-                            Color.YELLOW -> multiplier += player.collectionArray[TaskRequirement.YELLOW] ?: 0
-                            Color.GREEN -> multiplier += player.collectionArray[TaskRequirement.GREEN] ?: 0
-                            else -> {}
-                        }
-                    }
-
-                    // Count Night symbols
-                    if (sanctuary.requirementsNight) {
-                        multiplier += player.collectionArray[TaskRequirement.NIGHT] ?: 0
-                    }
-
-                    // Count Clue symbols
-                    if (sanctuary.requirementsClue) {
-                        multiplier += player.collectionArray[TaskRequirement.CLUE] ?: 0
-                    }
-
-                    // Check Quartet
-                    if (sanctuary.requirementsQuartet) {
-                        val blueCount = player.collectionArray[TaskRequirement.BLUE] ?: 0
-                        val redCount = player.collectionArray[TaskRequirement.RED] ?: 0
-                        val yellowCount = player.collectionArray[TaskRequirement.YELLOW] ?: 0
-                        val greenCount = player.collectionArray[TaskRequirement.GREEN] ?: 0
-
-                        if (blueCount > 0 && redCount > 0) {
-                            if (yellowCount > 0 && greenCount > 0) {
-                                multiplier += minOf(blueCount, redCount, yellowCount, greenCount)
-                            }
-                        }
-                    }
-
-                    // If no requirements, give fixed points
-                    if (sanctuary.requirementsWonder.isEmpty() &&
-                        sanctuary.requirementsColor.isEmpty() &&
-                        !sanctuary.requirementsNight ) {
-                        if (!sanctuary.requirementsClue &&
-                            !sanctuary.requirementsQuartet) {
-                            totalScore += sanctuary.questScore
-                        }
-                    } else {
-                        totalScore += sanctuary.questScore * multiplier
-                    }
-                }
-            }
+            totalScore += scoreRegions(player)
+            totalScore += scoreSanctuaries(player)
 
             player.score = totalScore
         }
+    }
+
+    /**
+     * help function to calculate the score by Regions
+     */
+    private fun scoreRegions(player: Player): Int {
+        var totalScore = 0
+        val evaluatedRegions = mutableListOf<RegionCard>()
+
+        // score regions right to left
+        val regionsReversed = player.regionPile.reversed()
+        for (region in regionsReversed) {
+            // update collectionArray
+            updateCollectionArray(player, evaluatedRegions)
+
+            if (checkRequirements(region, player) && region.questScore > 0) {
+                var count = 0
+
+                // Count how many times requirements are fulfilled
+                for (wonder in region.requirementsWonder) {
+                    when (wonder) {
+                        Wonder.MINERAL -> count += player.collectionArray[TaskRequirement.MINERAL] ?: 0
+                        Wonder.ANIMAL -> count += player.collectionArray[TaskRequirement.ANIMAL] ?: 0
+                        Wonder.PLANT -> count += player.collectionArray[TaskRequirement.PLANT] ?: 0
+                        Wonder.NONE -> {}
+                    }
+                }
+
+                for (color in region.requirementsColor) {
+                    when (color) {
+                        Color.BLUE -> count += player.collectionArray[TaskRequirement.BLUE] ?: 0
+                        Color.RED -> count += player.collectionArray[TaskRequirement.RED] ?: 0
+                        Color.YELLOW -> count += player.collectionArray[TaskRequirement.YELLOW] ?: 0
+                        Color.GREEN -> count += player.collectionArray[TaskRequirement.GREEN] ?: 0
+                        else -> {}
+                    }
+                }
+
+                if (region.requirementsNight) {
+                    count += player.collectionArray[TaskRequirement.NIGHT] ?: 0
+                }
+
+                if (region.requirementsClue) {
+                    count += player.collectionArray[TaskRequirement.CLUE] ?: 0
+                }
+
+                if (region.requirementsQuartet) {
+                    val blue = player.collectionArray[TaskRequirement.BLUE] ?: 0
+                    val red = player.collectionArray[TaskRequirement.RED] ?: 0
+                    val yellow = player.collectionArray[TaskRequirement.YELLOW] ?: 0
+                    val green = player.collectionArray[TaskRequirement.GREEN] ?: 0
+                    if (blue > 0 && red > 0) {
+                        if (yellow > 0 && green > 0) {
+                            count += minOf(blue, red, yellow, green)
+                        }
+                    }
+                }
+
+                // If no requirements at all, just add questScore
+                if (count == 0) {
+                    totalScore += region.questScore
+                } else {
+                    totalScore += region.questScore * count
+                }
+            }
+            // add region to evaluatedRegions
+            evaluatedRegions.add(region)
+        }
+
+        return totalScore
+    }
+
+    /**
+     * help function to calculate the score by Sancturies
+     */
+    private fun scoreSanctuaries(player: Player): Int {
+        var totalScore = 0
+
+        updateCollectionArray(player, player.regionPile)
+
+        for (sanctuary in player.sanctuaryPile) {
+            if (sanctuary.questScore > 0) {
+                var multiplier = 0
+
+                // Count fulfilled Wonder requirements
+                for (requiredWonder in sanctuary.requirementsWonder) {
+                    when (requiredWonder) {
+                        Wonder.MINERAL -> multiplier += player.collectionArray[TaskRequirement.MINERAL] ?: 0
+                        Wonder.ANIMAL -> multiplier += player.collectionArray[TaskRequirement.ANIMAL] ?: 0
+                        Wonder.PLANT -> multiplier += player.collectionArray[TaskRequirement.PLANT] ?: 0
+                        Wonder.NONE -> {}
+                    }
+                }
+
+                // Count fulfilled Color requirements
+                for (requiredColor in sanctuary.requirementsColor) {
+                    when (requiredColor) {
+                        Color.BLUE -> multiplier += player.collectionArray[TaskRequirement.BLUE] ?: 0
+                        Color.RED -> multiplier += player.collectionArray[TaskRequirement.RED] ?: 0
+                        Color.YELLOW -> multiplier += player.collectionArray[TaskRequirement.YELLOW] ?: 0
+                        Color.GREEN -> multiplier += player.collectionArray[TaskRequirement.GREEN] ?: 0
+                        else -> {}
+                    }
+                }
+
+                // Count Night symbols
+                if (sanctuary.requirementsNight) {
+                    multiplier += player.collectionArray[TaskRequirement.NIGHT] ?: 0
+                }
+
+                // Count Clue symbols
+                if (sanctuary.requirementsClue) {
+                    multiplier += player.collectionArray[TaskRequirement.CLUE] ?: 0
+                }
+
+                // Check Quartet
+                if (sanctuary.requirementsQuartet) {
+                    val blueCount = player.collectionArray[TaskRequirement.BLUE] ?: 0
+                    val redCount = player.collectionArray[TaskRequirement.RED] ?: 0
+                    val yellowCount = player.collectionArray[TaskRequirement.YELLOW] ?: 0
+                    val greenCount = player.collectionArray[TaskRequirement.GREEN] ?: 0
+
+                    if (blueCount > 0 && redCount > 0) {
+                        if (yellowCount > 0 && greenCount > 0) {
+                            multiplier += minOf(blueCount, redCount, yellowCount, greenCount)
+                        }
+                    }
+                }
+
+                // If no requirements, give fixed points
+                if (sanctuary.requirementsWonder.isEmpty() &&
+                    sanctuary.requirementsColor.isEmpty() &&
+                    !sanctuary.requirementsNight ) {
+                    if (!sanctuary.requirementsClue &&
+                        !sanctuary.requirementsQuartet) {
+                        totalScore += sanctuary.questScore
+                    }
+                } else {
+                    totalScore += sanctuary.questScore * multiplier
+                }
+            }
+        }
+
+        return totalScore
     }
 
     /**
