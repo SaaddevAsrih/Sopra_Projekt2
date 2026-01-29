@@ -12,6 +12,10 @@ import entity.Wonder
  */
 object HardBotStrategy : BotStrategy {
 
+    override fun calculateDiscardStartingHandCards(game: Game): List<Int> {
+        TODO("Not yet implemented")
+    }
+
     /**
      * Calculates the best [entity.SanctuaryCard] from the player's [entity.Player.sanctuaryChoice]
      *

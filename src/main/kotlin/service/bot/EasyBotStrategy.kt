@@ -7,6 +7,11 @@ import entity.Game
  */
 object EasyBotStrategy : BotStrategy {
 
+
+    override fun calculateDiscardStartingHandCards(game: Game): List<Int> {
+        TODO("Not yet implemented")
+    }
+
     /**
      * Picks a random [entity.SanctuaryCard] from the player's [entity.Player.sanctuaryChoice]
      * and uses it to invoke [service.PlayerActionService.chooseSanctuary].
