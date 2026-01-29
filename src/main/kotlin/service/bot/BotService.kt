@@ -21,7 +21,6 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
         val currentPlayer = game.players[game.currentPlayer]
 
         if (!currentPlayer.playerType.name.contains("BOT")) return
-//nur debugging kann für prod raus
         println("BOT TURN: ${currentPlayer.name} type=${currentPlayer.playerType}")
 
         val strategy = when (currentPlayer.playerType) {
@@ -33,6 +32,10 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
         }
 
         when {
+            game.advancedMode && currentPlayer.playerHand.size == 5 ->
+                rootService.gameService.discardStartingHandCards(
+                    strategy.calculateDiscardStartingHandCards(game))
+
             !currentPlayer.playedRegionCard ->
                 playerActionService.playRegionFromHand(
                     strategy.calculateChoiceRegionFromHand(game)
