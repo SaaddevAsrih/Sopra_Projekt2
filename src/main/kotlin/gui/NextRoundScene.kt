@@ -11,7 +11,7 @@ import tools.aqua.bgw.visual.ColorVisual
 /**
  * scene displayed when a round ends.
  */
-class NextRoundScene() : MenuScene(1920, 1080), Refreshable {
+class NextRoundScene : MenuScene(1920, 1080), Refreshable {
 
         private val infoLabel = Label(
             posX = 0,

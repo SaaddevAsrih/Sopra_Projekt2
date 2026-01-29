@@ -16,7 +16,7 @@ import tools.aqua.bgw.visual.ImageVisual
 /**
  * scene displayed when the game has finished.
  */
-class EndGameScene() : MenuScene(1920, 1080), Refreshable {
+class EndGameScene : MenuScene(1920, 1080), Refreshable {
 
     private val p1Label = Label(
         posX = 750, posY = 215, width = 600, height = 80,
