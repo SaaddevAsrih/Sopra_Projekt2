@@ -8,6 +8,8 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 
 /**
  * Class to test the nextPlayer method in the game.
@@ -88,6 +90,34 @@ class NextPlayerTest {
 
         assertEquals(expectedNextPlayer, currentGame.currentPlayer,
             "The current player should be $expectedNextPlayer")
+    }
+
+    /**
+     * Tests for non-existent game
+     */
+    @Test
+    fun noGameTest(){
+        rootServiceGame.currentGame = null
+
+        rootServiceGame.gameService.nextPlayer()
+
+        assertNull(rootServiceGame.currentGame)
+    }
+
+    /**
+     * Tests the allPlayed == true case
+     */
+    @Test
+    fun allPlayedTest(){
+        val currentGame = rootServiceGame.currentGame
+        assertNotNull(currentGame, "Game should not be null")
+        currentGame.players[0].playedRegionCard = true
+        currentGame.players[1].playedRegionCard = true
+        val currentPlayer = currentGame.currentPlayer
+
+        rootServiceGame.gameService.nextPlayer()
+
+        assertNotEquals(currentPlayer, currentGame.currentPlayer)
     }
 
 }
