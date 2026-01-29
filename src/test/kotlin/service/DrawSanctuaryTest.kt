@@ -4,6 +4,7 @@ import entity.*
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFails
 import kotlin.test.assertTrue
 
 /**
@@ -88,6 +89,43 @@ class DrawSanctuaryTest {
 
         assertTrue(player.sanctuaryChoice.isEmpty(), "Spieler darf keine Karte ziehen, weil seine Discovery Time nicht höher als vorher ist")
     }
+
+    /**
+     * Tests for non-existent [Game]
+     */
+    @Test
+    fun noGameTest(){
+        rootService.currentGame = null
+
+        assertFails { gameService.drawSanctuary() }
+    }
+
+    /**
+     * Tests the cases of roundCounter == 8
+     */
+    @Test
+    fun testLastRoundCases(){
+        val player1 = Player("Alice", PlayerType.HOTSEAT)
+        val player2 = Player("Bob", PlayerType.HOTSEAT)
+
+        val game = Game(listOf(player1,player2), hotSeat = true, advancedMode = false, randomOrder = false)
+        game.playOrder.add(0)
+        game.playOrder.add(1)
+        rootService.currentGame = game
+
+        game.currentPlayer = 1
+        gameService.drawSanctuary()
+
+        assertEquals(0,player1.sanctuaryChoice.size)
+        assertEquals(0,player1.sanctuaryChoice.size)
+
+        game.currentPlayer = 0
+        gameService.drawSanctuary()
+
+        assertEquals(0,player1.sanctuaryChoice.size)
+        assertEquals(0,player1.sanctuaryChoice.size)
+    }
+
     //outsourced and always same cards just with selectable clue for tests
     private fun createDummySanctuary(hasClue: Boolean): SanctuaryCard {
         return SanctuaryCard(
