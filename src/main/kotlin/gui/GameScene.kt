@@ -32,6 +32,21 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
     private var botActionVisualDelayPending = false
     val delay = DelayAnimation(duration = 3000).apply { onFinished = { refreshAfterGameStart() } }
 
+    // Discard Phase State
+    private val selectedDiscardIndices = mutableListOf<Int>()
+
+    val discardButton = Button(
+        posX = 685,
+        posY = 820, // Positioned above the hand
+        width = 300,
+        height = 60,
+        text = "Discard Selected (0/2)",
+        font = Font(size = 20, fontWeight = Font.FontWeight.BOLD),
+        visual = ColorVisual(139, 0, 0) // Dark Red for visibility
+    ).apply {
+        isVisible = false
+    }
+
     /**
      * saveButton to save the current state of the game
      */
@@ -200,13 +215,24 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         opacity = 1.0
         addComponents(saveButton, seeAllCardsButton, playerHand, grid, sanctuaryCards, regionCardsStack,
             sanctuaryCardsStack, tableCards, undoButton, redoButton, sanctuaryChoice, currentPlayerLabel,
-            instructionLabel, roundLabel)
+            instructionLabel, roundLabel, discardButton)
 
 
 
         saveButton.onMouseClicked = {
             rootService.playerActionService.save()
         }
+        
+        discardButton.onMouseClicked = {
+            val game = rootService.currentGame
+            if (game != null && selectedDiscardIndices.size == 2) {
+                 rootService.gameService.discardStartingHandCards(selectedDiscardIndices)
+                 rootService.gameService.nextPlayer()
+                 selectedDiscardIndices.clear()
+                 discardButton.isVisible = true
+            }
+        }
+        
         undoButton.onMouseClicked = {
             rootService.playerActionService.undo()
         }
@@ -281,22 +307,64 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         sanctuaryCardViews.clear()
 
         // Populate Player Hand
-        player.playerHand.forEach { card ->
+        player.playerHand.forEachIndexed { cardIndex, card ->
             val cardView = createCardView(card)
             cardView.showFront()
-            cardView.isDraggable = true
-            cardView.onDragGestureEnded = { _, success ->
-                if (success) {
-                    cardView.isDraggable = false
+            
+            // Check for Discard Phase (Advanced Mode, Round 1, Hand Size 5)
+            if (game.advancedMode && game.roundCounter == 1 &&
+                player.playerHand.size == 5 &&
+                player == game.players[game.currentPlayer] &&
+                !player.playerType.name.contains("BOT")
+            ) {
+                 cardView.isDraggable = false // selection mode instead of drag
+                 
+                 cardView.onMouseClicked = {
+                    if (selectedDiscardIndices.contains(cardIndex)) {
+                        selectedDiscardIndices.remove(cardIndex)
+                        cardView.opacity = 1.0
+                    } else {
+                        if (selectedDiscardIndices.size < 2) {
+                            selectedDiscardIndices.add(cardIndex)
+                            cardView.opacity = 0.5
+                        }
+                    }
+                    discardButton.text = "Discard Selected (${selectedDiscardIndices.size}/2)"
+                    discardButton.isVisible = true // Ensure visible
+                }
+
+                // Restore visual state if rebuilding view
+                if (selectedDiscardIndices.contains(cardIndex)) {
+                     cardView.opacity = 0.5
+                }
+                
+            } else {
+                // Normal Game Mode Drag/Drop
+                cardView.isDraggable = true
+                cardView.onDragGestureEnded = { _, success ->
+                    if (success) {
+                        cardView.isDraggable = false
+                    }
+                }
+                cardView.onMouseEntered = {
+                    cardView.scale = 1.2
+                }
+                cardView.onMouseExited = {
+                    cardView.scale = 1.0
                 }
             }
-            cardView.onMouseEntered = {
-                cardView.scale = 1.2
-            }
-            cardView.onMouseExited = {
-                cardView.scale = 1.0
-            }
             playerHand.add(cardView)
+        }
+        
+        // Show Discard Button if active
+         if (game.advancedMode && game.roundCounter == 1 && player.playerHand.size == 5
+                                                                    && !player.playerType.name.contains("BOT")) {
+             discardButton.isVisible = true
+             discardButton.text = "Discard Selected (${selectedDiscardIndices.size}/2)"
+              instructionLabel.text = "Select 2 cards to discard!"
+        } else {
+             discardButton.isVisible = false
+             selectedDiscardIndices.clear()
         }
 
         // Populate Player Region Grid (Played Cards)
