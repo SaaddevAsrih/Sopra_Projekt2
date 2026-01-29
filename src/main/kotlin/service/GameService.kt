@@ -229,8 +229,10 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                         val red = player.collectionArray[TaskRequirement.RED] ?: 0
                         val yellow = player.collectionArray[TaskRequirement.YELLOW] ?: 0
                         val green = player.collectionArray[TaskRequirement.GREEN] ?: 0
-                        if (blue > 0 && red > 0 && yellow > 0 && green > 0) {
-                            count += minOf(blue, red, yellow, green)
+                        if (blue > 0 && red > 0) {
+                            if (yellow > 0 && green > 0) {
+                                count += minOf(blue, red, yellow, green)
+                            }
                         }
                     }
 
@@ -289,8 +291,10 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                         val yellowCount = player.collectionArray[TaskRequirement.YELLOW] ?: 0
                         val greenCount = player.collectionArray[TaskRequirement.GREEN] ?: 0
 
-                        if (blueCount > 0 && redCount > 0 && yellowCount > 0 && greenCount > 0) {
-                            multiplier += minOf(blueCount, redCount, yellowCount, greenCount)
+                        if (blueCount > 0 && redCount > 0) {
+                            if (yellowCount > 0 && greenCount > 0) {
+                                multiplier += minOf(blueCount, redCount, yellowCount, greenCount)
+                            }
                         }
                     }
 
@@ -479,8 +483,10 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             val yellowCount = player.collectionArray[TaskRequirement.YELLOW] ?: 0
             val greenCount = player.collectionArray[TaskRequirement.GREEN] ?: 0
 
-            if (blueCount > 0 && redCount > 0 && yellowCount > 0 && greenCount > 0) {
-                hasAtLeastOne = true
+            if (blueCount > 0 && redCount > 0) {
+                if (yellowCount > 0 && greenCount > 0) {
+                    hasAtLeastOne = true
+                }
             }
         }
         return hasAtLeastOne
