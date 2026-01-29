@@ -42,7 +42,6 @@ class NetworkServiceTest2 {
      *
      * @param state the desired network state to reach
      * @param timeout maximum milliseconds to wait (default: 5000)
-     *
      * @throws IllegalStateException if desired state is not reached within the [timeout]
      */
     private fun RootService.waitForState(state: ConnectionState, timeout: Int = 5000) {
