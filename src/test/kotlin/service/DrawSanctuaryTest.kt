@@ -113,13 +113,15 @@ class DrawSanctuaryTest {
         game.playOrder.add(1)
         rootService.currentGame = game
 
-        game.currentPlayer = 1
+        game.roundCounter = 8
+
+        game.currentPlayer = 0
         gameService.drawSanctuary()
 
         assertEquals(0,player1.sanctuaryChoice.size)
         assertEquals(0,player1.sanctuaryChoice.size)
 
-        game.currentPlayer = 0
+        game.currentPlayer = 1
         gameService.drawSanctuary()
 
         assertEquals(0,player1.sanctuaryChoice.size)
