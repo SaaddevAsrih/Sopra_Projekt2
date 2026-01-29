@@ -301,10 +301,11 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                     // If no requirements, give fixed points
                     if (sanctuary.requirementsWonder.isEmpty() &&
                         sanctuary.requirementsColor.isEmpty() &&
-                        !sanctuary.requirementsNight &&
-                        !sanctuary.requirementsClue &&
-                        !sanctuary.requirementsQuartet) {
-                        totalScore += sanctuary.questScore
+                        !sanctuary.requirementsNight ) {
+                        if (!sanctuary.requirementsClue &&
+                            !sanctuary.requirementsQuartet) {
+                            totalScore += sanctuary.questScore
+                        }
                     } else {
                         totalScore += sanctuary.questScore * multiplier
                     }
@@ -405,12 +406,11 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         //Check requirements
         if (card.requirementsWonder.isEmpty() &&
-            card.requirementsColor.isEmpty() &&
-            !card.requirementsNight &&
-            !card.requirementsClue &&
-            !card.requirementsQuartet
-        ) {
-            return true
+            card.requirementsColor.isEmpty() && !card.requirementsNight) {
+            if (!card.requirementsClue &&
+                !card.requirementsQuartet) {
+                return true
+            }
         }
 
         // check for Wonder-Requirements

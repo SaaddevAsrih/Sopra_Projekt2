@@ -270,9 +270,10 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
 
             if (index != -1 && game != null) {
                 val player = game.players[game.currentPlayer]
-                if (!player.playerType.name.contains("BOT") && player.playerType != PlayerType.ONLINE &&
-                    player.sanctuaryChoice.isEmpty() && !player.playedRegionCard) {
-                    rootService.playerActionService.playRegionFromHand(index)
+                if (!player.playerType.name.contains("BOT") && player.playerType != PlayerType.ONLINE) {
+                    if (player.sanctuaryChoice.isEmpty() && !player.playedRegionCard) {
+                        rootService.playerActionService.playRegionFromHand(index)
+                    }
                 }
             }
         }
@@ -324,31 +325,30 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
             // Check for Discard Phase (Advanced Mode, Round 1, Hand Size 5)
             if (game.advancedMode && game.roundCounter == 1 &&
                 player.playerHand.size == 5 &&
-                player == game.players[game.currentPlayer] &&
-                !player.playerType.name.contains("BOT") &&
-                player.playerType != PlayerType.ONLINE
-            ) {
-                 cardView.isDraggable = false // selection mode instead of drag
-                 
-                 cardView.onMouseClicked = {
-                    if (selectedDiscardIndices.contains(cardIndex)) {
-                        selectedDiscardIndices.remove(cardIndex)
-                        cardView.opacity = 1.0
-                    } else {
-                        if (selectedDiscardIndices.size < 2) {
-                            selectedDiscardIndices.add(cardIndex)
-                            cardView.opacity = 0.5
-                        }
-                    }
-                    discardButton.text = "Discard Selected (${selectedDiscardIndices.size}/2)"
-                    discardButton.isVisible = true // Ensure visible
-                }
+                player == game.players[game.currentPlayer]) {
+                if (!player.playerType.name.contains("BOT") &&
+                    player.playerType != PlayerType.ONLINE) {
+                    cardView.isDraggable = false // selection mode instead of drag
 
-                // Restore visual state if rebuilding view
-                if (selectedDiscardIndices.contains(cardIndex)) {
-                     cardView.opacity = 0.5
+                    cardView.onMouseClicked = {
+                        if (selectedDiscardIndices.contains(cardIndex)) {
+                            selectedDiscardIndices.remove(cardIndex)
+                            cardView.opacity = 1.0
+                        } else {
+                            if (selectedDiscardIndices.size < 2) {
+                                selectedDiscardIndices.add(cardIndex)
+                                cardView.opacity = 0.5
+                            }
+                        }
+                        discardButton.text = "Discard Selected (${selectedDiscardIndices.size}/2)"
+                        discardButton.isVisible = true // Ensure visible
+                    }
+
+                    // Restore visual state if rebuilding view
+                    if (selectedDiscardIndices.contains(cardIndex)) {
+                        cardView.opacity = 0.5
+                    }
                 }
-                
             } else {
                 // Normal Game Mode Drag/Drop
                 cardView.isDraggable = true
@@ -368,12 +368,13 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
         }
         
         // Show Discard Button if active
-         if (game.advancedMode && game.roundCounter == 1 && player.playerHand.size == 5
-                                                                    && !player.playerType.name.contains("BOT")
-                                                                    && player.playerType != PlayerType.ONLINE) {
-             discardButton.isVisible = true
-             discardButton.text = "Discard Selected (${selectedDiscardIndices.size}/2)"
-              instructionLabel.text = "Select 2 cards to discard!"
+         if (game.advancedMode && game.roundCounter == 1 && player.playerHand.size == 5) {
+             if (!player.playerType.name.contains("BOT")
+                 && player.playerType != PlayerType.ONLINE) {
+                 discardButton.isVisible = true
+                 discardButton.text = "Discard Selected (${selectedDiscardIndices.size}/2)"
+                 instructionLabel.text = "Select 2 cards to discard!"
+             }
         } else {
              discardButton.isVisible = false
              selectedDiscardIndices.clear()
@@ -425,9 +426,10 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
             cardView.onMouseClicked = {
                 val currentPlayer = game.players[game.currentPlayer]
                 if (!currentPlayer.playerType.name.contains("BOT") && currentPlayer.playerType != PlayerType.ONLINE
-                    && currentPlayer.sanctuaryChoice.isEmpty() && currentPlayer.playedRegionCard &&
-                    !currentPlayer.chosenRegionCard) {
-                    rootService.playerActionService.chooseRegionFromTable(index)
+                    && currentPlayer.sanctuaryChoice.isEmpty()) {
+                    if (currentPlayer.playedRegionCard && !currentPlayer.chosenRegionCard) {
+                        rootService.playerActionService.chooseRegionFromTable(index)
+                    }
                 }
             }
             
