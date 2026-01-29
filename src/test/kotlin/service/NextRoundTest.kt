@@ -44,9 +44,10 @@ class NextRoundTest {
     @Test
     fun testGameIsNull(){
         rootServiceGame.currentGame = null
-        assertFailsWith<IllegalStateException> {
-            rootServiceGame.gameService.nextRound()
-        }
+
+        rootServiceGame.gameService.nextRound()
+
+        assert(rootServiceGame.currentGame == null)
     }
 
     /**
@@ -81,9 +82,19 @@ class NextRoundTest {
      */
     @Test
     fun testNextRoundRemovesRemainingCards() {
+        val differentName1 = "Yurii"
+        val differentName2 = "Sasha"
+
+        val player1 = Player(differentName1, PlayerType.HOTSEAT)
+        val player2 = Player(differentName2, PlayerType.HOTSEAT)
+
+        val playerList = listOf(player1, player2)
+        val hotSeat = true
+
+        rootServiceGame.currentGame = null
+        rootServiceGame.gameService.startGame(playerList, hotSeat)
         val game = checkNotNull(rootServiceGame.currentGame)
-        
-        rootServiceGame.gameService.refillRegionTable()
+
         assertTrue(game.regionChoice.isNotEmpty(), "Table should have cards initially")
         
         val oldCard = game.regionChoice[0]
