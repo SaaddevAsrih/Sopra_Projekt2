@@ -301,6 +301,17 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     /**
+     * function to send the chosen hand cards in advanced mode
+     */
+    fun sendSelectedStartHandMessage(cards: List<Int>) {
+        check(connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS)
+
+        client?.sendGameActionMessage(SelectedStartingHandMessage(cards))
+
+        updateStateBasedOnTurn()
+    }
+
+    /**
      * Sends the selected region card to the opponent and updates the state.
      */
     fun sendSelectedRegionCardMessage(cardId: Int) {

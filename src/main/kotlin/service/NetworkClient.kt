@@ -127,6 +127,9 @@ class NetworkClient(playerName: String, host: String, secret: String, var networ
         networkService.onPhase2MessageReceived(message)
     }
 
+    /**
+     * function to disconnect from the server
+     */
     private fun disconnectAndError(message: Any) {
         networkService.disconnect()
         error(message)
