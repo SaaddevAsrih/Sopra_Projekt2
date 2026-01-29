@@ -303,7 +303,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     /**
      * function to send the chosen hand cards in advanced mode
      */
-    fun sendSelectedStartHandMessage(cards: List<Int>) {
+    fun sendSelectedStartingHandMessage(cards: List<Int>) {
         check(connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS)
 
         client?.sendGameActionMessage(SelectedStartingHandMessage(cards))
@@ -486,15 +486,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             }
         }
     }
-
-    /**
-    Sends the selected starting hand (kept cards) to the opponent.
-     */
-
-    fun sendSelectedStartingHandMessage(keptCardIds: List<Int>) {
-        check(connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS)
-        client?.sendGameActionMessage(SelectedStartingHandMessage(keptCardIds))}
-
     /**
      * Object for the Server insides
      */
