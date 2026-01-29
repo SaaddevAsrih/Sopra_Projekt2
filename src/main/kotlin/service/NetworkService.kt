@@ -303,7 +303,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     /**
      * function to send the chosen hand cards in advanced mode
      */
-    fun sendSelectedStartHandMessage(cards: List<Int>) {
+    fun sendSelectedStartingHandMessage(cards: List<Int>) {
         check(connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS)
 
         client?.sendGameActionMessage(SelectedStartingHandMessage(cards))
@@ -395,8 +395,23 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                     }
                 }
             }
-            if (connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS) {
-                if (game.players[game.currentPlayer].playerType != PlayerType.ONLINE) {
+        }
+        rootService.gameService.nextPlayer()
+
+        if (connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS) {
+
+            // Check if the NEW current player still needs to discard (Hand size 5)
+            // If so, stay in SELECT_ADVANCED_MODE_CARDS (waiting for them to act)
+            // If hand size is 3, they are ready -> Phase 1 starts (or they wait)
+
+            val currentPlayer = game.players[game.currentPlayer]
+
+            if (currentPlayer.playerHand.size == 5) {
+                // Still setup phase for the new player
+                updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
+            } else {
+                // Setup done for everyone (assuming 2 players or sequential completeness)
+                if (currentPlayer.playerType != PlayerType.ONLINE) {
                     updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
                 } else {
                     updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
@@ -471,7 +486,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             }
         }
     }
-
     /**
      * Object for the Server insides
      */
