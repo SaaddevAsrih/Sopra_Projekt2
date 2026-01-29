@@ -52,7 +52,7 @@ class DiscardStartingHandCardsTest {
             Player("Bob", PlayerType.HOTSEAT))
         gameService.startGame(playerList = list, advancedMode = false)
         val indices = listOf(0,2)
-        assertThrows<IllegalStateException> { gameService.discardStartingHandCards(indices) }
+        assertThrows<IllegalArgumentException> { gameService.discardStartingHandCards(indices) }
 
     }
 
@@ -67,7 +67,7 @@ class DiscardStartingHandCardsTest {
         val game = checkNotNull(rootService.currentGame) { "Game not created"}
         game.roundCounter = 2
         val indices = listOf(0,4)
-        assertThrows<IllegalStateException> { gameService.discardStartingHandCards(indices) }
+        assertThrows<IllegalArgumentException> { gameService.discardStartingHandCards(indices) }
 
     }
 }
