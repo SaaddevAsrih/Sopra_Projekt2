@@ -10,10 +10,8 @@ import tools.aqua.bgw.visual.ColorVisual
 
 /**
  * scene displayed when a round ends.
- *
- * @param rootService The central service.
  */
-class NextRoundScene(private val rootService: RootService) : MenuScene(1920, 1080), Refreshable {
+class NextRoundScene() : MenuScene(1920, 1080), Refreshable {
 
         private val infoLabel = Label(
             posX = 0,

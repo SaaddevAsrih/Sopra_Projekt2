@@ -437,7 +437,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         if (game.roundCounter != 8) {
             val regionId = message.selectedRegionCard
             require(regionId in allRegions.indices) { "Invalid region card ID" }
-            val regionCard = allRegions[regionId!!]
+            checkNotNull(regionId)
+            val regionCard = allRegions[regionId]
 
             // Check if card is on the table
             require(regionCard in game.regionChoice) { "Selected region card not found on table" }
