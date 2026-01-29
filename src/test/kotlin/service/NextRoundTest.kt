@@ -101,4 +101,18 @@ class NextRoundTest {
         // Table size should be correct (Players + 1)
         assertEquals(3, game.regionChoice.size, "Table should be refilled to correct size (Players + 1)")
     }
+
+    /**
+     * Tests that the game ends (currentGame becomes null) when nextRound is called
+     * and the round counter is 8.
+     */
+    @Test
+    fun testNextRoundEndsGame() {
+        val game = checkNotNull(rootServiceGame.currentGame) { "Game should not be null" }
+
+        game.roundCounter = 8
+        rootServiceGame.gameService.nextRound()
+
+        assertNull(rootServiceGame.currentGame, "Game should be null after nextRound() in round 8")
+    }
 }
