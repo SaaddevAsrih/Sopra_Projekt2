@@ -9,7 +9,6 @@ import kotlin.test.*
 
 /**
  * Test class for NetworkService.
- *
  */
 class NetworkServiceTest {
 
