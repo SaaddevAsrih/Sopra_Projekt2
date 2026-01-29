@@ -88,11 +88,14 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * @param indices A list of two indices referring to the current player's hand
      */
     fun discardStartingHandCards(indices: List<Int>) {
+
         val game = checkNotNull(rootService.currentGame) { "No Game running" }
         require(game.advancedMode) { "advancedMode must be active" }
         require(game.roundCounter == 1) { "Only callable in first Round" }
 
         val player = game.players[game.currentPlayer]
+
+        println("discard start: current=${game.currentPlayer} hand=${player.playerHand.size} idx=$indices")
 
         require(player.playerHand.size == 5) { "Starting hand must be size 5" }
         require(indices.size == 2) { "2 Cards need to be selected" }
@@ -111,6 +114,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         game.regionDrawPile.addAll(removedCards)
         game.regionDrawPile.shuffle()
+
+        println("discard done: hand=${player.playerHand.size} drawPile=${game.regionDrawPile.size}")
 
         onAllRefreshables { refreshAfterGameStart() }
     }

@@ -32,10 +32,12 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
         }
 
         when {
-            game.advancedMode && currentPlayer.playerHand.size == 5 ->
-                rootService.gameService.discardStartingHandCards(
+            game.advancedMode && currentPlayer.playerHand.size == 5 -> {
+                    rootService.gameService.discardStartingHandCards(
                     strategy.calculateDiscardStartingHandCards(game))
-
+                    rootService.gameService.nextPlayer()
+                    return
+                }
             !currentPlayer.playedRegionCard ->
                 playerActionService.playRegionFromHand(
                     strategy.calculateChoiceRegionFromHand(game)
