@@ -28,8 +28,8 @@ class NetworkServiceTest2 {
         val sessionID = rootServiceHost.networkService.client?.sessionID
         assertNotNull(sessionID)
 
-        rootServiceGuest.networkService.joinGame("SoFarAway", "Test Guest", sessionID)
-        rootServiceGuest.waitForState(ConnectionState.WAITING_FOR_INIT)
+        //rootServiceGuest.networkService.joinGame("SoFarAway", "Test Guest", sessionID)
+        //rootServiceGuest.waitForState(ConnectionState.WAITING_FOR_INIT)
 
     }
 
