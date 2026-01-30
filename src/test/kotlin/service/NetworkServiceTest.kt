@@ -9,7 +9,6 @@ import kotlin.test.*
 
 /**
  * Test class for NetworkService.
- *
  */
 class NetworkServiceTest {
 
@@ -575,7 +574,7 @@ class NetworkServiceTest {
 
         networkService.sendSelectedStartingHandMessage(listOf(0,2,3))
 
-        assertEquals(ConnectionState.PLAYING_WAITING_FOR_OPPONENT, networkService.connectionState)
+        assertEquals(ConnectionState.SELECT_ADVANCED_MODE_CARDS, networkService.connectionState)
     }
 
     /**
