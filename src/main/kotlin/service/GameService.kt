@@ -36,9 +36,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         if (playerList.size !in 2..6) {
             throw IllegalArgumentException("There must be 2-6 Players.")
         }
-        if (rootService.currentGame != null) {
-            throw IllegalStateException("There is already an active game.")
-        }
+        require(rootService.currentGame != null) {"There is already an active game."}
         for (i in playerList.indices) {
             for (j in i + 1 until playerList.size) {
                 if (playerList[i].name == playerList[j].name) {
@@ -212,26 +210,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 continue
             }
 
-            var count = 0
-
-            for (wonder in region.requirementsWonder) {
-                count += when (wonder) {
-                    Wonder.MINERAL -> player.collectionArray[TaskRequirement.MINERAL] ?: 0
-                    Wonder.ANIMAL -> player.collectionArray[TaskRequirement.ANIMAL] ?: 0
-                    Wonder.PLANT -> player.collectionArray[TaskRequirement.PLANT] ?: 0
-                    Wonder.NONE -> 0
-                }
-            }
-
-            for (color in region.requirementsColor) {
-                count += when (color) {
-                    Color.BLUE -> player.collectionArray[TaskRequirement.BLUE] ?: 0
-                    Color.RED -> player.collectionArray[TaskRequirement.RED] ?: 0
-                    Color.YELLOW -> player.collectionArray[TaskRequirement.YELLOW] ?: 0
-                    Color.GREEN -> player.collectionArray[TaskRequirement.GREEN] ?: 0
-                    else -> 0
-                }
-            }
+            var count = countWonderAndColorRegion(region, player)
 
             if (region.requirementsNight) {
                 count += player.collectionArray[TaskRequirement.NIGHT] ?: 0
@@ -261,6 +240,30 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         return totalScore
     }
 
+    private fun countWonderAndColorRegion(region: RegionCard, player: Player): Int {
+        var count = 0
+
+        for (wonder in region.requirementsWonder) {
+            count += when (wonder) {
+                Wonder.MINERAL -> player.collectionArray[TaskRequirement.MINERAL] ?: 0
+                Wonder.ANIMAL -> player.collectionArray[TaskRequirement.ANIMAL] ?: 0
+                Wonder.PLANT -> player.collectionArray[TaskRequirement.PLANT] ?: 0
+                Wonder.NONE -> 0
+            }
+        }
+
+        for (color in region.requirementsColor) {
+            count += when (color) {
+                Color.BLUE -> player.collectionArray[TaskRequirement.BLUE] ?: 0
+                Color.RED -> player.collectionArray[TaskRequirement.RED] ?: 0
+                Color.YELLOW -> player.collectionArray[TaskRequirement.YELLOW] ?: 0
+                Color.GREEN -> player.collectionArray[TaskRequirement.GREEN] ?: 0
+                else -> 0
+            }
+        }
+        return count
+    }
+
     /**
      * help function to calculate the score by Sancturies
      */
@@ -273,26 +276,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
             if (sanctuary.questScore <= 0) continue
 
-            var multiplier = 0
-
-            for (wonder in sanctuary.requirementsWonder) {
-                multiplier += when (wonder) {
-                    Wonder.MINERAL -> player.collectionArray[TaskRequirement.MINERAL] ?: 0
-                    Wonder.ANIMAL -> player.collectionArray[TaskRequirement.ANIMAL] ?: 0
-                    Wonder.PLANT -> player.collectionArray[TaskRequirement.PLANT] ?: 0
-                    Wonder.NONE -> 0
-                }
-            }
-
-            for (color in sanctuary.requirementsColor) {
-                multiplier += when (color) {
-                    Color.BLUE -> player.collectionArray[TaskRequirement.BLUE] ?: 0
-                    Color.RED -> player.collectionArray[TaskRequirement.RED] ?: 0
-                    Color.YELLOW -> player.collectionArray[TaskRequirement.YELLOW] ?: 0
-                    Color.GREEN -> player.collectionArray[TaskRequirement.GREEN] ?: 0
-                    else -> 0
-                }
-            }
+            var multiplier = countWonderAndColorSanctuary(sanctuary, player)
 
             if (sanctuary.requirementsNight) {
                 multiplier += player.collectionArray[TaskRequirement.NIGHT] ?: 0
@@ -330,6 +314,30 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         }
 
         return totalScore
+    }
+
+    private fun countWonderAndColorSanctuary(sanctuary: SanctuaryCard, player: Player):Int {
+        var multiplier = 0
+
+        for (wonder in sanctuary.requirementsWonder) {
+            multiplier += when (wonder) {
+                Wonder.MINERAL -> player.collectionArray[TaskRequirement.MINERAL] ?: 0
+                Wonder.ANIMAL -> player.collectionArray[TaskRequirement.ANIMAL] ?: 0
+                Wonder.PLANT -> player.collectionArray[TaskRequirement.PLANT] ?: 0
+                Wonder.NONE -> 0
+            }
+        }
+
+        for (color in sanctuary.requirementsColor) {
+            multiplier += when (color) {
+                Color.BLUE -> player.collectionArray[TaskRequirement.BLUE] ?: 0
+                Color.RED -> player.collectionArray[TaskRequirement.RED] ?: 0
+                Color.YELLOW -> player.collectionArray[TaskRequirement.YELLOW] ?: 0
+                Color.GREEN -> player.collectionArray[TaskRequirement.GREEN] ?: 0
+                else -> 0
+            }
+        }
+        return multiplier
     }
 
     /**
