@@ -36,7 +36,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         if (playerList.size !in 2..6) {
             throw IllegalArgumentException("There must be 2-6 Players.")
         }
-        require(rootService.currentGame != null) {"There is already an active game."}
+        if (rootService.currentGame != null) {
+            throw IllegalStateException("There is already an active game.")
+        }
         for (i in playerList.indices) {
             for (j in i + 1 until playerList.size) {
                 if (playerList[i].name == playerList[j].name) {
