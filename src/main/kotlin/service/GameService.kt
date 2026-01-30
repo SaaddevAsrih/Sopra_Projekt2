@@ -189,6 +189,23 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
             player.score = totalScore
         }
+
+        for (player in game.players) {
+            print(player.name + ": ")
+            for(ind in player.regionPile.indices) {
+                print((ind + 1).toString() + ": " + player.regionPile[ind].collectedPoints)
+                println()
+            }
+            println()
+            for(ind in player.sanctuaryPile.indices) {
+                print((ind + 1).toString() + ": " + player.sanctuaryPile[ind].collectedPoints)
+                println()
+            }
+            println()
+            println()
+            println()
+        }
+
     }
 
     /**
