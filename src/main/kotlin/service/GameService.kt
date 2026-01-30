@@ -199,16 +199,14 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val evaluatedRegions = mutableListOf<RegionCard>()
 
         for (region in player.regionPile.asReversed()) {
-
+            evaluatedRegions.add(region)
             updateCollectionArray(player, evaluatedRegions)
 
             if (region.questScore <= 0) {
-                evaluatedRegions.add(region)
                 continue
             }
 
             if (!checkRequirements(region, player)) {
-                evaluatedRegions.add(region)
                 continue
             }
 
@@ -255,14 +253,14 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             }
 
             totalScore += if (count == 0) region.questScore else region.questScore * count
-            evaluatedRegions.add(region)
+            region.collectedPoints =  if (count == 0) region.questScore else region.questScore * count
         }
 
         return totalScore
     }
 
     /**
-     * help function to calculate the score by Sancturies
+     * help function to calculate the score by Sanctuaries
      */
     private fun scoreSanctuaries(player: Player): Int {
         var totalScore = 0
@@ -327,6 +325,13 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             } else {
                 sanctuary.questScore * multiplier
             }
+
+            sanctuary.collectedPoints = if (hasNoRequirements) {
+                sanctuary.questScore
+            } else {
+                sanctuary.questScore * multiplier
+            }
+
         }
 
         return totalScore
