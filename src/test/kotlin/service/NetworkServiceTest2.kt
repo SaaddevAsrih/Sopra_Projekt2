@@ -81,13 +81,13 @@ class NetworkServiceTest2 {
                 Player("Test Guest", PlayerType.ONLINE)),
             hotSeat = false, advancedMode = true, randomOrder = false)
 
-        val game = rootServiceGuest.currentGame
+        val game = rootServiceHost.currentGame
         checkNotNull(game)
-        val guestPlayer = game.players[1]
+        val hostPlayer = game.players[0]
 
-        rootServiceGuest.networkService.updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
-        rootServiceGuest.networkService.sendSelectedStartingHandMessage(listOf(0, 2))
+        rootServiceHost.networkService.updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
+        rootServiceHost.networkService.sendSelectedStartingHandMessage(listOf(0, 2))
 
-        assertEquals(3, guestPlayer.playerHand.size)
+        assertEquals(3, hostPlayer.playerHand.size)
     }
 }

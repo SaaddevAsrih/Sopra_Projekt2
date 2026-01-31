@@ -16,6 +16,9 @@ class RefillRegionTableTest {
     private lateinit var rootService: RootService
     private lateinit var gameService: GameService
 
+    /**
+     * set up the services
+     */
     @BeforeTest
     fun setUp() {
         rootService = RootService()
