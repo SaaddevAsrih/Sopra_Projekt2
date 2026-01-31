@@ -114,7 +114,7 @@ class StartGameTest {
         gameService.startGame(playerList = list)
         checkNotNull(rootService.currentGame)
 
-        assertThrows<IllegalStateException> {
+        assertThrows< IllegalArgumentException> {
             gameService.startGame(playerList = list)
         }
     }
