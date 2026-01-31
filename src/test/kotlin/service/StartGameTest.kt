@@ -112,9 +112,9 @@ class StartGameTest {
     fun testCurrentGame() {
         val list = listOf(Player("Anna", PlayerType.HOTSEAT), Player("Bob", PlayerType.HOTSEAT))
         gameService.startGame(playerList = list)
-        checkNotNull(rootService.currentGame)
+        checkNotNull(rootService.currentGame){"Game not created"}
 
-        assertThrows<IllegalStateException> {
+        assertThrows<IllegalStateException>("Game already created") {
             gameService.startGame(playerList = list)
         }
     }
