@@ -1,6 +1,7 @@
 package service
 
 import org.junit.jupiter.api.assertThrows
+import tools.aqua.bgw.net.common.response.Errors
 import tools.aqua.bgw.net.common.response.GameActionResponse
 import tools.aqua.bgw.net.common.response.GameActionResponseStatus
 import kotlin.test.*
@@ -35,7 +36,8 @@ class OnGameActionResponseTest  {
 
         assertThrows<IllegalStateException> {
             client.onGameActionResponse(
-                GameActionResponse(GameActionResponseStatus.SUCCESS, errorMessages = TODO())
+                GameActionResponse(GameActionResponseStatus.SUCCESS,
+                    errorMessages = Errors(emptyMap()))
             )
         }
     }
@@ -48,7 +50,7 @@ class OnGameActionResponseTest  {
         networkService.updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
 
         client.onGameActionResponse(GameActionResponse(GameActionResponseStatus.SUCCESS,
-            errorMessages = TODO())
+            errorMessages = Errors(emptyMap()))
         )
 
         assertEquals(ConnectionState.PLAYING_SELECT_REGION_CARD, networkService.connectionState)
@@ -61,8 +63,11 @@ class OnGameActionResponseTest  {
     fun testGameActionResponseErrorDisconnects() {
         networkService.updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
 
-        assertThrows<IllegalStateException> { client.onGameActionResponse(GameActionResponse
-            (GameActionResponseStatus.SERVER_ERROR, errorMessages = TODO()))
+        assertThrows<IllegalStateException> {
+            client.onGameActionResponse(
+            GameActionResponse(GameActionResponseStatus.SERVER_ERROR, errorMessages = Errors(
+                mapOf("Server" to listOf("Internal server error"))))
+            )
         }
 
         assertEquals(ConnectionState.DISCONNECTED, networkService.connectionState)
