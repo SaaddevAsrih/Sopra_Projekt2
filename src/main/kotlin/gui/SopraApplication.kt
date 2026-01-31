@@ -36,7 +36,7 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
         }
     }
 
-    private val endGameScene= EndGameScene().apply {
+    private val endGameScene: EndGameScene = EndGameScene().apply {
         closeButton.onMouseClicked={
             exit()
         }
