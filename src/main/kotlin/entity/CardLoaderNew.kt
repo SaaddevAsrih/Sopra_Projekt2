@@ -52,7 +52,7 @@ object CardLoaderNew {
             requirementsNight = card.quest?.types?.contains("night") == true,
             requirementsClue = card.quest?.types?.contains("clue") == true,
             requirementsQuartet = card.quest?.types?.contains("biome_all") == true,
-            requirementsWonder = card.quest?.prerequisites?.toWonderList().orEmpty(),
+            requirementsWonder = requirementsWonder(card),
             requirementsColor = requirementsColor(card),
             explorationTime = card.time.duration,
             prerequisite = card.quest?.prerequisites?.toWonderList().orEmpty()
@@ -74,7 +74,7 @@ object CardLoaderNew {
             requirementsNight = card.quest?.types?.contains("night") == true,
             requirementsClue = card.quest?.types?.contains("clue") == true,
             requirementsQuartet = card.quest?.types?.contains("biome_all") == true,
-            requirementsWonder = card.quest?.prerequisites?.toWonderList().orEmpty(),
+            requirementsWonder = requirementsWonder(card),
             requirementsColor = requirementsColor(card)
         )
     }
@@ -105,7 +105,21 @@ object CardLoaderNew {
             if ("biome_red" in types) add(Color.RED)
             if ("biome_green" in types) add(Color.GREEN)
         }
-        return colors.ifEmpty { listOf(Color.NONE) }
+        return colors
+    }
+
+    /**
+     * function to transform all wonder requirements
+     * @param card the card to be transformed
+     */
+    private fun requirementsWonder(card: CardDtoNew): List<Wonder> {
+        val types = card.quest?.types.orEmpty()
+        val wonders = buildList {
+            if ("wonders_mineral" in types) add(Wonder.MINERAL)
+            if ("wonders_animal" in types) add(Wonder.ANIMAL)
+            if ("wonders_plant" in types) add(Wonder.PLANT)
+        }
+        return wonders
     }
 
     /**
@@ -115,7 +129,7 @@ object CardLoaderNew {
         repeat(mineral) { add(Wonder.MINERAL) }
         repeat(animal) { add(Wonder.ANIMAL) }
         repeat(plant) { add(Wonder.PLANT) }
-    }.ifEmpty { listOf(Wonder.NONE) }
+    }
 
     /**
      * function to transform wonders

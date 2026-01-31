@@ -20,6 +20,9 @@ import kotlinx.serialization.Serializable
  * @property explorationTime time needed to explore the region.
  * @param prerequisite
  * @property prerequisite
+ *
+ * @param collectedPoints tells how many points this card has brought at the end of the game.
+ * @property collectedPoints tells how many points this card has brought at the end of the game.
  */
 
 @Serializable
@@ -36,5 +39,6 @@ data class RegionCard(
                 val requirementsWonder: List<Wonder>,
                 val requirementsColor: List<Color>,
                 val explorationTime: Int,
-                val prerequisite: List<Wonder>
+                val prerequisite: List<Wonder>,
+                var collectedPoints : Int = 0
 )

@@ -17,6 +17,8 @@ import kotlinx.serialization.Serializable
  * @param requirementsQuartet Indicates whether the quest requires a quartet
  * @param requirementsWonder The required Wonder symbols for this quest's requirement
  * @property requirementsColor The required color  for this quest's requirement
+ * @property collectedPoints tells how many points this card has brought at the end of the game.
+ * @param collectedPoints tells how many points this card has brought at the end of the game.
  */
 @Serializable
 data class SanctuaryCard(
@@ -30,5 +32,6 @@ data class SanctuaryCard(
     val requirementsClue: Boolean,
     val requirementsQuartet: Boolean,
     val requirementsWonder: List<Wonder>,
-    val requirementsColor: List<Color>
+    val requirementsColor: List<Color>,
+    var collectedPoints : Int = 0
 )
