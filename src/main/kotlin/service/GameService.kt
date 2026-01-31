@@ -268,6 +268,13 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             }
         }
 
+        multiplier += calculateMultiplierColorsQuartet(player, region)
+
+        return multiplier
+    }
+
+    private fun calculateMultiplierColorsQuartet(player: Player, region : RegionCard): Int {
+        var multiplier = 0
         if (region.requirementsQuartet) {
             val blue = player.collectionArray[TaskRequirement.BLUE] ?: 0
             val red = player.collectionArray[TaskRequirement.RED] ?: 0
@@ -280,7 +287,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 }
             }
         }
-
         return multiplier
     }
 
@@ -319,7 +325,14 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             }
         }
 
-        if (sanctuary.requirementsQuartet) {
+        multiplier += calculateMultiplierColorsQuartet(player, sanctuary)
+
+        return multiplier
+    }
+
+    private fun calculateMultiplierColorsQuartet(player: Player, region : SanctuaryCard): Int {
+        var multiplier = 0
+        if (region.requirementsQuartet) {
             val blue = player.collectionArray[TaskRequirement.BLUE] ?: 0
             val red = player.collectionArray[TaskRequirement.RED] ?: 0
             val yellow = player.collectionArray[TaskRequirement.YELLOW] ?: 0
@@ -331,7 +344,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 }
             }
         }
-
         return multiplier
     }
 
@@ -411,15 +423,23 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             if (clue) clueCount++
         }
 
-        // count evaluated regions
-        for (region in evaluatedRegions) {
-            countSymbols(region.wonder, region.color, region.night, region.clue)
+        fun countRegions(evaluatedRegions: List<RegionCard>){
+            for (region in evaluatedRegions) {
+                countSymbols(region.wonder, region.color, region.night, region.clue)
+            }
         }
 
+        // count evaluated regions
+        countRegions(evaluatedRegions)
+
         // count sanctuaries
-        for (sanctuary in player.sanctuaryPile) {
-            countSymbols(sanctuary.wonder, sanctuary.color, sanctuary.night, sanctuary.clue)
+        fun countSanctuaries() {
+            for (sanctuary in player.sanctuaryPile) {
+                countSymbols(sanctuary.wonder, sanctuary.color, sanctuary.night, sanctuary.clue)
+            }
         }
+
+        countSanctuaries()
 
         // store in collectionArray
         player.collectionArray[TaskRequirement.MINERAL] = mineralCount
@@ -470,6 +490,23 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     private fun checkRequirementsWonderAndSymbols(card: RegionCard, player: Player): Boolean {
         var hasAtLeastOne = false
 
+        hasAtLeastOne = checkRequirementsWonders(card, player)
+
+        if (card.requirementsNight && (player.collectionArray[TaskRequirement.NIGHT] ?: 0) > 0) {
+            hasAtLeastOne = true
+        }
+
+        if (card.requirementsClue && (player.collectionArray[TaskRequirement.CLUE] ?: 0) > 0) {
+            hasAtLeastOne = true
+        }
+
+
+        return hasAtLeastOne
+    }
+
+    private fun checkRequirementsWonders(card: RegionCard, player: Player): Boolean {
+        var hasAtLeastOne = false
+
         for (requiredWonder in card.requirementsWonder) {
             when (requiredWonder) {
                 Wonder.MINERAL -> {
@@ -490,27 +527,36 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 Wonder.NONE -> {}
             }
         }
-
-        if (card.requirementsNight) {
-            if ((player.collectionArray[TaskRequirement.NIGHT] ?: 0) > 0) {
-                hasAtLeastOne = true
-            }
-        }
-
-        if (card.requirementsClue) {
-            if ((player.collectionArray[TaskRequirement.CLUE] ?: 0) > 0) {
-                hasAtLeastOne = true
-            }
-        }
-
-
         return hasAtLeastOne
     }
 
     private fun checkRequirementsColor(card: RegionCard, player: Player): Boolean {
         var hasAtLeastOne = false
 
-        // check Color-Requirements
+        hasAtLeastOne = checkRequirementColorNoQuartet(card, player)
+
+        // check Quartet-Requirement
+        if (card.requirementsQuartet) {
+            val blueCount = player.collectionArray[TaskRequirement.BLUE] ?: 0
+            val redCount = player.collectionArray[TaskRequirement.RED] ?: 0
+            val yellowCount = player.collectionArray[TaskRequirement.YELLOW] ?: 0
+            val greenCount = player.collectionArray[TaskRequirement.GREEN] ?: 0
+
+            if (blueCount > 0 && redCount > 0) {
+                if (yellowCount > 0 && greenCount > 0) {
+                    hasAtLeastOne = true
+                }
+            }
+        }
+
+
+        return hasAtLeastOne
+
+    }
+
+    private fun checkRequirementColorNoQuartet(card: RegionCard, player: Player): Boolean {
+        var hasAtLeastOne = false
+
         for (requiredColor in card.requirementsColor) {
             when (requiredColor) {
                 Color.BLUE -> {
@@ -536,24 +582,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 else -> {}
             }
         }
-
-        // check Quartet-Requirement
-        if (card.requirementsQuartet) {
-            val blueCount = player.collectionArray[TaskRequirement.BLUE] ?: 0
-            val redCount = player.collectionArray[TaskRequirement.RED] ?: 0
-            val yellowCount = player.collectionArray[TaskRequirement.YELLOW] ?: 0
-            val greenCount = player.collectionArray[TaskRequirement.GREEN] ?: 0
-
-            if (blueCount > 0 && redCount > 0) {
-                if (yellowCount > 0 && greenCount > 0) {
-                    hasAtLeastOne = true
-                }
-            }
-        }
-
-
         return hasAtLeastOne
-
     }
 
     /**
