@@ -85,8 +85,8 @@ class NetworkServiceTest2 {
         checkNotNull(game)
         val hostPlayer = game.players[0]
 
-        rootServiceGuest.networkService.updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
-        rootServiceGuest.networkService.sendSelectedStartingHandMessage(listOf(0, 2))
+        rootServiceHost.networkService.updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
+        rootServiceHost.networkService.sendSelectedStartingHandMessage(listOf(0, 2))
 
         assertEquals(3, hostPlayer.playerHand.size)
     }
