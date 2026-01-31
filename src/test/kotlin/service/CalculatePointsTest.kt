@@ -716,5 +716,478 @@ class CalculatePointsTest {
 
         assertEquals(12, player.score, "Player should have 12 points (2 PLANT × 6)")
     }
+    /**
+     * Tests multiple Wonder requirements (MINERAL + ANIMAL).
+     */
+    @Test
+    fun `calculatePoints should score multiple Wonder requirements correctly`() {
+        val player = Player("TestPlayer", PlayerType.HOTSEAT)
 
+        // Provide 1 MINERAL and 2 ANIMAL
+        val region1 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.BLUE, wonder = Wonder.MINERAL,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 1, prerequisite = emptyList()
+        )
+
+        val region2 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.RED, wonder = Wonder.ANIMAL,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 2, prerequisite = emptyList()
+        )
+
+        val region3 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.YELLOW, wonder = Wonder.ANIMAL,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 3, prerequisite = emptyList()
+        )
+
+        // Requires MINERAL OR ANIMAL, gives 3 points each
+        val scoringRegion = RegionCard(
+            night = false, questScore = 3, clue = false,
+            color = Color.GREEN, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = listOf(Wonder.MINERAL, Wonder.ANIMAL),
+            requirementsColor = emptyList(),
+            explorationTime = 10, prerequisite = emptyList()
+        )
+
+        player.regionPile.add(scoringRegion)
+        player.regionPile.add(region3)
+        player.regionPile.add(region2)
+        player.regionPile.add(region1)
+
+        val game = Game(
+            players = listOf(player),
+            hotSeat = true,
+            advancedMode = false,
+            randomOrder = false
+        )
+        game.roundCounter = 8
+        player.chosenSanctuary = true
+
+        rootService.currentGame = game
+
+        gameService.calculatePoints()
+
+        assertEquals(9, player.score, "Player should have 9 points (1+2=3 wonders × 3)")
+    }
+
+    /**
+     * Tests sanctuary with Wonder requirements (MINERAL).
+     */
+    @Test
+    fun `calculatePoints should score sanctuary with Wonder requirements`() {
+        val player = Player("TestPlayer", PlayerType.HOTSEAT)
+
+        // Provide 3 MINERAL wonders from regions
+        val region1 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.BLUE, wonder = Wonder.MINERAL,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 1, prerequisite = emptyList()
+        )
+
+        val region2 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.RED, wonder = Wonder.MINERAL,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 2, prerequisite = emptyList()
+        )
+
+        val region3 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.YELLOW, wonder = Wonder.MINERAL,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 3, prerequisite = emptyList()
+        )
+
+        player.regionPile.add(region3)
+        player.regionPile.add(region2)
+        player.regionPile.add(region1)
+
+        // Sanctuary requires MINERAL, gives 4 points per MINERAL
+        val sanctuary = SanctuaryCard(
+            night = false, questScore = 4, clue = false,
+            color = Color.NONE, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = listOf(Wonder.MINERAL),
+            requirementsColor = emptyList()
+        )
+
+        player.sanctuaryPile.add(sanctuary)
+
+        val game = Game(
+            players = listOf(player),
+            hotSeat = true,
+            advancedMode = false,
+            randomOrder = false
+        )
+        game.roundCounter = 8
+        player.chosenSanctuary = true
+
+        rootService.currentGame = game
+
+        gameService.calculatePoints()
+
+        assertEquals(12, player.score, "Player should have 12 points from sanctuary (3 MINERAL × 4)")
+    }
+
+    /**
+     * Tests sanctuary with Night and Clue requirements.
+     */
+    @Test
+    fun `calculatePoints should score sanctuary with Night and Clue requirements`() {
+        val player = Player("TestPlayer", PlayerType.HOTSEAT)
+
+        // Provide 2 Night and 1 Clue
+        val region1 = RegionCard(
+            night = true, questScore = 0, clue = false,
+            color = Color.BLUE, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 1, prerequisite = emptyList()
+        )
+
+        val region2 = RegionCard(
+            night = true, questScore = 0, clue = true,
+            color = Color.RED, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 2, prerequisite = emptyList()
+        )
+
+        player.regionPile.add(region2)
+        player.regionPile.add(region1)
+
+        // Sanctuary requires Night AND Clue, gives 5 points each
+        val sanctuary = SanctuaryCard(
+            night = false, questScore = 5, clue = false,
+            color = Color.NONE, wonder = Wonder.NONE,
+            requirementsNight = true, requirementsClue = true,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(),
+            requirementsColor = emptyList()
+        )
+
+        player.sanctuaryPile.add(sanctuary)
+
+        val game = Game(
+            players = listOf(player),
+            hotSeat = true,
+            advancedMode = false,
+            randomOrder = false
+        )
+        game.roundCounter = 8
+        player.chosenSanctuary = true
+
+        rootService.currentGame = game
+
+        gameService.calculatePoints()
+
+        assertEquals(15, player.score, "Player should have 15 points (2 Night + 1 Clue = 3 × 5)")
+    }
+
+    /**
+     * Tests sanctuary with color requirements (GREEN).
+     */
+    @Test
+    fun `calculatePoints should score sanctuary with color requirements`() {
+        val player = Player("TestPlayer", PlayerType.HOTSEAT)
+
+        // Provide 4 GREEN cards
+        val region1 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.GREEN, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 1, prerequisite = emptyList()
+        )
+
+        val region2 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.GREEN, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 2, prerequisite = emptyList()
+        )
+
+        val region3 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.GREEN, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 3, prerequisite = emptyList()
+        )
+
+        val region4 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.GREEN, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 4, prerequisite = emptyList()
+        )
+
+        player.regionPile.add(region4)
+        player.regionPile.add(region3)
+        player.regionPile.add(region2)
+        player.regionPile.add(region1)
+
+        // Sanctuary requires GREEN, gives 3 points per GREEN
+        val sanctuary = SanctuaryCard(
+            night = false, questScore = 3, clue = false,
+            color = Color.NONE, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(),
+            requirementsColor = listOf(Color.GREEN)
+        )
+
+        player.sanctuaryPile.add(sanctuary)
+
+        val game = Game(
+            players = listOf(player),
+            hotSeat = true,
+            advancedMode = false,
+            randomOrder = false
+        )
+        game.roundCounter = 8
+        player.chosenSanctuary = true
+
+        rootService.currentGame = game
+
+        gameService.calculatePoints()
+
+        assertEquals(12, player.score, "Player should have 12 points from sanctuary (4 GREEN × 3)")
+    }
+
+    /**
+     * Tests sanctuary with multiple color requirements (BLUE + RED).
+     */
+    @Test
+    fun `calculatePoints should score sanctuary with multiple color requirements`() {
+        val player = Player("TestPlayer", PlayerType.HOTSEAT)
+
+        // Provide 2 BLUE and 3 RED
+        val blue1 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.BLUE, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 1, prerequisite = emptyList()
+        )
+
+        val blue2 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.BLUE, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 2, prerequisite = emptyList()
+        )
+
+        val red1 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.RED, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 3, prerequisite = emptyList()
+        )
+
+        val red2 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.RED, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 4, prerequisite = emptyList()
+        )
+
+        val red3 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.RED, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 5, prerequisite = emptyList()
+        )
+
+        player.regionPile.add(red3)
+        player.regionPile.add(red2)
+        player.regionPile.add(red1)
+        player.regionPile.add(blue2)
+        player.regionPile.add(blue1)
+
+        // Sanctuary requires BLUE OR RED, gives 2 points each
+        val sanctuary = SanctuaryCard(
+            night = false, questScore = 2, clue = false,
+            color = Color.NONE, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(),
+            requirementsColor = listOf(Color.BLUE, Color.RED)
+        )
+
+        player.sanctuaryPile.add(sanctuary)
+
+        val game = Game(
+            players = listOf(player),
+            hotSeat = true,
+            advancedMode = false,
+            randomOrder = false
+        )
+        game.roundCounter = 8
+        player.chosenSanctuary = true
+
+        rootService.currentGame = game
+
+        gameService.calculatePoints()
+
+        assertEquals(10, player.score, "Player should have 10 points (2 BLUE + 3 RED = 5 × 2)")
+    }
+
+    /**
+     * Tests sanctuary with quartet requirement.
+     */
+    @Test
+    fun `calculatePoints should score sanctuary with quartet requirement`() {
+        val player = Player("TestPlayer", PlayerType.HOTSEAT)
+
+        // Provide 2 of each color (2 complete quartets)
+        val colors = listOf(Color.BLUE, Color.RED, Color.YELLOW, Color.GREEN)
+        var time = 1
+
+        for (color in colors) {
+                repeat(2) {
+                    player.regionPile.add(
+                        RegionCard(
+                            night = false, questScore = 0, clue = false,
+                            color = color, wonder = Wonder.NONE,
+                            requirementsNight = false, requirementsClue = false,
+                            requirementsQuartet = false,
+                            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+                            explorationTime = time++, prerequisite = emptyList()
+                        )
+                    )
+                }
+            }
+
+        // Sanctuary requires quartet, gives 7 points per quartet
+        val sanctuary = SanctuaryCard(
+            night = false, questScore = 7, clue = false,
+            color = Color.NONE, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = true,
+            requirementsWonder = emptyList(),
+            requirementsColor = emptyList()
+        )
+
+        player.sanctuaryPile.add(sanctuary)
+
+        val game = Game(
+            players = listOf(player),
+            hotSeat = true,
+            advancedMode = false,
+            randomOrder = false
+        )
+        game.roundCounter = 8
+        player.chosenSanctuary = true
+
+        rootService.currentGame = game
+
+        gameService.calculatePoints()
+
+        assertEquals(14, player.score, "Player should have 14 points from sanctuary")
+    }
+    /**
+     * Tests sanctuary with YELLOW color requirement.
+     */
+    @Test
+    fun `calculatePoints should score sanctuary with YELLOW color requirement`() {
+        val player = Player("TestPlayer", PlayerType.HOTSEAT)
+
+        // Provide 3 YELLOW cards
+        val yellow1 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.YELLOW, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 1, prerequisite = emptyList()
+        )
+
+        val yellow2 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.YELLOW, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 2, prerequisite = emptyList()
+        )
+
+        val yellow3 = RegionCard(
+            night = false, questScore = 0, clue = false,
+            color = Color.YELLOW, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(), requirementsColor = emptyList(),
+            explorationTime = 3, prerequisite = emptyList()
+        )
+
+        player.regionPile.add(yellow3)
+        player.regionPile.add(yellow2)
+        player.regionPile.add(yellow1)
+
+        // Sanctuary requires YELLOW, gives 4 points per YELLOW
+        val sanctuary = SanctuaryCard(
+            night = false, questScore = 4, clue = false,
+            color = Color.NONE, wonder = Wonder.NONE,
+            requirementsNight = false, requirementsClue = false,
+            requirementsQuartet = false,
+            requirementsWonder = emptyList(),
+            requirementsColor = listOf(Color.YELLOW)
+        )
+
+        player.sanctuaryPile.add(sanctuary)
+
+        val game = Game(
+            players = listOf(player),
+            hotSeat = true,
+            advancedMode = false,
+            randomOrder = false
+        )
+        game.roundCounter = 8
+        player.chosenSanctuary = true
+
+        rootService.currentGame = game
+
+        gameService.calculatePoints()
+
+        assertEquals(12, player.score, "Player should have 12 points from sanctuary")
+    }
 }
