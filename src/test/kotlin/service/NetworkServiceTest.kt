@@ -601,4 +601,84 @@ class NetworkServiceTest {
 
         assertEquals(ConnectionState.PLAYING_SELECT_REGION_CARD, networkService.connectionState)
     }
+    @Test
+    fun testRefreshablesUpdates() {
+        var actualState: ConnectionState? = null
+        var joinedPlayer: String? = null
+
+        val refreshable = object : Refreshable {
+            override fun refreshConnectionState(newState: ConnectionState) {
+                actualState = newState
+            }
+
+            override fun refreshAfterPlayerJoined(sender: String) {
+                joinedPlayer = sender
+            }
+        }
+        rootService.addRefreshable(refreshable)
+
+        networkService.updateConnectionState(ConnectionState.CONNECTED)
+        assertEquals(ConnectionState.CONNECTED, actualState)
+
+        networkService.onPlayerJoined("New Guy")
+        assertEquals("New Guy", joinedPlayer)
+    }
+
+    @Test
+    fun testStartingHandLogic() {
+        // Setup game with Online player
+        val localPlayer = Player("Local", PlayerType.HOTSEAT)
+        val onlinePlayer = Player("Online", PlayerType.ONLINE)
+        rootService.gameService.startGame(listOf(localPlayer, onlinePlayer), false, true, false)
+        val game = checkNotNull(rootService.currentGame)
+
+        networkService.updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
+        
+        // Clear hands (simulating they picked cards)
+        localPlayer.playerHand.clear()
+        onlinePlayer.playerHand.clear()
+        
+        game.currentPlayer = 0
+        
+        networkService.sendSelectedStartingHandMessage(listOf(1, 2, 3))
+        assertEquals(ConnectionState.PLAYING_WAITING_FOR_OPPONENT, networkService.connectionState)
+    }
+
+    @Test
+    fun testPhase2MessageReceived() {
+        // Setup game
+        val localPlayer = Player("Local", PlayerType.HOTSEAT)
+        val onlinePlayer = Player("Online", PlayerType.ONLINE)
+        rootService.gameService.startGame(listOf(localPlayer, onlinePlayer), false, false, false)
+        networkService.updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+        
+        val game = checkNotNull(rootService.currentGame)
+        game.currentPlayer = 1 // OnlinePlayer turn
+        
+        // Give OnlinePlayer a sanctuary choice so it works
+        val sanct = networkService.allSanctuaries[0]
+        onlinePlayer.sanctuaryChoice.add(sanct)
+        
+        // Test receive valid message
+        val sanctId = networkService.allSanctuaries.indexOf(sanct) + 68
+        val msg = PhaseTwoMessage(0, sanctId)
+        networkService.onPhase2MessageReceived(msg)
+        
+        // Check if sanctuary was taken
+        assertTrue(onlinePlayer.sanctuaryPile.contains(sanct))
+    }
+    
+    @Test
+    fun testPhase2MessageError() {
+         // Setup game
+        val localPlayer = Player("Local", PlayerType.HOTSEAT)
+        val onlinePlayer = Player("Online", PlayerType.ONLINE)
+        rootService.gameService.startGame(listOf(localPlayer, onlinePlayer), false, false, false)
+        networkService.updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+        
+        // Should fail because sanctuary ID 500 is invalid
+        assertThrows<IllegalArgumentException> {
+            networkService.onPhase2MessageReceived(PhaseTwoMessage(0, 500))
+        }
+    }
 }
