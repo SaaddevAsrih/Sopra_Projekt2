@@ -121,6 +121,16 @@ class NextRoundTest {
     fun testNextRoundEndsGame() {
         val game = checkNotNull(rootServiceGame.currentGame) { "Game should not be null" }
 
+        val player1 = game.players[0]
+        val player2 = game.players[1]
+        player1.playedRegionCard = true
+        player2.playedRegionCard = true
+        player1.chosenSanctuary = true
+        player2.chosenSanctuary = true
+        player1.chosenRegionCard = true
+        player2.chosenRegionCard = true
+
+
         game.roundCounter = 8
         rootServiceGame.gameService.nextRound()
 
