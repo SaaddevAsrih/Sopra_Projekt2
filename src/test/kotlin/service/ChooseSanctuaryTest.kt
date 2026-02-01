@@ -1,11 +1,6 @@
 package service
 
-import entity.Color
-import entity.Game
-import entity.Player
-import entity.PlayerType
-import entity.SanctuaryCard
-import entity.Wonder
+import entity.*
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertFailsWith

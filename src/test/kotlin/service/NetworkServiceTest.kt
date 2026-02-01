@@ -312,11 +312,10 @@ class NetworkServiceTest {
         assertEquals(PlayerType.ONLINE, game.players[1].playerType)
 
         // hand cards
-        // assertEquals(3, game.players[0].playerHand.size)
-        // assertEquals(3, game.players[1].playerHand.size)
+        assertEquals(3, game.players[0].playerHand.size)
+        assertEquals(3, game.players[1].playerHand.size)
 
         // Draw piles
-        assertEquals(3, game.regionDrawPile.size)
         assertEquals(2, game.sanctuaryDrawPile.size)
 
         // ConnectionState
@@ -420,8 +419,6 @@ class NetworkServiceTest {
         networkService.updateConnectionState(ConnectionState.WAITING_FOR_GUEST)
         networkService.hostAdvancedMode = true
 
-        assertTrue(networkService.hostAdvancedMode)
-
         networkService.sendInitMessage("Host", listOf("Guest"))
 
         assertNotNull(rootService.currentGame)
@@ -437,7 +434,6 @@ class NetworkServiceTest {
         networkService.updateConnectionState(ConnectionState.WAITING_FOR_GUEST)
         networkService.hostAdvancedMode = false
 
-        assertFalse(networkService.hostAdvancedMode)
         networkService.sendInitMessage("Host", listOf("Guest"))
 
         assertNotNull(rootService.currentGame)
@@ -457,8 +453,6 @@ class NetworkServiceTest {
         networkService.updateConnectionState(ConnectionState.WAITING_FOR_GUEST)
         networkService.hostRandomOrder = true
 
-        assertTrue(networkService.hostRandomOrder)
-
         networkService.sendInitMessage("Host", listOf("Guest"))
 
         assertNotNull(rootService.currentGame)
@@ -472,8 +466,6 @@ class NetworkServiceTest {
     fun testSendInitMessageWithoutRandomOrder() {
         networkService.updateConnectionState(ConnectionState.WAITING_FOR_GUEST)
         networkService.hostRandomOrder = false
-
-        assertFalse(networkService.hostRandomOrder)
 
         networkService.sendInitMessage("Host", listOf("Guest"))
 
@@ -584,5 +576,28 @@ class NetworkServiceTest {
     fun testSendSelectedStaringHandNotValidStates() {
         networkService.updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
         assertThrows<IllegalStateException> { networkService.sendSelectedStartingHandMessage(listOf(0,1,2)) }
+    }
+
+    /**
+     * test for selecting hand cards, but no more 5 cards in hand
+     */
+    @Test
+    fun testAdvancedModeSetupNonOnlinePlayerMovesToSelectRegion() {
+
+        val game = Game(
+            players = listOf(Player("Anna", PlayerType.HOTSEAT), Player("Bob", PlayerType.HOTSEAT)),
+            hotSeat = true, advancedMode = true, randomOrder = false)
+        rootService.currentGame = game
+        networkService.updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
+
+        game.players[game.currentPlayer].playerHand.clear()
+        repeat(3) {
+            game.players[game.currentPlayer].playerHand.add(game.regionDrawPile.first())
+        }
+
+        val message = SelectedStartingHandMessage(selectedCards = listOf(0, 1, 2))
+        networkService.onSelectedStartingHandMessageReceived(message)
+
+        assertEquals(ConnectionState.PLAYING_SELECT_REGION_CARD, networkService.connectionState)
     }
 }

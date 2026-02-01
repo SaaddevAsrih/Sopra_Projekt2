@@ -13,7 +13,10 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
-class ScoreSheetScene(private val rootService: RootService) : MenuScene(1920, 1080), Refreshable {
+/**
+ * Scene to show the scores
+ */
+class ScoreSheetScene : MenuScene(1920, 1080), Refreshable {
 
     private val displayedLabels = mutableListOf<Label>()
 
