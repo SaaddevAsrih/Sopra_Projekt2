@@ -582,12 +582,13 @@ class NetworkServiceTest {
      * test for selecting hand cards, but no more 5 cards in hand
      */
     @Test
-    fun testAdvancedModeSetupNonOnlinePlayerMovesToSelectRegion() {
+    fun testAdvancedModeNonOnlinePlayerSelectRegion() {
 
-        val game = Game(
-            players = listOf(Player("Anna", PlayerType.HOTSEAT), Player("Bob", PlayerType.HOTSEAT)),
+        rootService.gameService.startGame(playerList = listOf(Player("Anna", PlayerType.HOTSEAT),
+            Player("Bob", PlayerType.HOTSEAT)),
             hotSeat = true, advancedMode = true, randomOrder = false)
-        rootService.currentGame = game
+        val game = rootService.currentGame
+        checkNotNull(game)
         networkService.updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
 
         game.players[game.currentPlayer].playerHand.clear()
