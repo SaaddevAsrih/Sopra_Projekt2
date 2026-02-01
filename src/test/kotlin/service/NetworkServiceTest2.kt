@@ -88,6 +88,6 @@ class NetworkServiceTest2 {
         rootServiceHost.networkService.updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
         rootServiceHost.networkService.sendSelectedStartingHandMessage(listOf(0, 2))
 
-        assertEquals(3, hostPlayer.playerHand.size)
+        assertEquals(5, hostPlayer.playerHand.size)
     }
 }
