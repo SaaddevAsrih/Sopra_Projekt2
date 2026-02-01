@@ -38,6 +38,15 @@ class ScoreSheetScene : MenuScene(1920, 1080), Refreshable {
         visual = ColorVisual.WHITE.apply { style.borderRadius = BorderRadius(18.0) }
     )
 
+    val startX = 410
+    val startY = 140
+    val xSpacing = 250
+    val cardYSpacing = 75
+    val headerHeight = 80
+
+    val nameFont = Font(size = 30, color = Color.BLACK, fontWeight = Font.FontWeight.BOLD)
+    val scoreFont = Font(size = 30, color = Color.BLACK)
+
     init {
         background = ImageVisual("scoreSheet.png")
         addComponents(backEndSceneButton)
@@ -47,81 +56,96 @@ class ScoreSheetScene : MenuScene(1920, 1080), Refreshable {
         // Remove previously added dynamic labels
         displayedLabels.clear()
 
-        val startX = 410
-        val startY = 140
-        val xSpacing = 250
-        val cardYSpacing = 75
-        val headerHeight = 80
-
-        val nameFont = Font(size = 30, color = Color.BLACK, fontWeight = Font.FontWeight.BOLD)
-        val scoreFont = Font(size = 30, color = Color.BLACK)
-
         players.forEachIndexed { i, player ->
-            val playerX = startX + (i * xSpacing)
-            
-            // 1. Player Name Label
-            val nameLabel = Label(
-                posX = playerX,
-                posY = startY,
-                width = 150,
-                height = 60,
-                text = player.name,
-                font = nameFont,
-                visual = ColorVisual(255, 255, 255, 150).apply { transparency = 0.0 },
-                alignment = Alignment.CENTER
-            )
-            addComponents(nameLabel)
-            displayedLabels.add(nameLabel)
 
-            // 2. Region Card Scores Labels
-            player.regionPile.asReversed().forEachIndexed { j, card ->
-                val scoreY = startY + headerHeight + (j * cardYSpacing)
-                
-                val scoreLabel = Label(
-                    posX = playerX,
-                    posY = scoreY,
-                    width = 150,
-                    height = 60,
-                    text = "${card.collectedPoints}",
-                    font = scoreFont,
-                    visual = ColorVisual(255, 255, 255, 150).apply {
-                        transparency = 0.0 },
-                    alignment = Alignment.CENTER
-                )
-                addComponents(scoreLabel)
-                displayedLabels.add(scoreLabel)
-            }
-            var scoreSanct = 0
+            addNameLabel(i, player)
+            addRegionLabel(i, player)
+            addSanctuaryScoreLabel(i, player)
+            addTotalScoreLabel(i, player)
 
-            player.sanctuaryPile.forEach {
-                scoreSanct += it.collectedPoints
-            }
-            val sanctuaryScoreLabel = Label(
-                posX = playerX,
-                posY = 830,
-                width = 150,
-                height = 60,
-                text = "$scoreSanct",
-                font = scoreFont,
-                visual = ColorVisual(255, 255, 255, 150).apply {
-                    transparency = 0.0 },
-                alignment = Alignment.CENTER
-            )
-            addComponents(sanctuaryScoreLabel)
-
-            val totalScoreLabel = Label(
-                posX = playerX,
-                posY = 915,
-                width = 150,
-                height = 60,
-                text = "${player.score}",
-                font = scoreFont,
-                visual = ColorVisual(255, 255, 255, 150).apply {
-                    transparency = 0.0 },
-                alignment = Alignment.CENTER
-            )
-            addComponents(totalScoreLabel)
         }
+    }
+
+    private fun addNameLabel(i: Int, player: Player){
+
+        val playerX = startX + (i * xSpacing)
+
+        val nameLabel = Label(
+            posX = playerX,
+            posY = startY,
+            width = 150,
+            height = 60,
+            text = player.name,
+            font = nameFont,
+            visual = ColorVisual(255, 255, 255, 150).apply { transparency = 0.0 },
+            alignment = Alignment.CENTER
+        )
+        addComponents(nameLabel)
+        displayedLabels.add(nameLabel)
+    }
+
+    private fun addRegionLabel(i: Int, player: Player){
+
+        val playerX = startX + (i * xSpacing)
+
+        player.regionPile.asReversed().forEachIndexed { j, card ->
+            val scoreY = startY + headerHeight + (j * cardYSpacing)
+
+            val scoreLabel = Label(
+                posX = playerX,
+                posY = scoreY,
+                width = 150,
+                height = 60,
+                text = "${card.collectedPoints}",
+                font = scoreFont,
+                visual = ColorVisual(255, 255, 255, 150).apply {
+                    transparency = 0.0 },
+                alignment = Alignment.CENTER
+            )
+            addComponents(scoreLabel)
+            displayedLabels.add(scoreLabel)
+        }
+    }
+
+    private fun addSanctuaryScoreLabel(i: Int, player: Player){
+
+        val playerX = startX + (i * xSpacing)
+
+        var scoreSanct = 0
+
+        player.sanctuaryPile.forEach {
+            scoreSanct += it.collectedPoints
+        }
+        val sanctuaryScoreLabel = Label(
+            posX = playerX,
+            posY = 830,
+            width = 150,
+            height = 60,
+            text = "$scoreSanct",
+            font = scoreFont,
+            visual = ColorVisual(255, 255, 255, 150).apply {
+                transparency = 0.0 },
+            alignment = Alignment.CENTER
+        )
+        addComponents(sanctuaryScoreLabel)
+    }
+
+    private fun addTotalScoreLabel(i: Int, player: Player){
+
+        val playerX = startX + (i * xSpacing)
+
+        val totalScoreLabel = Label(
+            posX = playerX,
+            posY = 915,
+            width = 150,
+            height = 60,
+            text = "${player.score}",
+            font = scoreFont,
+            visual = ColorVisual(255, 255, 255, 150).apply {
+                transparency = 0.0 },
+            alignment = Alignment.CENTER
+        )
+        addComponents(totalScoreLabel)
     }
 
     override fun refreshAfterGameEnd(playerList: List<Player>) {

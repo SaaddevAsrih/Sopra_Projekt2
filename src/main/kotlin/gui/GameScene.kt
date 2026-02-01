@@ -440,8 +440,6 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
             cardView.onMouseExited = {
                 cardView.opacity = 1.0
             }
-
-            checkAndTriggerBotMove()
         }
 
         // Repopulate Sanctuary Choice if pending
@@ -458,6 +456,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
                 sanctuaryChoice.add(cardView)
             }
         }
+        checkAndTriggerBotMove()
     }
 
     private fun updateInstructionLabel(player: Player) {
