@@ -49,7 +49,7 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
         }
     }
 
-    private val scoreSheetScene = ScoreSheetScene(rootService).apply {
+    private val scoreSheetScene = ScoreSheetScene().apply {
         backEndSceneButton.onMouseClicked = {
             this@SopraApplication.hideMenuScene()
             this@SopraApplication.showMenuScene(endGameScene)
@@ -86,7 +86,8 @@ class SopraApplication : BoardGameApplication("SoPra Game"), Refreshable {
      * Initializes the application by displaying the [HelloScene].
      */
     init {
-        rootService.addRefreshables(gameScene, cardsScene, endGameScene, startGameScene, networkMenuScene, scoreSheetScene, this)
+        rootService.addRefreshables(gameScene, cardsScene, endGameScene, startGameScene,
+                                                                                networkMenuScene, scoreSheetScene, this)
         this.showMenuScene(startGameScene)
     }
 

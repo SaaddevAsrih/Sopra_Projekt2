@@ -2,7 +2,6 @@ package gui
 
 import entity.Player
 import service.Refreshable
-import service.RootService
 import tools.aqua.bgw.components.uicomponents.Button
 import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.core.Alignment
@@ -13,7 +12,11 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
-class ScoreSheetScene(private val rootService: RootService) : MenuScene(1920, 1080), Refreshable {
+/**
+ * Scene to show the score of every played region card and collected sanctuary cards
+ */
+
+class ScoreSheetScene : MenuScene(1920, 1080), Refreshable {
 
     private val displayedLabels = mutableListOf<Label>()
 
@@ -90,7 +93,7 @@ class ScoreSheetScene(private val rootService: RootService) : MenuScene(1920, 10
             }
             var scoreSanct = 0
 
-            player.sanctuaryPile.forEach { it ->
+            player.sanctuaryPile.forEach {
                 scoreSanct += it.collectedPoints
             }
             val sanctuaryScoreLabel = Label(
@@ -98,7 +101,7 @@ class ScoreSheetScene(private val rootService: RootService) : MenuScene(1920, 10
                 posY = 830,
                 width = 150,
                 height = 60,
-                text = "${scoreSanct}",
+                text = "$scoreSanct",
                 font = scoreFont,
                 visual = ColorVisual(255, 255, 255, 150).apply {
                     transparency = 0.0 },
