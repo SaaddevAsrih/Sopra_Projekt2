@@ -1,5 +1,6 @@
 package service.bot
 
+import entity.Game
 import entity.PlayerType
 import service.AbstractRefreshingService
 import service.RootService
@@ -33,17 +34,7 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
 
         when {
             game.advancedMode && currentPlayer.playerHand.size == 5 -> {
-                rootService.gameService.discardStartingHandCards(
-                    strategy.calculateDiscardStartingHandCards(game)
-                )
-
-                val currentPlayer = game.players[game.currentPlayer]
-                // Network Hook
-                if (rootService.networkService.client != null && currentPlayer.playerType != PlayerType.ONLINE) {
-                    val keptCardIds = currentPlayer.playerHand.map { it.id }
-                    rootService.networkService.sendSelectedStartingHandMessage(keptCardIds)
-                }
-                rootService.gameService.nextPlayer()
+                advancedMode(strategy, game)
             }
 
             !currentPlayer.playedRegionCard ->
@@ -61,5 +52,19 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
                     strategy.calculateChoiceRegionFromTable(game)
                 )
         }
+    }
+
+    private fun advancedMode(strategy : BotStrategy, game : Game) {
+        rootService.gameService.discardStartingHandCards(
+            strategy.calculateDiscardStartingHandCards(game)
+        )
+
+        val currentPlayer = game.players[game.currentPlayer]
+        // Network Hook
+        if (rootService.networkService.client != null && currentPlayer.playerType != PlayerType.ONLINE) {
+            val keptCardIds = currentPlayer.playerHand.map { it.id }
+            rootService.networkService.sendSelectedStartingHandMessage(keptCardIds)
+        }
+        rootService.gameService.nextPlayer()
     }
 }
