@@ -107,7 +107,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         }
 
         game.regionDrawPile.addAll(removedCards)
-        game.regionDrawPile.shuffle()
 
         onAllRefreshables { refreshAfterGameStart() }
     }
