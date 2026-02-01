@@ -601,6 +601,9 @@ class NetworkServiceTest {
 
         assertEquals(ConnectionState.PLAYING_SELECT_REGION_CARD, networkService.connectionState)
     }
+    /**
+     * Tests that [NetworkService] callbacks notify [Refreshable]s correctly.
+     */
     @Test
     fun testRefreshablesUpdates() {
         var actualState: ConnectionState? = null
@@ -624,6 +627,10 @@ class NetworkServiceTest {
         assertEquals("New Guy", joinedPlayer)
     }
 
+    /**
+     * Tests logic for sending selected starting hand message.
+     * Verifies transition to WAIT_FOR_OPPONENT when opponent is online.
+     */
     @Test
     fun testStartingHandLogic() {
         // Setup game with Online player
@@ -644,6 +651,10 @@ class NetworkServiceTest {
         assertEquals(ConnectionState.PLAYING_WAITING_FOR_OPPONENT, networkService.connectionState)
     }
 
+    /**
+     * Tests reception of valid Phase 2 message.
+     * Verifies sanctuary selection and opponent state update.
+     */
     @Test
     fun testPhase2MessageReceived() {
         // Setup game
@@ -668,6 +679,9 @@ class NetworkServiceTest {
         assertTrue(onlinePlayer.sanctuaryPile.contains(sanct))
     }
     
+    /**
+     * Tests error handling for invalid sanctuary ID in Phase 2 message.
+     */
     @Test
     fun testPhase2MessageError() {
          // Setup game
