@@ -69,6 +69,24 @@ class EndGameScene : MenuScene(1920, 1080), Refreshable {
         visual = ColorVisual.WHITE.apply { style.borderRadius= BorderRadius(18.0) }
     )
 
+    val resultButton = Button(
+        posX = 100,
+        posY = 1000,
+        width = 300,
+        height = 80,
+        text = "Score Sheet",
+        font = Font(
+            size = 40,
+            color = Color(0x6D5D8E),
+            family = "Arial",
+            fontWeight = Font.FontWeight.BOLD,
+            fontStyle = Font.FontStyle.NORMAL
+        ),
+        alignment = Alignment.CENTER,
+        isWrapText = false,
+        visual = ColorVisual.WHITE.apply { style.borderRadius= BorderRadius(18.0) }
+    )
+
 
     val closeButton = Button(
         posX = 1850, posY = 20,
@@ -82,8 +100,8 @@ class EndGameScene : MenuScene(1920, 1080), Refreshable {
     init {
         background = ImageVisual("leaderboard.png")
         opacity = 1.0
-        addComponents(p1Label, p2Label, p3Label, p4Label, p5Label, p6Label, backToStartGameButton,
-                                                                                                            closeButton)
+        addComponents(p1Label, p2Label, p3Label, p4Label, p5Label,
+            p6Label, backToStartGameButton, closeButton, resultButton)
     }
 
     override fun refreshAfterGameEnd(playerList: List<Player>) {

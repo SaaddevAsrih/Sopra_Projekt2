@@ -308,7 +308,30 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
         client?.sendGameActionMessage(SelectedStartingHandMessage(cards))
 
-        updateStateBasedOnTurn()
+        val game = rootService.currentGame
+        checkNotNull(game) { "Game must be started" }
+
+        // Check if we stay in Setup Phase (anyone still has 5 cards)
+        // We look at all players because if ANYONE is not ready, we are not in Playing Phase yet.
+        if (game.players.any { it.playerHand.size == 5 }) {
+            updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
+        } else {
+            // Setup Done. Transitioning to Phase 1.
+            // We need to know who is the NEXT player to set the correct state.
+            // Since this method is called before nextPlayer(), we calculate it manually.
+            val currentPlayOrder = game.playOrder
+            val currentPlayerId = game.currentPlayer
+            val currentIndexInPlayOrder = currentPlayOrder.indexOf(currentPlayerId)
+            val nextIndexInPlayOrder = (currentIndexInPlayOrder + 1) % currentPlayOrder.size
+            val nextPlayerId = currentPlayOrder[nextIndexInPlayOrder]
+            val nextPlayer = game.players[nextPlayerId]
+
+            if (nextPlayer.playerType == PlayerType.ONLINE) {
+                updateConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+            } else {
+                updateConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+            }
+        }
     }
 
     /**

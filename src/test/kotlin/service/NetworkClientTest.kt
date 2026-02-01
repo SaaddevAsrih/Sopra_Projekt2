@@ -17,6 +17,9 @@ class NetworkClientTest {
     private lateinit var networkService: NetworkService
     private lateinit var client: NetworkClient
 
+    /**
+     * set up the services
+     */
     @BeforeTest
     fun setup() {
         rootService = RootService()

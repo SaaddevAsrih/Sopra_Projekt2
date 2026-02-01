@@ -1,9 +1,11 @@
 package service
 
+import entity.Player
+import entity.PlayerType
 import org.junit.jupiter.api.Assertions.assertDoesNotThrow
-import org.junit.jupiter.api.Assertions.assertNotNull
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 /**
@@ -25,11 +27,12 @@ class NetworkServiceTest2 {
 
         rootServiceHost.networkService.hostGame("SoFarAway", "Test Host", null)
         rootServiceHost.waitForState(ConnectionState.WAITING_FOR_GUEST)
-        val sessionID = rootServiceHost.networkService.client?.sessionID
-        assertNotNull(sessionID)
+        val sessionID: String? = rootServiceHost.networkService.client?.sessionID
 
-        //rootServiceGuest.networkService.joinGame("SoFarAway", "Test Guest", sessionID)
-        //rootServiceGuest.waitForState(ConnectionState.WAITING_FOR_INIT)
+        if (sessionID != null) {
+            rootServiceGuest.networkService.joinGame("SoFarAway", "Test Guest", sessionID)
+        }
+        rootServiceGuest.waitForState(ConnectionState.WAITING_FOR_INIT)
 
     }
 
@@ -66,5 +69,25 @@ class NetworkServiceTest2 {
 
         assertDoesNotThrow { rootServiceHost.waitForState(ConnectionState.DISCONNECTED)  }
         assertNull(rootServiceHost.networkService.client)
+    }
+
+    /**
+     * test if a SendSelectedStartingHandMessage reduces the hand size to tree cards
+     */
+    @Test
+    fun testSendSelectedStartingHandMessage() {
+        rootServiceHost.gameService.startGame(
+            listOf(Player("Test Host", PlayerType.ONLINE),
+                Player("Test Guest", PlayerType.ONLINE)),
+            hotSeat = false, advancedMode = true, randomOrder = false)
+
+        val game = rootServiceHost.currentGame
+        checkNotNull(game)
+        val hostPlayer = game.players[0]
+
+        rootServiceHost.networkService.updateConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
+        rootServiceHost.networkService.sendSelectedStartingHandMessage(listOf(0, 2))
+
+        assertEquals(3, hostPlayer.playerHand.size)
     }
 }

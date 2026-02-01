@@ -31,8 +31,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      */
     fun startGame(
         playerList: List<Player>, hotSeat: Boolean = true, advancedMode: Boolean = false,
-        randomOrder: Boolean = true
-    ) {
+        randomOrder: Boolean = true) {
         if (playerList.size !in 2..6) {
             throw IllegalArgumentException("There must be 2-6 Players.")
         }
