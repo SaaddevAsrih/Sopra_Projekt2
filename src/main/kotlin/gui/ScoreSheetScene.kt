@@ -44,14 +44,14 @@ class ScoreSheetScene(private val rootService: RootService) : MenuScene(1920, 10
         // Remove previously added dynamic labels
         displayedLabels.clear()
 
-        val startX = 600
-        val startY = 200
-        val xSpacing = 80
-        val cardYSpacing = 70
+        val startX = 410
+        val startY = 140
+        val xSpacing = 250
+        val cardYSpacing = 75
         val headerHeight = 80
 
         val nameFont = Font(size = 30, color = Color.BLACK, fontWeight = Font.FontWeight.BOLD)
-        val scoreFont = Font(size = 25, color = Color.BLACK)
+        val scoreFont = Font(size = 30, color = Color.BLACK)
 
         players.forEachIndexed { i, player ->
             val playerX = startX + (i * xSpacing)
@@ -60,45 +60,68 @@ class ScoreSheetScene(private val rootService: RootService) : MenuScene(1920, 10
             val nameLabel = Label(
                 posX = playerX,
                 posY = startY,
-                width = 65,
+                width = 150,
                 height = 60,
                 text = player.name,
                 font = nameFont,
-                visual = ColorVisual(255, 255, 255, 150).apply
-                                                                    { style.borderRadius = BorderRadius(10.0) },
+                visual = ColorVisual(255, 255, 255, 150).apply { transparency = 0.0 },
                 alignment = Alignment.CENTER
             )
             addComponents(nameLabel)
             displayedLabels.add(nameLabel)
 
             // 2. Region Card Scores Labels
-            player.regionPile.forEachIndexed { j, card ->
+            player.regionPile.asReversed().forEachIndexed { j, card ->
                 val scoreY = startY + headerHeight + (j * cardYSpacing)
                 
                 val scoreLabel = Label(
                     posX = playerX,
                     posY = scoreY,
-                    width = 250,
-                    height = 50,
+                    width = 150,
+                    height = 60,
                     text = "${card.collectedPoints}",
                     font = scoreFont,
-                    visual = ColorVisual(255, 255, 255, 150).apply { style.borderRadius = BorderRadius(10.0) },
+                    visual = ColorVisual(255, 255, 255, 150).apply {
+                        transparency = 0.0 },
                     alignment = Alignment.CENTER
                 )
                 addComponents(scoreLabel)
                 displayedLabels.add(scoreLabel)
             }
+            var scoreSanct = 0
+
+            player.sanctuaryPile.forEach { it ->
+                scoreSanct += it.collectedPoints
+            }
+            val sanctuaryScoreLabel = Label(
+                posX = playerX,
+                posY = 830,
+                width = 150,
+                height = 60,
+                text = "${scoreSanct}",
+                font = scoreFont,
+                visual = ColorVisual(255, 255, 255, 150).apply {
+                    transparency = 0.0 },
+                alignment = Alignment.CENTER
+            )
+            addComponents(sanctuaryScoreLabel)
+
+            val totalScoreLabel = Label(
+                posX = playerX,
+                posY = 915,
+                width = 150,
+                height = 60,
+                text = "${player.score}",
+                font = scoreFont,
+                visual = ColorVisual(255, 255, 255, 150).apply {
+                    transparency = 0.0 },
+                alignment = Alignment.CENTER
+            )
+            addComponents(totalScoreLabel)
         }
     }
 
     override fun refreshAfterGameEnd(playerList: List<Player>) {
         updateScoreSheet(playerList)
-    }
-
-    override fun refreshAfterGameStart() {
-        val game = rootService.currentGame
-        if (game != null) {
-            updateScoreSheet(game.players)
-        }
     }
 }
