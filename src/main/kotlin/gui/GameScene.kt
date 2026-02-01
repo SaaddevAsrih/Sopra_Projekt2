@@ -100,10 +100,10 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920,1080
      * Visualization of the sanctuary cards to choose from
      */
     val sanctuaryChoice = LinearLayout<CardView>(
-        posX = 1500,
-        posY = 650,
+        posX = 1420,
+        posY = 720,
         height = 145,
-        width = 400,
+        width = 480,
         spacing = 5,
         alignment = Alignment.CENTER_LEFT
     )

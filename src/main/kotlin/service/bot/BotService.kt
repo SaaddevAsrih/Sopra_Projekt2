@@ -32,9 +32,19 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
         }
 
         when {
-            game.advancedMode && currentPlayer.playerHand.size == 5 ->
+            game.advancedMode && currentPlayer.playerHand.size == 5 -> {
                 rootService.gameService.discardStartingHandCards(
-                    strategy.calculateDiscardStartingHandCards(game))
+                    strategy.calculateDiscardStartingHandCards(game)
+                )
+
+                val currentPlayer = game.players[game.currentPlayer]
+                // Network Hook
+                if (rootService.networkService.client != null && currentPlayer.playerType != PlayerType.ONLINE) {
+                    val keptCardIds = currentPlayer.playerHand.map { it.id }
+                    rootService.networkService.sendSelectedStartingHandMessage(keptCardIds)
+                }
+                rootService.gameService.nextPlayer()
+            }
 
             !currentPlayer.playedRegionCard ->
                 playerActionService.playRegionFromHand(
