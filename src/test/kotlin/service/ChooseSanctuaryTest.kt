@@ -1,14 +1,11 @@
 package service
 
-import entity.Color
-import entity.Game
-import entity.Player
-import entity.PlayerType
-import entity.SanctuaryCard
-import entity.Wonder
+import entity.*
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 /**
  * This class tests the functionality of the [PlayerActionService.chooseSanctuary] method.
@@ -66,6 +63,7 @@ class ChooseSanctuaryTest {
         repeat(3){
             currentPlayer.sanctuaryChoice.add(sanctuaryCard)
         }
+        currentGame.playOrder = mutableListOf<Int>(0,1)
     }
 
     /**
@@ -107,5 +105,50 @@ class ChooseSanctuaryTest {
         assert(currentPlayer.sanctuaryPile.size == sanctuaryPileSize + 1)
         assert(currentPlayer.sanctuaryChoice.isEmpty())
         assert(currentGame.sanctuaryDrawPile.size == sanctuaryDrawPileSize + sanctuaryChoiceSize - 1)
+    }
+
+    /**
+     * Tests choosing sanctuary in last round when the player is not last
+     */
+    @Test
+    fun testChooseSanctuaryLastRoundNotLastPlayer() {
+        val currentGame = rootService.currentGame
+        assertNotNull(currentGame)
+
+        currentGame.roundCounter = 8
+        val sanctuaryPileSize = currentPlayer.sanctuaryPile.size
+        val sanctuaryChoiceSize = currentPlayer.sanctuaryChoice.size
+        val sanctuaryDrawPileSize = currentGame.sanctuaryDrawPile.size
+
+        playerActionService.chooseSanctuary(1)
+
+        assert(currentPlayer.sanctuaryPile.size == sanctuaryPileSize + 1)
+        assert(currentPlayer.sanctuaryChoice.isEmpty())
+        assert(currentGame.sanctuaryDrawPile.size == sanctuaryDrawPileSize + sanctuaryChoiceSize - 1)
+    }
+
+    /**
+     * Tests the case when last player plays last round
+     */
+    @Test
+    fun testChooseSanctuaryLastRoundLastPlayer(){
+        val currentGame = rootService.currentGame
+        assertNotNull(currentGame)
+
+        currentGame.roundCounter = 8
+        currentGame.currentPlayer = 1
+
+        currentPlayer = currentGame.players[currentGame.currentPlayer]
+
+        repeat(5){
+            currentGame.sanctuaryDrawPile.add(sanctuaryCard)
+        }
+        repeat(3){
+            currentPlayer.sanctuaryChoice.add(sanctuaryCard)
+        }
+
+        playerActionService.chooseSanctuary(1)
+
+        assertNull(rootService.currentGame)
     }
 }
