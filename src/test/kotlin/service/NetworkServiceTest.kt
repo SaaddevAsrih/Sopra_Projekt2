@@ -606,6 +606,9 @@ class NetworkServiceTest {
 
         assertEquals(ConnectionState.SELECT_ADVANCED_MODE_CARDS, networkService.connectionState)
     }
+    /**
+     * Tests that [NetworkService.updateConnectionState] correctly updates the connection state.
+     */
     @Test
     fun testRefreshablesUpdates() {
 
@@ -613,6 +616,11 @@ class NetworkServiceTest {
         assertEquals(ConnectionState.CONNECTED, networkService.connectionState)
     }
 
+    /**
+     * Tests the logic for verifying the starting hand selection in a network game context.
+     * Ensures that when a starting hand is selected, the state transitions correctly
+     * (example: to [ConnectionState.PLAYING_WAITING_FOR_OPPONENT]).
+     */
     @Test
     fun testStartingHandLogic() {
         // Setup game with Online player
@@ -637,6 +645,9 @@ class NetworkServiceTest {
         assertEquals(ConnectionState.PLAYING_WAITING_FOR_OPPONENT, networkService.connectionState)
     }
 
+    /**
+     * Tests that a valid [PhaseTwoMessage] is received and processed correctly.
+     */
     @Test
     fun testPhase2MessageReceived() {
         // Setup game
@@ -666,6 +677,10 @@ class NetworkServiceTest {
         assertTrue(onlinePlayer.sanctuaryPile.contains(sanct))
     }
 
+    /**
+     * Tests that receiving an invalid [PhaseTwoMessage] (example: with an invalid Sanctuary ID)
+     * throws an [IllegalArgumentException].
+     */
     @Test
     fun testPhase2MessageError() {
         // Setup game
